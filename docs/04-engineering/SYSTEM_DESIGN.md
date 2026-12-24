@@ -427,6 +427,16 @@ The [chat tasks](../../PROGRESS.md#chat-readiness) use the supplied Namaste AI t
 
 **Decision rule.** Use the same questions and expected passages for every search comparison. Record whether an authorized passage was found, whether it supports the answer, unsupported claims, elapsed time and cost. Compare the baseline with pgvector before considering Qdrant. Neither a second database nor a framework is required for the first chat. Apply permission filters on every search path.
 
+### Phase 4 retrieval experiment
+
+Use the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
+
+1. **Prepare.** Keep one FAQ pair intact. For long sections try 500 tokens with 75 tokens of overlap, then check boundary errors, repeated passages and cost. Store heading, page, language and version. Preserve table headings with their rows.
+2. **Baseline.** Try five permitted passages from PostgreSQL full-text search. Include exact course codes, paraphrases and mixed-language questions with known supporting passages. Compare fewer and more results. Return no answer when evidence is inadequate.
+3. **Semantic comparison.** Test one approved multilingual embedding model through the provider adapter. Encode queries and passages with a compatible model revision. Check relevance, dimensions, privacy, latency and cost before promotion.
+4. **Hybrid comparison.** Rank keyword and semantic results separately after applying the same permissions. Evaluate BM25 if available. For reciprocal rank fusion, sum a contribution of 1 / (k + rank) from each list containing the passage. Use one-based ranks, a fixed positive k for the comparison and one result per passage ID. Recheck withdrawal and audience before sending context.
+5. **Choose.** Record results by language and source version. Retain the simplest configuration meeting the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks). Rebuild and re-evaluate on model or preprocessing changes before switching.
+
 ## Text agent and knowledge retrieval
 
 **Proposed for [Phases 3–8](../../PROGRESS.md#phase-3).** One approved employee revision drives staff chat and, after evaluation, voice. A request starts with a server-selected business, employee, purpose, locale, permitted audience and session. The runtime can request a search or a named tool. ReachOut checks every action.

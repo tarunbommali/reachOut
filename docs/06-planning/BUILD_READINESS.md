@@ -10,6 +10,8 @@ The [historical design checklist](#6-pre-development-enhancement-roadmap) preser
 
 **First chat demonstration.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness) after the relevant access checks. Use one model and calendar, approved course facts and an isolated lead. Require a verified event and matching lead outcome. The [text decision](MANUAL_TESTING.md#chat-acceptance) allows browser speech testing only.
 
+**F05E prerequisites.** Prepare fictional documents with known answers, a permitted test site, an isolated private store and two employees with separate grants. Confirm the worker can retry and the tester can inspect citations. Use the [17 checks](MANUAL_TESTING.md#phase-4-knowledge-checks) to establish the full-text result before enabling vector or hybrid search.
+
 ## 1. Decision register
 
 “Proposed” means the team can use the documented default with test data. “Open” needs a named owner and evidence by the indicated stage. Record actual decisions in the project log with date, owner, evidence reference and next review. Keep credentials and personal data out of this document.

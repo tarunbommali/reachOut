@@ -55,6 +55,8 @@ Use the [customer journey cases T01–T12](../01-product/PRD.md#customer-journey
 
 **Chat readiness · Planned.** The [current screen](../../apps/web/src/features/employees/ChatTab.tsx) passes recent turns. The handler does not use them to answer follow-ups. Keep the model conversation, source approval, calendar receipt, matching lead update and [text review](MANUAL_TESTING.md#chat-acceptance) open. No new test outcome or voice authorization is recorded by this plan.
 
+**Phase 4 · F05E remains planned.** The [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) refine existing scope. Local notes and snippets do not establish document extraction, web crawling, shared grants, searchable version history or vector retrieval. Record [knowledge checks](MANUAL_TESTING.md#phase-4-knowledge-checks) against the chosen search method before claiming readiness. No new pass is recorded.
+
 [Manual decisions](../../PROGRESS.md#manual-test-results) remain pending. No call, payment or release was approved.
 
 ## 3. Decisions before release

@@ -256,6 +256,32 @@ These [Phase 2 items](../../PROGRESS.md#phase-2-build) can be checked locally wi
 
 **Still pending.** Rehearse shows script text only. Check actual model answers, speech, approval, publication, staff handoff and live calls separately when those services are available.
 
+## Phase 4 knowledge checks
+
+**F05E · Planned.** Use the [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with fictional content and isolated businesses. The current keyword matcher can demonstrate saved notes only. Record each case as passed, failed or blocked for the tested revision. An unselected search option needs a documented evaluation decision and must not be counted as a pass.
+
+| # | Check | Expected evidence |
+|---:|---|---|
+| 1 | Business knowledge library | Add one Weekend Excel guide in business A. Assign it twice. Expect one source and one copy of its passages. Business B cannot see it. |
+| 2 | Employee knowledge permissions | Allow Sales and Support, deny Recovery. Revoke Sales mid-chat. Neither its next reply nor its citation can reveal the text. Support keeps access. |
+| 3 | Private file storage | Save a test original and a page snapshot. Verify the checksum, authorized access and private storage after restart. A copied reference cannot grant access. |
+| 4 | FAQ and text ingestion | Add an FAQ, note and mapped CSV with a changing price. Keep the question and answer together. Reject invalid rows and report truncation. Current price comes from an authorized lookup. |
+| 5 | PDF and Word extraction | Compare a PDF, scanned page and Word table with their previews. Preserve headings and locations. Mark unreadable sections for review. |
+| 6 | Website crawling | Import one permitted page, then selected pages. Check exclusions, duplicate links, page and depth limits, denied sites, refresh time and removal of repeated navigation. |
+| 7 | Document versioning | Review version two while version one remains valid. Confirm the new version needs approval. Withdraw the old version and verify it cannot answer, including in an open conversation. |
+| 8 | Chunking and metadata | Inspect a short FAQ and a long section across boundaries. Confirm the answer keeps its conditions, source location and table headings without duplicate citations. |
+| 9 | PostgreSQL full-text search | Ask for an exact course code. Check the permitted passage is found and an identically named course in another business is excluded. |
+| 10 | Embedding generation | With an approved model, repeat an unchanged import. Verify compatible input is reused, model revision is recorded and there is no duplicate provider charge. |
+| 11 | pgvector integration | Rebuild with another model revision. Check dimension validation, isolation, restoration and the ability to keep the last approved search configuration. |
+| 12 | Semantic retrieval | Ask the same question in English, Telugu, Hindi and mixed wording where supported. Compare the meaning and passage with the text baseline. |
+| 13 | Hybrid search and RRF | Use an exact code and a paraphrase together. Compare text, semantic and merged rankings. The same passage should occur once. Record delay and cost. |
+| 14 | Source citations | Open a citation. Check title, version, location and supporting words. A caller must not see staff-only notes or private object links. |
+| 15 | Incremental indexing | Change one page and remove a second page. Inspect the changed work, retry a failed refresh and check unchanged content was reused. Verify withdrawn results stay unavailable. |
+| 16 | Knowledge evaluation | Test missing, misleading, conflicting and expired sources. Require clarification or handoff on insufficient evidence. Record unsupported claims and privacy failures by language. |
+| 17 | Processing and cost monitoring | Compare job attempts, bytes, pages, embedding usage, elapsed time and cost with actual evidence. Verify limits, failure notifications, restricted visibility and separate test usage. |
+
+Link evidence to the employee revision, approved document versions, language and search settings. Mask private content. Stop on any unauthorized disclosure. After a change, rerun the affected cases and the [chat acceptance](#chat-acceptance) flow. Keep the F05E manual decision separate.
+
 ## Chat acceptance
 
 **Planned for [Phases 3–8](../../PROGRESS.md#chat-readiness).** Start with the local baseline below. Run the remaining cases as the real services become available. Keep missing dependencies blocked. Earlier tests and a saved connector setting cannot count as a successful model reply or booking.
