@@ -1,0 +1,320 @@
+[
+  {
+    "company": {
+      "id": "sahaja",
+      "name": "reachOut",
+      "city": "Hyderabad",
+      "offer": "Weekend Excel"
+    },
+    "version": 6,
+    "audit": [
+      "CSV import · manager meera · 1 saved · 07dc843f-791b-49e6-96ca-d6f9e4073f8d · 2026-12-23T17:29:59.107Z",
+      "Manual enquiry added · sahaja · manager meera · lead-53b413e6ba204eb39774fe49f9bbf273 · 2026-12-23T17:29:59.079Z",
+      "Meera Rao · Calendar result pending. Slot held and callback paused.",
+      "Meera Rao · Ravi Teja reassigned from Meera Rao to Diya Patel · Shift change."
+    ],
+    "contacts": [
+      {
+        "id": "lead-33d9f818dd1b4c46b6080f4f371d93cd",
+        "name": "Mona",
+        "phoneId": "manual-3abf71a37dec9ec70b0b5b33096ea69b86acfda8aa925101fddbeec0b9692c9f",
+        "number": "+91 ••••• ••819",
+        "language": "Telugu",
+        "owner": "Meera Rao",
+        "assignedTo": "meera",
+        "stopped": false,
+        "status": "new",
+        "note": "",
+        "time": null,
+        "purposes": [],
+        "booking": "none",
+        "slot": null,
+        "enquiry": {
+          "id": "7443ad3c-37a8-464c-9750-dc3e8d89f2fb",
+          "source": "csv",
+          "batchId": "07dc843f-791b-49e6-96ca-d6f9e4073f8d",
+          "acquisition": {
+            "sourceId": "form",
+            "sourceAccount": "centre",
+            "objectType": "Lead",
+            "dateObtained": "2026-01-15",
+            "purpose": "Staff review",
+            "recordId": "legacy-a",
+            "evidenceRef": "EV-A"
+          },
+          "createdAt": "2026-12-23T17:29:59.107Z",
+          "offer": "Weekend Excel",
+          "originalOwner": "Meera Rao",
+          "objective": "Fees",
+          "nextStep": "Review enquiry"
+        }
+      },
+      {
+        "id": "lead-53b413e6ba204eb39774fe49f9bbf273",
+        "name": "Nira",
+        "number": "+91 ••••• ••482",
+        "phoneId": "manual-bda563d9a5206078ffe2ffd45e254662d092c57e03b314e6d34222d78a6a30d0",
+        "language": "Hindi",
+        "owner": "Meera Rao",
+        "assignedTo": "meera",
+        "stopped": false,
+        "status": "new",
+        "note": "",
+        "time": null,
+        "purposes": [],
+        "booking": "none",
+        "slot": null,
+        "enquiry": {
+          "id": "3139223d-1217-4f81-83ea-f43213c2d8f1",
+          "source": "manual",
+          "createdAt": "2026-12-23T17:29:59.079Z",
+          "originalOwner": "Meera Rao",
+          "offer": "Weekend Excel",
+          "objective": "Demo",
+          "nextStep": "Review enquiry"
+        }
+      },
+      {
+        "id": "kavya",
+        "name": "Kavya Reddy",
+        "number": "+91 ••••• ••482",
+        "phoneId": "phone-482",
+        "time": "17:00",
+        "note": "రేపు సాయంత్రం ఐదింటికి కాల్ చేయండి.",
+        "assignedTo": "meera",
+        "owner": "Meera",
+        "purposes": [
+          "Demo"
+        ],
+        "language": "Telugu",
+        "status": "open",
+        "booking": "pending",
+        "slot": "11:00",
+        "stopped": false
+      },
+      {
+        "id": "asha",
+        "name": "Asha Singh",
+        "number": "+91 ••••• ••761",
+        "phoneId": "phone-761",
+        "time": "17:30",
+        "note": "वीकेंड बैच की फीस बताइए।",
+        "assignedTo": "meera",
+        "owner": "Meera",
+        "purposes": [
+          "Fees"
+        ],
+        "language": "Hindi",
+        "status": "open",
+        "booking": "none",
+        "slot": null,
+        "stopped": false
+      },
+      {
+        "id": "imran",
+        "name": "Imran Khan",
+        "number": "+91 ••••• ••329",
+        "phoneId": "phone-329",
+        "time": "18:00",
+        "note": "शनिवार का डेमो बुक करना है।",
+        "assignedTo": "meera",
+        "owner": "Meera",
+        "purposes": [
+          "Demo"
+        ],
+        "language": "Hindi",
+        "status": "open",
+        "booking": "none",
+        "slot": null,
+        "stopped": false
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi Teja",
+        "number": "+91 ••••• ••482",
+        "phoneId": "phone-482",
+        "time": null,
+        "note": "Requested a custom quote for a group of five.",
+        "assignedTo": "rep",
+        "owner": "Diya Patel",
+        "purposes": [
+          "Fees"
+        ],
+        "language": "Telugu",
+        "status": "help",
+        "booking": "none",
+        "slot": null,
+        "stopped": false,
+        "reviewDue": "16:30",
+        "transfers": [
+          {
+            "from": "Meera Rao",
+            "to": "Diya Patel",
+            "by": "Meera Rao",
+            "reason": "Shift change",
+            "at": "2026-12-23T17:29:59.063Z"
+          }
+        ]
+      },
+      {
+        "id": "sana",
+        "name": "Sana Ali",
+        "number": "+91 ••••• ••946",
+        "phoneId": "phone-946",
+        "time": null,
+        "note": "Demo confirmed for 24 Dec at 10 am.",
+        "assignedTo": "rep",
+        "owner": "Diya",
+        "purposes": [],
+        "language": "Telugu",
+        "status": "fulfilled",
+        "booking": "confirmed",
+        "slot": null,
+        "stopped": false
+      },
+      {
+        "id": "sai",
+        "name": "Sai Kumar",
+        "number": "+91 ••••• ••630",
+        "phoneId": "phone-630",
+        "time": null,
+        "note": "Demo confirmed for 24 Dec at 2 pm.",
+        "assignedTo": "meera",
+        "owner": "Meera",
+        "purposes": [],
+        "language": "Telugu",
+        "status": "fulfilled",
+        "booking": "confirmed",
+        "slot": null,
+        "stopped": false
+      },
+      {
+        "id": "priya",
+        "name": "Priya Rao",
+        "number": "+91 ••••• ••023",
+        "phoneId": "phone-023",
+        "time": null,
+        "note": "Previous stop remains active.",
+        "assignedTo": "meera",
+        "owner": "Meera",
+        "purposes": [],
+        "language": "Telugu",
+        "status": "stopped",
+        "booking": "none",
+        "slot": null,
+        "stopped": true
+      }
+    ],
+    "team": {
+      "schema": 1,
+      "members": [
+        {
+          "id": "meera",
+          "role": "manager",
+          "active": true,
+          "generation": 0
+        },
+        {
+          "id": "owner",
+          "role": "owner",
+          "active": true,
+          "generation": 0
+        },
+        {
+          "id": "rep",
+          "role": "representative",
+          "active": true,
+          "generation": 0
+        },
+        {
+          "id": "qa",
+          "role": "reviewer",
+          "active": false,
+          "generation": 1,
+          "changedAtVersion": 6
+        },
+        {
+          "id": "tara",
+          "role": "representative",
+          "active": false,
+          "generation": 0
+        },
+        {
+          "id": "nikhil",
+          "role": "representative",
+          "active": false,
+          "generation": 0
+        }
+      ],
+      "invitations": [],
+      "history": [
+        {
+          "ref": "95b67d3c-0e83-4755-9543-5c91c2b2a848",
+          "actor": "••e454abd2",
+          "subject": "••3e6320bf",
+          "business": "••614bda27",
+          "action": "emergency",
+          "from": "reviewer",
+          "to": "Revoked",
+          "reason": "Access concern",
+          "outcome": "Access revoked.",
+          "at": "2026-12-23T17:29:59.121Z"
+        }
+      ]
+    },
+    "imports": [
+      {
+        "actorId": "meera",
+        "summary": {
+          "id": "07dc843f-791b-49e6-96ca-d6f9e4073f8d",
+          "createdAt": "2026-12-23T17:29:59.107Z",
+          "ownerId": "meera",
+          "counts": {
+            "ready": 1,
+            "stopped": 0,
+            "missingSource": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "review": 0
+          },
+          "total": 1,
+          "imported": 1,
+          "skipped": 0,
+          "contactIds": [
+            "lead-33d9f818dd1b4c46b6080f4f371d93cd"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "company": {
+      "id": "nava",
+      "name": "Nava Learning",
+      "city": "Pune",
+      "offer": "Spoken English"
+    },
+    "version": 1,
+    "audit": [],
+    "contacts": [
+      {
+        "id": "dev",
+        "name": "Dev Joshi",
+        "number": "+91 ••••• ••482",
+        "phoneId": "phone-482",
+        "time": "18:00",
+        "note": "शाम को फ़ोन कीजिए।",
+        "assignedTo": "second",
+        "owner": "Arun",
+        "purposes": [
+          "Demo"
+        ],
+        "language": "Hindi",
+        "status": "open",
+        "booking": "none",
+        "slot": null,
+        "stopped": false
+      }
+    ]
+  }
+]
