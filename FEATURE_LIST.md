@@ -65,7 +65,7 @@ The build order starts with real text conversations before speech. Retrieval-aug
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Choose an approved language model, describe the job and supply business context. Ask questions and see the answer as it arrives. | Continue a conversation or start fresh. Check response time, usage, cost, errors and the fallback when an answer is missing. |
 | [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Teach FAQs, notes, PDFs, Word documents, websites and internal documents. Choose who can use each source and when it expires. | Review extracted sections, indexing status, duplicates, sources and missing answers. Replace, withdraw or re-index a document. Try the same question again. |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Give each employee specific read or write permissions. Read current prices, lead details, booking status and free slots. | Confirm important changes before saving a lead, updating a task, scheduling a callback or booking. Check the receipt or pending result. Respect opt-outs immediately. |
-| [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Connect a calendar and a pilot CRM once per business. Select approved tools per employee and map the fields they need. | Test access, review activity and failures, then disconnect. Apply the same limits to approved plugins and Model Context Protocol (MCP) tools. |
+| [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Start with one calendar. Add a pilot CRM after the calendar check. Select approved tools per employee and map the fields they need. | Test access, review activity and failures, then disconnect. Apply the same limits to approved plugins and Model Context Protocol (MCP) tools. |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Use a policy answer and a live lookup in one conversation. Ask for missing details or a person when evidence is insufficient. | Remember verified preferences and commitments. Clear private context when the speaker changes. Correct a choice before confirming it. |
 | [8 · Chat testing and approval](PROGRESS.md#phase-8) | Test one saved version in each language using real model replies and isolated records. Review sources, timing, cost, tool results and failures. | Compare versions, report mistakes, rerun failed cases and record approval for text. A changed version needs fresh review. |
 | [9 · Voice integration](PROGRESS.md#phase-9) | Speak to the same employee in the browser. Select a voice, check pronunciation, interrupt or switch languages. | Review response delay, silence, noise, recognition errors and spoken confirmations before phone tests. |
@@ -122,7 +122,15 @@ The build order starts with real text conversations before speech. Retrieval-aug
 
 ### Example conversation to verify
 
-A learner asks about Weekend Excel. Answer from the approved course document and show the source to the tester. Read the current fee from the approved pricing record. Look up available demo slots. If the learner changes the time, repeat the revised date and time and ask again. Confirm the booking only after the calendar returns a matching reference. If the result is unknown, show it as pending and offer staff help. Repeat this same case through voice and then an approved phone line.
+Use a fictional Weekend Excel course, approved test facts and an isolated calendar. These are [acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance).
+
+| Learner message | Expected behavior |
+|---|---|
+| “Do you teach Excel on weekends?” | Answer from the approved course description. Show the source to the tester. |
+| “How much is it?” | Remember the course. Check its current fee and currency. If the record is missing, offer staff help. |
+| “Can I attend a demo tomorrow?” | Confirm the intended date and time zone. Offer only open slots returned by the calendar. |
+| “The first one. Actually, the later one.” | Repeat the corrected time. Wait for fresh confirmation without creating an event. |
+| “Yes, book that one.” | Verify a single matching event and lead update. If a step is pending, explain exactly which one. |
 
 ## Required workspace flow
 

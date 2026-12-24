@@ -204,17 +204,29 @@ Use F11D for text model availability here. Recheck its action controls in Phase 
 
 **IDs in order** · F05G → F11E → F08C
 
+**Give the employee limited actions · F05G, F11E and F08C**
+
+- [ ] **Read first.** Define named operations for current fees, permitted lead fields and available times. Validate each request on the server. Never give the model direct database access.
+- [ ] **Confirm changes.** Check authority, caller proof where required, consent and the exact date, time and time zone. A correction cancels the earlier confirmation. Only a verified result supports a success message.
+- [ ] **Handle exceptions.** On a stop, halt selling immediately and record suppression or escalate the failure. For a human request, create one assigned follow-up with a deadline and check its receipt.
+
 **Pass check.** Verify identity, role, purpose and consent. Read back important changes, require confirmation and return a receipt. Retry the same request without duplicate work. Leave uncertain outcomes pending. Use isolated records until live approval.
 
 ## Phase 6
 
 ### Connectors, plugins and MCP
 
-**Planned · draft settings saved.** Use one adapter contract for the shared Google Calendar and one pilot CRM. Approve tools, field mappings, credentials and permissions per business. Test a reviewed read-only MCP connection before wider use. Keep optional messaging disabled by default.
+**Planned · draft settings saved.** Use one adapter contract. Start with the shared Google Calendar. Extend it to one pilot CRM after the booking works. Approve tools, field mappings, credentials and permissions per business. Test a reviewed read-only MCP connection before wider use. Keep optional messaging disabled by default.
 
 **IDs in order** · F07J → F11F
 
 Use F05G’s approved action settings and the [connection checklist](docs/04-engineering/INTEGRATIONS.md#phase-6-connection-checklist) here. The calendar and messaging IDs retain their original scope. Check adapter access, CRM mappings and reviewed MCP tools against F05G and repeat them in the F05I conversation tests.
+
+**Connect one calendar · F07J with F05G**
+
+- [ ] Authorize a dedicated Google Calendar test account. Restrict it to this business and employee. Check open slots against business hours and existing holds without revealing other attendees.
+- [ ] After confirmation, recheck the slot, create one test event and match its reference to the requested time. Repeat the request. A timeout stays pending until checked at the destination.
+- [ ] Test revocation, conflicting bookings and disconnection. Keep CRM, reviewed read-only MCP tools and optional messaging as separate checks under their existing scope. They are not prerequisites for the first calendar demonstration.
 
 **Pass check.** Verify read-only access first, then controlled changes in an isolated account. Test revocation, expired credentials, duplicate delivery, unsupported tool changes and another business’s records. Disconnect without breaking unrelated tools.
 
@@ -227,6 +239,12 @@ Use F05G’s approved action settings and the [connection checklist](docs/04-eng
 **IDs in order** · F07I → F05L
 
 Combine the knowledge approved in F05E with tools from F05G. Test an initial request, a follow-up, correction, refusal and handoff under F05I. Reuse the same cases in speech and calls.
+
+**Connect the conversation to the tools · F07I and F05L**
+
+- [ ] **Choose the next step.** Answer directly, retrieve a document, read a live value, ask for clarification, request confirmation or hand off. Return each tool result to the model before the next decision.
+- [ ] **Limit each turn.** Stop on a final answer, missing approval, repeated failure or the configured time, tool, step or cost limit. Never retry an uncertain write blindly.
+- [ ] **Keep the right context.** Carry the learner’s weekend preference through a language change. Clear private details when the speaker changes. Link the verified booking to the isolated lead and record its outcome once. Interest alone is not a booking.
 
 **Pass check.** Mix a policy question with a booking request. Correct the time and switch speakers. Discard stale approvals, clear private context and stop on limits. Distinguish interest, qualification, action success and confirmed outcome.
 

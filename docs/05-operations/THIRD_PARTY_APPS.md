@@ -85,7 +85,7 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 ### Phase 6
 
-**Connections.** Prepare one isolated Google Calendar, one pilot CRM sandbox and a reviewed read-only MCP endpoint. Use scoped authorization, a secure token store, mapped fields, sandbox records and a revocation test. Verify vendor edition, seat, request and hosting costs. Platform approval of a tool does not grant employee access. A business delegate must explicitly grant that scope.
+**Connections.** First verify one isolated Google Calendar booking. Then test one pilot CRM sandbox and a reviewed read-only MCP endpoint separately. Use scoped authorization, a secure token store, mapped fields, sandbox records and a revocation test. Verify vendor edition, seat, request and hosting costs. Platform approval of a tool does not grant employee access. A business delegate must explicitly grant that scope.
 
 ### Phase 7
 
