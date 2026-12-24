@@ -8,7 +8,7 @@ A business answers enquiries in its enabled languages, starting with Telugu and 
 
 **[Twelve-phase build order](../PROGRESS.md#phases)** · [Employee journey](../FEATURE_LIST.md#employee-journey-by-phase) · [Chat tasks](../PROGRESS.md#chat-readiness) · [Transcript guide](04-engineering/SYSTEM_DESIGN.md#transcript-guide) · [Chat acceptance](06-planning/MANUAL_TESTING.md#chat-acceptance) · [Chat and voice checks](06-planning/MANUAL_TESTING.md#employee-journey-checks). Start with one text agent, add knowledge and tools, verify it in chat, then reuse it for voice.
 
-**Phase 4** · [17 RAG subtasks](../PROGRESS.md#phase-4-rag-subtasks) · [Library features](../FEATURE_LIST.md#72-business-knowledge) · [Relationships](02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) · [Database](04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) · [Evaluation](06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks)
+**Phase 4** · [7 stages and 17 subtask statuses](../PROGRESS.md#phase-4-rag-subtasks) · [Library features](../FEATURE_LIST.md#72-business-knowledge) · [Relationships](02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) · [Database](04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) · [Evaluation](06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks)
 
 | Question | Where to look |
 |---|---|

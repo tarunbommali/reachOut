@@ -22,7 +22,7 @@ Open [the local workspace](http://127.0.0.1:5173). This starts the web app, API 
 1. Sign up with a fictional business and sign in as its owner.
 2. Add a manager and staff member under **Team & Roles**. Use separate browser profiles to compare access.
 3. [Create an AI employee](http://127.0.0.1:5173/app/employees/new) and save a draft. Confirm the manager can see it and staff cannot.
-4. In **Test chat**, ask about a saved FAQ. The current matcher returns saved text. A real follow-up, approved document lookup and confirmed calendar booking are the [next employee milestone](FEATURE_LIST.md#chat-ready-employee). See the [test plan](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) before adding speech. The [17 Phase 4 subtasks](PROGRESS.md#phase-4-rag-subtasks) cover the planned shared library, private files, search and citations.
+4. In **Test chat**, ask about a saved FAQ. The current matcher returns saved text. A real follow-up, approved document lookup and confirmed calendar booking are the [next employee milestone](FEATURE_LIST.md#chat-ready-employee). See the [test plan](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) before adding speech. Phase 4 has [7 stages and 17 subtasks](PROGRESS.md#phase-4-rag-subtasks). Seven have partial support and ten are missing. Stage 3 targets the first answer with a verified passage.
 
 The [earlier walkthrough](docs/LOCAL_TESTING.md#try-the-walkthrough) uses a separate test session for leads, tasks and stops. F04 is still pending.
 

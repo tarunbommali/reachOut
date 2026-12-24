@@ -258,7 +258,19 @@ These [Phase 2 items](../../PROGRESS.md#phase-2-build) can be checked locally wi
 
 ## Phase 4 knowledge checks
 
-**F05E · Planned.** Use the [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with fictional content and isolated businesses. The current keyword matcher can demonstrate saved notes only. Record each case as passed, failed or blocked for the tested revision. An unselected search option needs a documented evaluation decision and must not be counted as a pass.
+**F05E · Planned.** The [code review](../../PROGRESS.md#phase-4-rag-subtasks) found 7 partial foundations and 10 missing capabilities. No acceptance check has passed. The current matcher can return a saved entry and show its title. A matching label alone cannot prove an answer. Use fictional content and isolated businesses. Record passed, failed or blocked for each tested revision. Document any unselected search option separately and leave it unpassed.
+
+| Stage | Subtasks in order |
+|---|---|
+| 1. Knowledge foundation | 1 → 7 → 2 → 3 |
+| 2. Text ingestion | 4 → 8 |
+| 3. Basic retrieval | 9 → 14 |
+| 4. Document processing | 15 → 5 → 6 |
+| 5. Vector search | 10 → 11 → 12 |
+| 6. Hybrid retrieval | 13 |
+| 7. Final evaluation | 16 → 17 |
+
+Run checks 16 and 17 from Stage 1 onward. Record the first full-text results at Stage 3 with the Phase 3 model. Repeat those questions after document imports and with each search method. At Stage 7 compare the results, record the choice and request manual review.
 
 | # | Check | Expected evidence |
 |---:|---|---|

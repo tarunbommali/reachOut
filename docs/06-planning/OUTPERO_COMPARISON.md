@@ -169,7 +169,7 @@ A future all-in variable cost near ₹3.25 could support matching Premium under 
 | [1 · Business foundation](../../PROGRESS.md#phase-1) | Compare three Flex seats and five Growth seats. Check owner-only recharge and manager spending limits. |
 | [2 · AI employee management](../../PROGRESS.md#phase-2) | Saving a draft triggers no paid call or model request. |
 | [3 · LLM and text chat](../../PROGRESS.md#phase-3) | Measure input and output tokens, streaming time and cost per completed text conversation. |
-| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Measure file processing, indexing, storage, optional embedding and search costs. Re-index only changed content. |
+| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Compare [Stage 3 text search with Stages 5 and 6](../../PROGRESS.md#phase-4-rag-subtasks) on the same questions. Count file processing, indexing, storage, optional embeddings and search. Re-index only changed content. |
 | [5 · Tool calling and actions](../../PROGRESS.md#phase-5) | Measure tool calls, failed requests and duplicate prevention. Set time and spend limits. |
 | [6 · Connectors, plugins and MCP](../../PROGRESS.md#phase-6) | Check calendar and CRM terms, scoped MCP hosting and support costs. Count each shared account once. |
 | [7 · Agentic RAG and memory](../../PROGRESS.md#phase-7) | Measure extra retrieval and reasoning steps. Stop at the approved per-session and business limits. |

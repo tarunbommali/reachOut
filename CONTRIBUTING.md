@@ -4,7 +4,7 @@ Follow the [roadmap](PROGRESS.md) and [role assignments](docs/06-planning/TEAM_A
 
 ## Pick one issue
 
-For AI employee work, use the existing ID from the [chat tasks](PROGRESS.md#chat-readiness). Put the relevant subtasks and [acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) in the issue. A text decision covers the tested revision only. Track speech and phone checks separately. For knowledge work, cite F05E and the [subtask number](PROGRESS.md#phase-4-rag-subtasks). Record evidence against the [matching check](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks).
+For AI employee work, use the existing ID from the [chat tasks](PROGRESS.md#chat-readiness). Put the relevant subtasks and [acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) in the issue. A text decision covers the tested revision only. Track speech and phone checks separately. For knowledge work, cite F05E, the stage and the original [subtask number](PROGRESS.md#phase-4-rag-subtasks). Record evidence against the [matching check](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks).
 
 Use the bug or feature template. Link the shared feature brief, explain the impact in one or two sentences and list observable acceptance criteria. Set a single assignee and priority (high, medium or low).
 
