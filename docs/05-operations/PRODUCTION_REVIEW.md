@@ -10,7 +10,7 @@ This review covers the workspace, local build and isolated fault tests. It makes
 
 **Text decision.** Require the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for the exact model, employee revision, sources and permissions. Check redacted evidence of a corrected booking, revocation and an uncertain provider result. Keep speech, calling and billing disabled until their separate checks pass.
 
-**Knowledge readiness.** Check private file access, crawl limits, worker recovery and rollback of a failed refresh. Restore the approved text and index together. Confirm withdrawn passages remain unavailable after restart. Require [F05E evidence](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) for the selected search and embedding settings.
+**Knowledge readiness.** [Stage 7](../../PROGRESS.md#phase-4-rag-subtasks) remains open. Compare the selected approach with the Stage 3 text results and confirm per-business usage limits. Check private file access, crawl limits, worker recovery and rollback of a failed refresh. Restore the approved text and index together. Confirm withdrawn passages remain unavailable after restart. Require [F05E evidence](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) for the selected search and embedding settings.
 
 **Later evidence.** The [Phase 2 restart test](../06-planning/PROJECT_STATUS.md#employee-build-evidence) reopened an isolated embedded database. It gives no assurance about external PostgreSQL failover, backups or production readiness. The historical observations below retain their original scope. Review [text, knowledge and tool tests](../06-planning/MANUAL_TESTING.md#employee-journey-checks) separately from voice and telephony recovery.
 

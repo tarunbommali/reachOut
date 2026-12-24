@@ -30,6 +30,8 @@ This is the proposed product behavior. The local values below explain what the c
 
 ### Phase 4 knowledge settings
 
+**Planned settings by [stage](../../PROGRESS.md#phase-4-rag-subtasks).** Start with access, private storage and spend limits in Stage 1. Configure text results in Stage 3, imports and refresh limits in Stage 4 and vector settings in Stage 5. Use the Stage 6 comparison and Stage 7 review to select the search method.
+
 | Who | Configurable choices |
 |---|---|
 | Platform Admin | Approve private storage, supported file types, extraction and OCR providers, embedding provider, model revision and dimensions. Limit file size, storage, crawl scope, refresh frequency, search results and spend. Select the search strategy after evaluation. |

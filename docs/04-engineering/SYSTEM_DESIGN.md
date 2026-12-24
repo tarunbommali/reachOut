@@ -429,7 +429,7 @@ The [chat tasks](../../PROGRESS.md#chat-readiness) use the supplied Namaste AI t
 
 ### Phase 4 retrieval experiment
 
-Use the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
+Follow the [seven stages and 17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The current matcher scans entries for substrings. Establish the PostgreSQL baseline in Stage 3, repeat after Stage 4 imports, then compare semantic and hybrid search in Stages 5 and 6. Collect evidence from Stage 1 and decide in Stage 7. The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
 
 1. **Prepare.** Keep one FAQ pair intact. For long sections try 500 tokens with 75 tokens of overlap, then check boundary errors, repeated passages and cost. Store heading, page, language and version. Preserve table headings with their rows.
 2. **Baseline.** Try five permitted passages from PostgreSQL full-text search. Include exact course codes, paraphrases and mixed-language questions with known supporting passages. Compare fewer and more results. Return no answer when evidence is inadequate.

@@ -11,7 +11,7 @@ Keep identity verification and permissions in the same application. The verifica
 
 **Chat before voice.** Keep the turn processing, retrieval, permissions and tool results in the same application. Use one model adapter and one calendar connection for the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee). Speech later supplies recognized text and reads the same verified response.
 
-**F05E storage decision.** Keep private originals in object storage and use the existing PostgreSQL database and worker for indexing and queries. Start with full-text search. Compare pgvector within the same permission boundary before adopting a dedicated service. See the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
+**F05E storage decision.** Keep private originals in object storage and use the existing PostgreSQL database and worker for indexing and queries. Use [Stage 3](../../PROGRESS.md#phase-4-rag-subtasks) full-text search as the baseline. In Stage 5 compare pgvector within the same permission boundary before adopting a dedicated service. See the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
 
 ## Decision
 

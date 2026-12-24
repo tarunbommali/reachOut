@@ -79,7 +79,7 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 **Knowledge.** Use private local files for development and a private S3-compatible store for originals and snapshots in production. Give the worker only the required storage rights. Store extracted text, indexes and source permissions in PostgreSQL. Check authenticated access and retention before any external processing.
 
-**Optional processing.** Use approved OCR for scans. For embeddings, compare one managed multilingual model against the [text baseline](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment). Operations verifies a restricted service credential, supported region, retention and billing. Platform Admin approves the model revision. Verify pgvector support with the database host before enabling vectors. Keep Qdrant optional. Track storage, pages, input volume and retrieval costs under [F05E](../../PROGRESS.md#phase-4-rag-subtasks).
+**Optional processing.** The Stage 3 text baseline requires no embedding provider. Use approved OCR for scans in Stage 4. In Stage 5, compare one managed multilingual embedding model against the [text baseline](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment). Operations verifies a restricted service credential, supported region, retention and billing. Platform Admin approves the model revision. Verify pgvector support with the database host before enabling vectors. Keep Qdrant optional. Track storage, pages, input volume and retrieval costs under [F05E](../../PROGRESS.md#phase-4-rag-subtasks).
 
 ### Phase 5
 

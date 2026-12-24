@@ -450,6 +450,8 @@ For business tables use the [composite keys](#31-core-schema-by-workflow) throug
 
 **F05E · Proposed PostgreSQL design.** [Current employee training](#saved-employee-configurations) stores entries within each employee draft. A PDF name or URL has no extracted content. Keep the existing migration history unchanged. The [target ER diagram](#101-core-er-diagram) and [business relationships](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) support one shared library per business for [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
 
+**Build order.** Stage 1 adds sources, documents, immutable versions, employee grants and release selections. Preserve the original business and draft when importing existing training entries for review. Stage 2 adds chunks. Stage 3 adds full-text search and citations. Stage 4 uses indexing jobs for refreshes and extraction. Stage 5 adds model and vector records. Stage 6 merges results by chunk ID. Track usage and test evidence from Stage 1 for the Stage 7 decision. These records are proposed and absent from the current employee schema.
+
 ### Storage boundaries
 
 | Content | Store | Reason |

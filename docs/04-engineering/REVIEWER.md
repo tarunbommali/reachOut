@@ -6,7 +6,7 @@ For [V1 AI employees](../../FEATURE_LIST.md#create-and-assign-an-ai-employee), v
 
 **First text decision.** Review the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) against a single revision. Inspect the approved passage, live fee, corrected slot, actual calendar reference and lead outcome. Refuse a pass for a scripted reply, duplicate event or unsupported success message. Text approval alone cannot publish an employee.
 
-**F05E evidence.** Run the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) for each selected search method. Inspect a supporting passage, an unsupported question and a withdrawn source in an existing session. Verify a second authorized employee still works after the first loses access. An uploaded filename alone proves no retrieval.
+**F05E evidence.** Review the [stage and original subtask number](../../PROGRESS.md#phase-4-rag-subtasks). A source label, latency display or employee access test counts as partial evidence only. Run the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) for each selected search method. Inspect a supporting passage, an unsupported question and a withdrawn source in an existing session. Verify a second authorized employee still works after the first loses access. An uploaded filename alone proves no retrieval.
 
 **Current evidence.** Review the [36 tracked items](../../PROGRESS.md#built-features-by-phase) under their existing IDs. F04 privacy is first. Use [employee evidence](../06-planning/PROJECT_STATUS.md#employee-build-evidence) for draft persistence. Review local keyword matching and saved connector preferences separately from production access. Keep provider testing and release approval separate.
 

@@ -8,7 +8,7 @@
 
 Start with a dedicated Google Calendar for one test business. Add the pilot CRM and approved read-only MCP checks after the first verified calendar booking. Keep other options disabled until a real workflow, provider account and named support owner justify them. [Business permissions](../../FEATURE_LIST.md#ai-employee-permissions) apply to every connection.
 
-**Phase 4 sources.** A manager may import a permitted page without a live business-action connector. Restrict page fetches to approved public destinations, recheck each redirect and block private network access. Honor site terms, exclusions and page limits. Snapshot the readable content privately. For later Drive or SharePoint connections, keep the original document permissions and withdraw access immediately on disconnect. See the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
+**Phase 4 sources.** Stored URLs are references today. [Stage 4](../../PROGRESS.md#phase-4-rag-subtasks) introduces one approved page before a wider crawl. A manager may import a permitted page without a live business-action connector. Restrict page fetches to approved public destinations, recheck each redirect and block private network access. Honor site terms, exclusions and page limits. Snapshot the readable content privately. For later Drive or SharePoint connections, keep the original document permissions and withdraw access immediately on disconnect. See the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
 
 | Possible source or destination | Access boundary |
 |---|---|
