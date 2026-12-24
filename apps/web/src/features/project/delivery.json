@@ -1,0 +1,234 @@
+{
+  "updated": "24 Dec 2026",
+  "active": "F04",
+  "stage": "Independent QA",
+  "next": "Verify private fields and access loss on the corrected build before technical review and manual testing.",
+  "status": {
+    "UI/UX Designer": "Delivered",
+    "Legal Compliance": "Delivered",
+    "SWE": "Working",
+    "DevOps Engineer": "Delivered",
+    "QA testing": "Testing",
+    "REVIEWER": "In review"
+  },
+  "baseline": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+  ],
+  "approved": [],
+  "items": [
+    {
+      "id": "F04",
+      "title": "Staff privacy",
+      "track": "Correction",
+      "goal": "Keep private transfer details out of representative responses. Preserve the full audit for authorized managers.",
+      "work": {
+        "UI/UX Designer": "Specify masked history, empty states and access loss on mobile and desktop.",
+        "Legal Compliance": "Define visibility for notes, reasons, staff identities, evidence and import references.",
+        "SWE": "Select allowed fields on the server for workspace, directory, detail and replay.",
+        "DevOps Engineer": "Reproduce on isolated fixtures and check errors, logs, traces and CI coverage.",
+        "QA testing": "Inspect serialized responses on refresh, reassignment, revocation, replay and tenant changes.",
+        "REVIEWER": "Check both roles independently, verify the five handoffs and prepare the manual test."
+      }
+    },
+    {
+      "id": "F05",
+      "title": "Callback authorization",
+      "track": "Correction",
+      "goal": "Release expired, unsent attempts safely. An unrelated edit must leave another callback valid.",
+      "work": {
+        "UI/UX Designer": "Distinguish expired, waiting and unknown outcomes.",
+        "Legal Compliance": "Define stop precedence and evidence required before release.",
+        "SWE": "Persist owner, expiry and callback revision. Reclaim only proven unsent attempts under lock.",
+        "DevOps Engineer": "Exercise restart, clock boundaries, stale workers and recovery.",
+        "QA testing": "Race expiry with stop and retry. Check unrelated edits, unknown outcomes and single effects.",
+        "REVIEWER": "Trace a ticket through restart and reconcile every reservation."
+      }
+    },
+    {
+      "id": "F01",
+      "title": "Assignment history",
+      "track": "Correction",
+      "goal": "Show the true transfer count and stable pages, even after more than five changes.",
+      "work": {
+        "UI/UX Designer": "Show total, recent entries and accessible older pages.",
+        "Legal Compliance": "Define historical attribution and representative masking.",
+        "SWE": "Extract the reassignment handler. Record actor IDs, labels and safe task revisions.",
+        "DevOps Engineer": "Check backfill and indexes for ordered history without losing receipts.",
+        "QA testing": "Verify seven transfers across pages, stale edits, replay and permissions.",
+        "REVIEWER": "Compare the count, timeline and durable history for one task."
+      }
+    },
+    {
+      "id": "F05A",
+      "title": "Pipeline and timeline",
+      "track": "Correction",
+      "goal": "Keep open callbacks visible beside bookings and meet the query and latency budgets.",
+      "work": {
+        "UI/UX Designer": "Display booking and remaining work together in both views and on phones.",
+        "Legal Compliance": "Check shared household privacy, stop visibility and restricted counts.",
+        "SWE": "Unify stage rules, preserve independent work and bound import and stop reads.",
+        "DevOps Engineer": "Run both PostgreSQL performance suites in CI and capture query plans.",
+        "QA testing": "Verify mixed and household fixtures, browser widths, paging, access loss and p95.",
+        "REVIEWER": "Reconcile counts and remaining work. Check P1–P6 and performance evidence."
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Multiple enquiries",
+      "track": "Conditional",
+      "goal": "Before multiple offers, give each enquiry its own lifecycle and keep one contact.",
+      "work": {
+        "UI/UX Designer": "Design an offer picker and separate histories.",
+        "Legal Compliance": "Define purpose, closure and reopening boundaries.",
+        "SWE": "Separate enquiry IDs from contacts in APIs and storage. Preserve callbacks and provenance.",
+        "DevOps Engineer": "Rehearse the migration, rollback and record reconciliation.",
+        "QA testing": "Check two offers on one contact, shared stops and isolated histories.",
+        "REVIEWER": "Verify migration evidence and approve the lifecycle rules."
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Import membership",
+      "track": "Conditional",
+      "goal": "Before larger imports or shared API instances, persist batch membership and isolate drafts.",
+      "work": {
+        "UI/UX Designer": "Show batch progress, recovery and row results.",
+        "Legal Compliance": "Define draft ownership, retention and restricted fields.",
+        "SWE": "Separate parsing, evaluation and persistence. Use shared lead validation and relational membership.",
+        "DevOps Engineer": "Check draft expiry, restart recovery and batch indexes.",
+        "QA testing": "Replay commits, compare manual validation and test manager isolation.",
+        "REVIEWER": "Reconcile batch rows, contacts and receipts after restart."
+      }
+    },
+    {
+      "id": "F05B",
+      "title": "Agent and knowledge editor",
+      "track": "Roadmap",
+      "goal": "Configure a single offer, Telugu and Hindi scripts, sample voice choice, allowed answers and escalation. Compare a draft, test both languages, approve a version and roll back.",
+      "work": {
+        "UI/UX Designer": "Script editor, diff and test panel",
+        "Legal Compliance": "Disclosure, claims and review gates",
+        "SWE": "Publish immutable script versions with approval, rollback and language strategies.",
+        "DevOps Engineer": "Rollback and version pinning",
+        "QA testing": "Both languages, unapproved edits",
+        "REVIEWER": "Review output and version evidence"
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Requested callbacks",
+      "track": "Roadmap",
+      "goal": "Preview time, purpose, permission, stop status and funding. A reschedule invalidates the old attempt. A definitive no-answer can retry within bounds. An unknown outcome cannot redial.",
+      "work": {
+        "UI/UX Designer": "Callback preview and reason copy",
+        "Legal Compliance": "Purpose and withdrawal checks",
+        "SWE": "Evaluate eligibility before every reservation and keep an attempt ledger.",
+        "DevOps Engineer": "Leases, recovery and queue metrics",
+        "QA testing": "Stop, expiry and retry races",
+        "REVIEWER": "Verify one authorized effect"
+      }
+    },
+    {
+      "id": "F07",
+      "title": "Bilingual inbound and booking",
+      "track": "Roadmap",
+      "goal": "A verified simulated caller switches language and books a demo. A separate fee callback survives. A calendar timeout keeps the hold until reconciled.",
+      "work": {
+        "UI/UX Designer": "Language and booking states",
+        "Legal Compliance": "Verification and private actions",
+        "SWE": "Coordinate language, booking and calendar reconciliation by stable IDs.",
+        "DevOps Engineer": "Calendar outage fixtures",
+        "QA testing": "Household, holds and collisions",
+        "REVIEWER": "Verify objective closure"
+      }
+    },
+    {
+      "id": "F08",
+      "title": "Human handoff",
+      "track": "Roadmap",
+      "goal": "A failed mock transfer creates one owned task. Its backup and original deadline survive reassignment.",
+      "work": {
+        "UI/UX Designer": "Staff queue and fallback",
+        "Legal Compliance": "Minimal handoff context",
+        "SWE": "Enforce one owner, a deadline and one fallback transition.",
+        "DevOps Engineer": "Alerts and backup drills",
+        "QA testing": "Failed and repeated transfers",
+        "REVIEWER": "Check exactly one owner"
+      }
+    },
+    {
+      "id": "F08A",
+      "title": "Conversation history",
+      "track": "Roadmap",
+      "goal": "Search synthetic call records by language, owner and outcome. A masked summary links to the correct enquiry, script version and next task. No actual audio is retained.",
+      "work": {
+        "UI/UX Designer": "Conversation list and details",
+        "Legal Compliance": "Masking and retention",
+        "SWE": "Project masked conversation events under a transcript retention policy.",
+        "DevOps Engineer": "Indexes and log redaction",
+        "QA testing": "Role filters and stale links",
+        "REVIEWER": "Trace outcome to work"
+      }
+    },
+    {
+      "id": "F08B",
+      "title": "Campaign simulator",
+      "track": "Roadmap",
+      "goal": "Preview audience exclusions, hours, pacing and estimated cost. Pause, resume and cancel the simulation. No live queue, permission grant or supplier spend is possible.",
+      "work": {
+        "UI/UX Designer": "Preview and run controls",
+        "Legal Compliance": "Source restrictions and exclusions",
+        "SWE": "Model run states and per-actor limits in the simulator.",
+        "DevOps Engineer": "Prove isolation and budget limits",
+        "QA testing": "Pause, cancel and prohibited dispatch",
+        "REVIEWER": "Confirm zero live effects"
+      }
+    },
+    {
+      "id": "F09",
+      "title": "Outcome analytics",
+      "track": "Roadmap",
+      "goal": "Filter by date, language, source and owner. Explain how 12 attended appointments can represent 10 distinct enquiries per 100 assignments. Retain unanswered assignments and verify purchases separately.",
+      "work": {
+        "UI/UX Designer": "Funnel, filters and drill-down",
+        "Legal Compliance": "Aggregates and export review",
+        "SWE": "Build masked outcome projections with explicit denominators.",
+        "DevOps Engineer": "Reconciliation and response times",
+        "QA testing": "Denominators and missing evidence",
+        "REVIEWER": "Recompute a sample cohort"
+      }
+    },
+    {
+      "id": "F09A",
+      "title": "Internal delivery history",
+      "track": "Roadmap",
+      "goal": "Locate a failed synthetic event, see attempts and retry a mock delivery once. Duplicate or late delivery never repeats a booking. No customer-specified destinations or keys.",
+      "work": {
+        "UI/UX Designer": "Event detail and retry state",
+        "Legal Compliance": "Payload minimization",
+        "SWE": "Track acknowledgements per event and consumer with bounded retries and a dead-letter queue.",
+        "DevOps Engineer": "Retry budgets and failure isolation",
+        "QA testing": "Late and duplicate events",
+        "REVIEWER": "Verify no repeated business action"
+      }
+    },
+    {
+      "id": "F10",
+      "title": "Sandbox billing",
+      "track": "Roadmap",
+      "goal": "Replay checkout and renewal events, reconcile protected callback minutes and show supplier costs separately. A payment event cannot clear a suspension or stop.",
+      "work": {
+        "UI/UX Designer": "Usage statement and payment states",
+        "Legal Compliance": "Test terms and refund scope",
+        "SWE": "Reconcile a funded credit ledger with idempotent sandbox events.",
+        "DevOps Engineer": "Recovery and exception alerts",
+        "QA testing": "Replay, suspension and renewal",
+        "REVIEWER": "Reconcile usage with charges"
+      }
+    }
+  ]
+}
