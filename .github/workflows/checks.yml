@@ -45,6 +45,7 @@ jobs:
           node tests/postgres.integration.mjs
       - name: Rehearse durable stops with the cached PostgreSQL 17 image
         env:
+          NODE_ENV: test
           REACHOUT_DISPOSABLE_DB: "true"
         run: node tests/records.postgres.mjs
       - run: npx playwright install --with-deps chromium
