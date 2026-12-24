@@ -1,0 +1,63 @@
+/* reachOut · shared web typography. Keep @import first. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI',
+               'Noto Sans Telugu', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  --text-heading: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-title: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-nav: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-subhead: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --text-button: var(--text-body);
+  --text-label: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem);
+  --text-caption: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --color-text-primary: #1c1e21;
+  --color-text-secondary: #606770;
+  --color-link: #0064e0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--fw-regular);
+  line-height: 1.45;
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, .screen-heading { font-size: var(--text-heading); font-weight: var(--fw-semibold); line-height: 1.25; }
+.dialog-title, .auth-title { font-size: var(--text-title); font-weight: var(--fw-semibold); line-height: 1.3; }
+.nav-title { font-size: var(--text-nav); font-weight: var(--fw-medium); line-height: 1.3; }
+h2, .section-subhead { font-size: var(--text-subhead); font-weight: var(--fw-medium); line-height: 1.35; }
+.field-label { font-size: var(--text-label); font-weight: var(--fw-regular); line-height: 1.2; }
+small, .caption { font-size: var(--text-caption); font-weight: var(--fw-regular); line-height: 1.4; color: var(--color-text-secondary); }
+a { color: var(--color-link); text-underline-offset: 0.15em; }
+.numeric { font-variant-numeric: tabular-nums; }
+
+button, input, textarea, select { font: inherit; color: inherit; box-sizing: border-box; }
+input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="url"], [type="password"], [type="number"]), textarea, select {
+  font-size: max(16px, 1rem);
+  min-height: 44px;
+  padding: 12px 16px;
+}
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 14px 20px;
+  font-size: var(--text-button);
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+button.primary { font-weight: var(--fw-semibold); }
+
+:lang(te) { font-family: 'Noto Sans Telugu', 'Nirmala UI', var(--font-sans); }
+:lang(hi) { font-family: 'Noto Sans Devanagari', 'Nirmala UI', var(--font-sans); }
+:lang(te), :lang(hi), .mixed-script { line-height: 1.6; }

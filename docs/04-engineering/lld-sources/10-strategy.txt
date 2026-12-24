@@ -1,0 +1,74 @@
+## Strategy Design Pattern: Implementation and Benefits
+
+Type: Video · Length: 12 min 43 s
+
+### Lesson notes
+
+We refactor our existing code to follow the OPEN-CLOSED principle.
+To do this, we take the help of a popular and powerful design pattern: Strategy Design Pattern.
+
+### Transcript
+
+So now let's come to the AI engine again and let's go back to the most egregious piece of code that we have. These FL statements, it's difficult to change this. We have tried earlier, but even now you see that this piece of code is hard to read. There's a lot of conditional statements and whenever there's a huge block of FLS or a switch case, the problem is the developer, every time they're making a change has to go and add a if or else condition. Can we make that better? So we just had the concept of a factory pattern.
+
+Now look at this. The suggestion object is actually being assigned by one of these methods. These methods either takes B, which then is the tic-tac board and it also takes sometimes a clear, can we make this a generic? Can we say that the suggestion, the cell, where we are supposed to play can be gotten from a factory? But you can't do that with functions unless the factory is a turning a function that will be necessarily complex. So instead what you can do is create a factory.
+
+And what this is doing is it's saying that bits send should be plate. So this will be like a suggestion factory of a AI factory, maybe suggested move factory would be one thing. Suggested move factory is also not making much sense because it creates suggested moves. That's not exactly what is happening. Instead, what it is actually doing is finding the best move to plate or telling you, hey, you should use this algorithm to get the best move to play. So in this case, this is the algorithm factory and there's a particular famous word for this which is called strategy.
+
+This factory will tell us what algorithm we should apply to get the best move, create that class, let's go back to the engine. It's going to be holding these moves, get optimal, move, get cell to play. So these three methods have to be moved. So let's just cut this and put this over here. For now we are just having the methods. Eventually we need a object to be returned 'cause that's a factory and it's made return an object.
+
+You can't return a function, you can't technically return a function, but that's a function object. So why not wrap it around with the concept that you have. The offense is not being called by anybody, neither is defense. This suggests that these three methods, including the get basic mode, has to be moved into the factory. You have these functions which require a rule engine. The rule engine get state is the game state.
+
+Do you need a rule engine here? No, you don't need to see. Now the AI doesn't have a room engine. That's quite interesting. I don't know if that'll actually end up working, but let's see. Strand factory is going to be returning a strategy.
+
+It should really be returning a set, it should be returning you something which plays the optimal move when coined upon, we have this logic over here which can be cut out and said in suggestion, based on a strategy, get optimal. Okay? And here you're going to pass in the board and the player stuff that you're using anyway. And in strategy what we'll have is we'll say strategy factory. Here we have a strategy that we need to create dot get strategy. This can return us something called the, so we need to create a class for strategy.
+
+Uh, that will be returned over here. Let's do that. Let's first create a class so that our life is a little easier. And one of the things that I prefer doing is just creating the class before doing anything else. The package structure can be fixed later on. When you are raising a portal request or when you're doing an operation, that's and when you can do it initially you just want to get the code right And later on the structuring can be taken care of.
+
+Get strategy is a method that we need. We need to create this here we had the logic which we copy pasted that's over here. IT strategy is actually taking a couple of parameters. That's what it can do. It can take the code and the player and then the strategy can play optimal mode based on which player is making it. And current board state, this is something that we need here.
+
+Tacto board B and Leo. Uh, as you can see, the AI engine is actually not using. I can extract this into the place where it's needed and also there is a cell suggestion. Instead, what should happen is should have a strategy that I will be returning. So return what this means, go back to AI engine. It's saying that what we are providing is board.
+
+So this is something that we can give. So suggest move has become much simpler. It's actually gotten rid of almost everything here, which is crazy. Threshold is something that we give back. But you see that massive number of lines have been cut through and it's become an extremely simple function. The AI engine has become super simple because what we are now doing is we are saying that we have multiple strategies that we can play with and the one that we want to try is based on the current mode state and who's making the move.
+
+That's all the AI engine is doing. You might have this feeling that you know we are running from one place to another. We create a class and we make it complex and the moment it's too complex, we take that logic and put it somewhere else and just outsource the problem into a new class. And that's the way that our code is getting more plot and the old last year is getting bigger and bigger. But the other way to think of it is that when you see complexity and when you see that a lot of general capabilities have to come into a class, there has to be an extraction of logic. There has to be a movement from complex large class to smaller understandable classes.
+
+So that is the reason why the code base is getting bigger and bigger and that is the reason why your higher level classes are getting more and more capable. It's getting more and more extensible. While the low level classes here we are using the strategy pattern initially the factory pattern and then we are using the strategy pattern is helping us make our older classes the more generic, the more powerful classes. Now more simple, let's go to get strategy. We have this strategy that has to be returned so it's no longer the exact move that we need to play. It is going to give us a strategy which will tell us how to make them.
+
+The important thing here is that AI engine doesn't know what the strategy is. How you're going to make the move has no idea. It just calls the function get optimal and it expects a result. The strategy factory may also not have any idea what this get optimal move is as we will see. So let's put the threshold uh, as three here and you see all the assignments have gone on. So yet basic move has to be returning a strategy.
+
+So does get cell to play and so does get optimal move. So the naming all the functions is wrong. So this can be called get basic strategy. Why am I doing this? Because once you get the basic strategy here, okay, there will be a class for the basic strategy. When you ask it to clear move, it makes down moves, it makes simple moves again fast get cell to play is returning a strategy here and get optimal move again should be returning strategy.
+
+Now let's see what the problem is. Get cell to play is returning best, which is a cell. What we need to do is return new strategy such that we can call this function abstract, get optimal move. This becomes an abstract plus. Now I can define get optimal move here and uh, that can be this get optimal move for some reason is using a board going to make it a tic-tac board instead. So it's easier because the strategy action is dependent on the bot.
+
+Type that here. And you see now what's happened is there is a return get basic strategy. It's no longer returning a cell, right? So that is going to be a problem but ignore it for now we have get cell to play. We also have this problem here. Same solution of defining the strategy here, which returns this best move can be picked up.
+
+Again over here you have to see thing being done. A couple of problems, uh, get optimal move Instead I should say get optimal. Track fi g get sell to play. What is this doing? It's making a move based on one offense and one defense block. So I should say get smart strategy.
+
+We don't pass in any parameters. None of these need a parameter. I just realized that these functions are not using the input variables. If the only problem now that we have is get basic strategy. And what you can do here is dot get optimal in the board, the peer. What we have done is now he say that there are different kinds of strategies which are possible.
+
+There's a basic one, there's a smart one and there's an optimal one. The one that you want to play is dependent on the situation. You can get the one that you should play with by passing in through a factory method. Okay? And once you have the strategy that you should use, all you have to do is say get optimal move. And you get to play the best move.
+
+This has simplified your quote here, fact. So single line, get the best strategy and then you get the best move off that strategy. Optimal move is expecting a tactical board. Again, this is still a daily code. All we have done is we have taken a daily code and moved it into another class. Instead of having something like get basic strategy or something, I'm going to name these classes.
+
+I'm going to actually say that new Java class basic strategy. I'm going to copy the spelling of this so that it's easy for me. Add this also new Java class optimal strategy. And finally smart thread. Each of these extends strategy. So that's the method here.
+
+You, you notice that I actually first made the compiler work in a sense when everything was working, that's when I started creating these classes. The problem without doing that, if you just go ahead and try to, you know, create these classes a bit too much in the air, the problem with that is you could go wrong. You don't wanna do that. You don't want to be in a situation that creating these strategy classes becomes impossible. So once it is proven in concept, then you actually do it. You extract these out into different classes.
+
+So get optimal, move what basic is here, rid of this get optimal, move for smart is here, get rid of that and get optimal move for the optimal strategy is over here. Get rid of that. We are having some issues of offense and defense that can be extracted out into smart. This is the only strategy that's actually using it. You see the benefit of this is that I'm able to extract out the functions to where they belong. Optimal strategy doesn't need offense and defense, it doesn't need to be coupled with it.
+
+So I've extracted that class out. Neither does basic strategy, okay? So smart strategy has a need for offense and defense function. This strategy class is going to return a strategy. So this is going to be new basic strategy. That's good.
+
+New smart strategy, new basic new wonderful. We have a simple factory which just does one thing and that's create classes based on the current situation of the port and which player is making the move. This strategy is used by the AI engine to make the optimal move. Neither the factory nor the AI engine knows how this move is being made. It just knows that the optimal move has been defined inside a strategy class. And tomorrow, if you want to change your strategy, you want, you have some condition which you want to create a different kind of strategy, all you have to do is come to the factory class, add that over here and create a separate class for a strategy.
+
+Define that over there. Your job is done. Even now, this is ugly. There's a bunch of statements. Have we really improved anything? Yes we have because this is now extracted into a factory.
+
+This is now in a place of creation. Earlier it was there in the AI engine, which had no business to know how the moves are being made. It only wanted the best move. Now you can define when a particular strategy will be picked, what kind of moves that strategy is going to make everything in separate places. And so the AI engine is more extensible because you can add different types of thinking and different types of actions. Okay?
+
+The smart strategy needs a rule engine. That's what it gets. And here you see that get optimal move is actually calling the basic strategy optimal move. So we can say new this, we could extract it into a field. We could also say that, look, this is a function that we should go and put over there. So it depends on the situation.
+
+At this point in time, I'm going to keep it explicit. I'm just going to create a new basic strategy or I really want to, you know, extract out the problem. Stop creating classes multiple times. It's going to create this once and the job is done. But this is the strategy pattern. The benefit of this is that you have extracted out a lot of the statements that you had, uh, which is making your code open for modification and uh, closed for extension.
+
+So, uh, it was violating the open close principle. Now you have taken the part of choosing an action based on the current state and extracted it into a factory. The factory tells you what kind of move you should make. And when you call get optim move, you actually make that best move. Even now, this is not follow the open close principle, the strategy factory, but the AI engineers. And so that is one step better.
+
+Like I said, it feels like you have extracted out the problem and given it to somebody else, but at least the problem is in a place which is more relevant to a factory rather than a place where you actually make the best move.

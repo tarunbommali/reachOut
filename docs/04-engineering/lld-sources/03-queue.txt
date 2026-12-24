@@ -1,0 +1,362 @@
+## Oct 2023: Pub/Sub Message Queue Design
+
+Type: Video · Length: 87 min 43 s
+
+### Lesson notes
+
+Designs a publish subscribe message queue at low level. It covers topics and subscribers, a pointer per subscriber, acknowledgements and retries, push versus pull and back pressure, then implements the queue API with an abstraction over the topic data structure and discusses how to learn LLD and HLD.
+
+### Transcript
+
+Uh, is this you or is it your autopilot? Unless, unless you guys have, you know, the same surname, is it a bot or say, Hey, good. Uh, evening we met, I think last, just yesterday actually. That's, that's interesting. We have two autopilot. So, so I was just thinking autopilot must be something like autopilot.
+
+It must be recording the, uh, video, I think unless Ash and per share. Hey, pr. Good evening. So what I'll do now is I just open the Slido link and let's see what kind of questions are there. Uh, if we like, we can pick up those questions or we can also, uh, if you have a question right now, I can take that also. So let's just wait for four more minutes or people join, and meanwhile I'll just, uh, share the link, have a discussion earlier, message queue.
+
+Okay, we can start first. Just share my, are you hear me? Yes. Awesome. Awesome. So if you have any, uh, questions, you can of course post them on the chat.
+
+Otherwise, uh, you can, you know, you can directly talk. Also, just unmute yourself. Um, if I see these questions amongst them, there is one question which is asked, which is a question. Okay. Um, approve the recordings class. Yes, sure.
+
+We keep doing that. Sometimes there's a small delay, but we have that also sorted. There's one question on l l D of message queue, uh, and the other one is basically, should I do L l D and H or first H, D and then l l d. So I would suggest if you can do them parallelly, go ahead. Right? There's no such thing as completing something fully and then going to the next thing.
+
+But having said that usually helps to start with the basics of lower design, right? The, if you're looking at the basic of how to code, how to, what are some good coding practices, uh, design patterns, you can see it at a high level, right? Some of them are really important, are not that important, but if you start with low level design, the basics, it'll help you. So, solid principles, um, design patterns that can help you in the start. If you're an experienced engineer, you're looking for more, uh, deeper design patterns. By that I mean concurrency, maybe.
+
+How do you, you know, uh, concurrency is mainly the, the thing, but also how you handle exceptions. How do you chain an exception to the next, um, action that you wanna do. So if you have, if you're familiar with Java or go, then what happens is you can actually change futures, uh, and then go What you can do, you can say that if, uh, if something fails, right? If there is an error, then do this. And that itself can be, uh, anything called the go key word or go function. So these are some patterns that you should know as senior engineers.
+
+Having said that, uh, before you know those deep patterns, you should probably study the simple patterns. And so short answer L and d basics first, then h, l d basics. Then you can offer deeper l l d concepts, and then deeper high level design concepts. Also straightforward question, and I think, uh, an okay answer, okay? If, if, uh, the person who's asked this question, if you're here, then you, and if you want to give more, uh, details, we can take that also once you're here. Good evening, uh, Shar, good evening, right?
+
+I think some of us are here. Some, some of our autopilot's also here, so that's good. Meanwhile, right now the top question is message queue. Okay? So if you have some other question, you can let me know. Otherwise, we'll go ahead with l and d of a message queue.
+
+Any other questions, guys? If you're actively interviewing or if you are dealing with the problem, which is sufficiently general, that we can pick it up and you can post it on, on chat or just unmute yourself and, you know, share it with us. We can pick that also. Okay? Um, are you comfortable with this question? Then?
+
+I will just, I need a couple of thumbs up and we'll go. Okay, perfect. Saying message Q is good. Okay, that's a, that's as good as a thumbs up for me. Uh, sit. Yeah.
+
+Okay, I got another thumbs up from side. Awesome. Fine. Then we go ahead with the message queue, low design, uh, and what we do with message queue, because it's an engineering product, right? It's not, it's not like low design of zero or low design of Twitter. So there isn't that many interactions and, uh, a bunch of APIs that you need to expose based on how customers will be using this.
+
+Your customers for a message queue are going to be engineers. Yeah. If you assume that you join a startup or a company which is building message cues, like let's say Apache, and they say that, you know, Kafka is what we are, we are, uh, offering to engineers, then your customers are engineers. So we will not go for a use case diagram here or a class diagram. We are going to be focusing on, um, the engineering product of this, which is the APIs that a queue will expose. Okay?
+
+So let's take it that way. In general, if you get a question, which is an engineering product, like message queue or load balancer or rate limiter or service orchestrator, something which engineers mainly deal with, you're not very concerned about how are people going to use this product. You can straight jump to the APIs and then break down the classes as per how the APIs are coming out. So let's do that iq. I'm going to code with Java. One of the benefits of Java, especially in an interview, is that you can, it's, it's an object oriented language, but you can code in any image that you like.
+
+Okay? As long as you're using the principles of that language, usually the code turns out looking quite nice. Uh, the other thing is, if there are certain patterns that the language, uh, provides, for example, go line provides channels primarily for concurrency. Java provides pretty good exception support. Um, c plus has its own benefits. Uh, I think most of them are around type safety.
+
+So if you apply those principles, then you can say the bonus points on the, the code looks very professional. So let's see if we can incorporate some of Java's strengths while, uh, while solving this problem. Fine. We have a message queue with the main class. I, I don't really need main, I need the queue itself. Okay?
+
+And what kind of APIs are we gonna expose here? So one is we can push to a queue, right? Uh, what do you want to push to a queue? This is interesting. Any object, an event, an element, what would it be? Any guesses, guys?
+
+Okay. Okay. Message two is zero and Excel also interesting. I was asked l of a job portal recently. Okay, a job portal like LinkedIn or is it similar to event bus machine coding that we have on system? Yes, it should be pretty similar.
+
+If you're looking at lower design, uh, and they have asked you message you, it's going to be quite similar, specifically machine coding. What ends up happening is you are sometimes expected to write some test cases or it makes sense for senior s Lola design. The concepts of the, the problems that they try to tackle are usually, um, on the more foundational level, right? That how do you do push, how do you do pull? So yeah, machine coding is a little more code intensive, more implementation sizing that listener insert to queue, okay? You can have a listener in the queue, okay?
+
+So who's going to have this listener? Are they going to be subscribers? Then I want to listen to these kind of events, consumers, okay, so subscribers or consumers who want to register for certain types of events. Now, when we see certain types of events, there are two ways to do this. One is that the queue filters things by itself, or let's say the three ways to do it. One is the queue filters out that you wanted to listen to this kind of event.
+
+Here's the event. Two is that the person who is trying to consume the event, they get all the events and they decide whether they want to, you know, uh, do anything with this event. And there's a third option. What is the third option? It's quite popular. Think of Kafka.
+
+If you don't know the of Kafka, then, uh, think about the fact that you won't be interested in every event, right? There might be certain types of events that you're interested in. Where would you send those events? A pool API is what Paris is saying. Okay? Uh, that is polling.
+
+Possibly, possibly insert the q add Q push, which is also something that I've written out here. But again, come back to this problem. You want to register for certain types of events. What do you mean by certain types of events? How would you do this at scale with certain simplicity or clear q Yeah, that is correct. You can flush, you can get rid of elements.
+
+Maybe this is a pretty risky thing. Maybe you can't do this with an a p i. Maybe you want to restart the machine or flush say, okay, so let, let's talk about this also how we flush events. Clear q Okay, so yeah, okay. That, that approach to this also, depending on what you mean by flash topics, absolutely, that's correct. Yes, that's correct.
+
+So if you have topics, then you can send events to certain topics. You can say that all profile events go to this topic. It doesn't even matter if it's services, sending it. A profile has been validated, can come from some email service while, uh, the profile, uh, has just been created can come from a profile service. If it's a third party, then once you get a response from a third party, you can create an event and say that a profile has been created. So in that sense, pro, uh, the topics help you send events in parallel, yes, but more importantly, uh, separate out events.
+
+Yeah. So certain types of events can be subscribed to by just certain subscribing to certain types of topics, okay? Uh, the job. Now, message to data structure, yes, you need a, you need a data structure. The data structure will be defined by the kind of APIs that it's exposing. So let's, let's look at flush.
+
+Flush. I think you, it could be two things. One is remove all events, and the other is gimme all events. This is pretty scary. Remove all events. Uh, I think it could be an admin thing that you wanna flush the queue, you wanna delete all events.
+
+It's pretty risky. So how would you do it? In reality? Would, would you literally delete events or would you do something else? Clear vector. Okay, that be risky, or what would happen to the database?
+
+Do you have anything backing this up, this message to you? Or is it all in memory? Soft deletes Paris. Yes, that's exactly what you want. So how do you implement soft deletes here? Keyword is this.
+
+Who are the people who are thinking of a delete? Publishers don't read, right? Subscribers or consumers read. Buy some blank. Oh, okay, yes. Yeah, that's it.
+
+That sounds like a right. So blank. What is another option? Which is looking to do, but what we should have a problem. Black box. Black box.
+
+The other thing that might come to your mind, I'm not sure if this would come by your actual team discussion, is why don't I take a pointer and say that depending on the subscriber, this person has consumed 10 events. Let me for this subscriber, move the pointer ahead by one. It's as good as the event. Yeah, but then you would lose some information, which would be that this subscriber never got the event. So if, if you restarted, or later on if you're diagnosing the problem, then you would say, oh, this person got its up to 11, and the subscriber would say that I didn't get the 11th event. So that is something which you may or may not decide, uh, to do.
+
+So you can, you can increment pointer for that subscriber also, right? Otherwise you can keep a flag for that subscriber saying that this event has been deleted for them. They don't want it. Which one would you prefer? It depends on the situation. If you want to delete events for, if you want to delete the event for all subscribers, then a flag is pretty good.
+
+Because anytime a person tries to consume that event, you look at the flag and say, oh, this event has actually been deleted. I won't give it to you. But if it is for one subscriber who's trying to delete an event, incrementing seems good. Sufficient? Yeah, both of them are soft. So, okay, so let's not go for deletes.
+
+I think this is, this is going to be a little difficult and also a rare case, you can always delete on the client. You can say, I don't want to do this manually implementing offset. That can also be done. The subscriber can say that, gimme events, give all the events, and I'll just delete some on my side. So now the second thing is, give me all events, right? Uh, till now I have gotten three events after three, whatever other, just gimme.
+
+So what are we talking about when we are doing polling? There's one which is polling one event one by one. What else can you do? You can do it for push also, instead of pushing one, one event. So let's say there's like a hundred events here and you have to send those hundred events to this subscriber, you're going to send an event, get an acknowledgement, send an event, get an acknowledgement, instead, what can you do? So that pass side, Actually I didn't, uh, get the question correctly.
+
+Uh, could you please come again? Yeah, Sorry about that. Mm-hmm. So if you, if you have events, event id, 1, 2, 3, 4 is my, uh, screen visible actually. Yep, yep, it is. Yeah.
+
+So assume that you have these five events, uh, and a person has consumed up till this point, right? So they're at number three. Mm-hmm. Now they need three, four, and five. You know that they need three, four, and five. They come and say poll.
+
+So what if, and this is a common use case for us to consider. What if they want all three events together? The reason I'm say is because, yeah, three acknowledgement. I got three. Gimme the next one, say four acknowledgement again, gimme the next one. Five.
+
+Are we, are we, are we talking about the batch read? Yeah. I mean, from what does the polling? Yeah, the, so firstly, let's, let's, that's perfectly right. Uh, batch polling and pushing is also something that we wanted do. Okay?
+
+Uh, I'm sorry, who, who, uh, was asking that? What does polling do? Uh, HAI. Yeah. Okay, so now we are way to have a polling. Uh, what it does is it takes one event from the queue.
+
+It's the opposite of push. So, uh, add to queue is you adding an event. Polling means gimme an event, which I missed. So you done an event, and so polling normally, uh, you, you tell your subscriber ID or you, you say that this is a subscriber object. Let's say go is a subscriber, or instead of go, there'll be a service which is a subscriber. Assume that it is an analytics service.
+
+Alex says, I have got events till 35. Or, or they won't even say that. They'll say, I'm the analytics guy, gimme the next event. So your message queue that says the analytics person had taken all events up to event number 30. So that means that after the event, number 30, whichever event is there in that topic, go and give that event to the analytics engine. So you get a single event that is polling means analytics is asking, and in a response, you're giving back event.
+
+Okay? Push is where you as a message, you take the effort. All of these, uh, actually this, this is not an api. This is more like an action of the queue itself. Push basically means I will send an event to a subscriber as a message to you. So you don't need to ask me, I'll give you the event.
+
+Whenever new event comes, I'll give it to you. This would be a payment event. But the i, the person to show enrolled status in post, or, you know, the moment the payment is done, make the order, uh, complete. Because if I don't do that quickly, if I don't push payment by myself to the client, the client will have maybe a poor experience. All would make sense if there is something that will take some time to complete. So, uh, an example of this is that, let's say what would be a good example for this?
+
+Let's say you submitted some code to the some website, right? Um, that code takes 10 seconds to complete at most. So every one second you pull the server saying, is it done? Is it done? And when it is done, they say yes before it is done. They keep saying, waiting, waiting.
+
+And if we, you get waiting, then you pull again. So polling is basically what the client asks for something and pushing is whether client doesn't ask for anything, but proactively the, the sender pushes and event to the client. You can think of that. Is that making sense? Yes, Carol. Got it.
+
+Okay. Awesome. So we have batch pull and batch push. We have lush. Okay? Amongst these practically in a 45 minute interview, we can take maybe three or four things at most, right?
+
+The important thing is you should be able to, um, explain your thought process to the interviewer. Yeah, and the other thing is a p i designs are important, uh, and the trade offs are important. So let's go for the core problems, okay? One would be adding to queue without you little too much. Now, batch poll and batch push can be covered as a wrapper or a benefit, uh, over the simple push or poll. Okay?
+
+Um, if you have batch poll, which means gimme the next set seven events, you give it seven events, you get a acknowledgement of three, then there is some complexity, but four have to again, be pushed. Okay? Am I making sense? If you have events, 1, 2, 3, 4, 5, 6, okay? You batch push this and you get a response from the service that you pushed, you get 3, 5, 6. What does this mean?
+
+It means that one and two and four were not received or they failed. So these events passed and these events, is this making sense? This, this would, this is how a batch a p I would probably work. There's a lot of hand babying I'm doing over here because this is going to be complex in itself. Having said that, uh, it's not something that we'll be able to do in 45 minutes. So for now, I think, let's keep this aside.
+
+Similarly with flush. So deleting events, this is not that important. You may not even give this as a feature. You can't flush events. You have a problem, don't at the event, or you have another, another problem as a client, don't trust their way. Yeah.
+
+Uh, push and pull. Okay. Uh, listener, what do you mean by listener? Listener means that you want to register, right? So register the subscriber. That is also quite important.
+
+We need this. What else do you want to push? Message queue. Do you want to pull message queue or do you want both publisher pushing the message queue? Okay, that is interesting. Let me remove this because these, when you are going take the message sheet, do you want to, do you want clients to, or subscribers to ask for the message, or do you want the messages to go to them?
+
+And then what, what is the benefit? What are the tradeoffs? I think we would, uh, take care of it, uh, in the registration part only, right? I mean, uh, am I, if I as a subscriber is registering, then I should tell the queue that if I'm a point based or a push based, I mean what exactly do I want? Okay. Okay.
+
+And so you have this type of and push. Mm-hmm. Yeah. Sorry, go. No, no, no, please. Okay, so you have the subscriber who says that I'm a or push kind of person also, you probably say a topic, you register for a particular topic.
+
+Okay? So this, this makes this a p i, simple. Uh, so then you are going to allow both pull and push. Do you see any drawbacks with this? If you allow both pull and push? Yep.
+
+I think Q would not be able to implement it. Uh, I mean, being a subscriber, Q would maybe pull or, uh, I mean it would allow the subscriber to maybe pull or it just pushes it to subscribers. I mean, both, uh, can't be done at the same time. The issue is, so for example, there are, uh, pros and cons, both if you implement both, you get both pros and both cons. Uh, if you implement, let's say a pull based mechanism, okay? Then one of the problems with pull is that you have to hold onto the event for a while.
+
+You can't just push the event to all known subscribers. If they fail to get the event, then you just kick it out of your queue. That won't happen. Correct? Pull, pull means that you have to wait for the clients to ask for it. And how long do you wait?
+
+You wait for a few days. It's possible, but basically the memory requirement that you have for lagging subscribers is such, okay? If you, if you have push, then the problem with push is that you have to broadcast to a lot of subscribers quickly, reasonably quickly. You, you might batch things, but still you have to do that. So these are the two drawbacks. The pros here is obviously you, you have a configurable, uh, registration.
+
+If I want certain topics to be put, certain topics to be pushed, I can do that. The complexity of the goes up, uh, it can cater to more clients, more people will be happy with you. The problem is you'll need in general, more memory and more bandwidth both to give this kind of thing. So what I'm saying is it's not impossible to implement both. Uh, but there is a trade off. Yeah.
+
+Okay. Any other thoughts on this? If you have a pull push thing per topic, any, any problems that you can see? Any benefits after all, you know, the only, the only point of the entire question is to just see what kind of tradeoffs you can see here. Yeah. Otherwise we can just go for, right.
+
+Or, or the many message views out there. So then are these two APIs even relevant In, in case of pushing also? Yeah. I mean, if, if, uh, our subscriber or consumer, uh, dies, right? So do we, do I as a queue would wait for that message to again, push and push and push until that subscriber acknowledges it? Yeah.
+
+Yeah. That's, that's basically where I was going to. Perfect. So what do you do? Let's say the service is down, all the services taken out, but it forgot to register itself. If the register is mm-hmm.
+
+Something we can do, but for now, let us ignore it. Assume that registration happens only once. What do you do with these events? You can't keep it hanging around in memory forever. Uh, but you have to do something. So we can retry, like you said, we retry how many times or maybe we can, Yeah, maybe we can have exponential retry and then even after some retries, if, uh, the consumer doesn't acknowledge, then we can just, uh, put that message or something in, uh, D L Q.
+
+Yeah, yeah, maybe. Yeah, that's perfectly correct. So you, you have exponential. So first you try one second later, then you try, uh, maybe five seconds later, then you try half a minute later. Then you try, how much is this? Two minutes later?
+
+Uh, and then you try two minutes later, then you try two minutes later and then you say, okay, that's enough. I've tried enough. Now I just D L q meaning dead letter queue, which means this is like a message to itself. It just stores all fail messages. Okay? And you, the dead letter queue, the only thing you do with the dead letter queue is you, you log these messages or you, you might want to do some analytics as to what happened, what went wrong.
+
+So you could have a queue or you can just stop these messages. Either this or log In any case, you're not going to process. This is usually only useful for debugging or auditing that, yeah, I had got your request, but didn't do anything with it. Couldn't do anything with it. Okay? So I, again, this is something that we can do exponential.
+
+We try, we can, can code this and let's see if we can, but it's not, it's not the core problem, right? It's good, it's good to know about. And that's perfect. Actually, Han, was that you who said that? Yeah, yeah. Got it.
+
+Okay. Yeah, that's, that's a really good point. You can have exponential back off, uh, I mean, uh, retries and then a dead letter queue. So, okay, let's ignore this part. It's a pretty important part though. Any other points that you can see?
+
+I just removed the push a p i because there is no such thing as a push a p i, there's only pull push happens from the event bus itself. So we can ignore that. So we have these three APIs. Anything that you notice, which, uh, event bus maybe does, maybe you've done it at work. So go one is there can be a trade off for the push organism, like, uh, like queue is pushing to consumers. That is specific rate, but, uh, my consumers are not able to process those at that rate.
+
+So in that case, we can go with the polling mechanism. That is interesting. Okay. So what you're, there's a technical term for, uh, for this, it's, I think it's called back pressure. The idea here is that if you, yeah, if, if you, if you're making, let's say 50, you're signing 50 events and the, the receiver can only process 40 events, let's say both up per second, then what happens is there's 10 events in the buffer. Then you sign 50 plus 10, 60, and this guy can only process 40.
+
+And then you save, uh, 20 at remaining. So 20 plus 50, which is 70. And now the pressure on the other, uh, service, which is actually taking the events keeps it larger and larger. So typically what happens is that service is able to process less events than usual, or maybe a little more than usual, but it's just not able to process so many events and eventually it starts collapsing. So back pressure is a way of saying that I can't process more than these many events. I have failed an event.
+
+I have failed 10 events right in the last second. So what our queue will then do is say, okay, out of 50, then fail this time, I'll send only 40 next time, and if it continues failing, I'll send only 30. So in this way, take away some of the pressure from the system, the downstream system, it can be done. Uh, the benefit of this is that the QS of the problem, right? A QA is basically the whole point of a queue is a distribution mechanism. I manage distribution myself.
+
+So if you are telling me you can't process the events, it's okay, I'll persist it. I'll keep it later. You can ask me later and I'll give you the events. So that is a, that's a good feature. Yeah. Back pressure is a feature we can Typically, it's not that back pressure keep, I just say, I will send you, um, you know, you can, you can pull them later.
+
+Back pressure is more around, I will fail the events and later on in a, you can either take them or, uh, I'll hold the events and you can, if it's a pull mechanism, then you pull. But if it is push, there is, there is back pressure only up to the point of retry. The, uh, the mechanism does not change. So back pressure with push means retrial later. The pull means that that's okay. The pull back pressure doesn't shoot, doesn't make much sense because you asked for the event and then you failed.
+
+It's not a problem, I think. Yeah, yeah, Yeah. I think in case of pull, uh, consumer will like, uh, keep on pulling, uh, as per their, like as per the, Exactly, exactly. So there's only one which is push, and in push you can later. So, uh, if the queue knows very well that the benefit of back pressure here is that at least the queue won't try, the queue will not for a particular subscriber. Yeah.
+
+Okay. This is something we can try to implement. This is also interesting. Any other things that you know about? Uh, yeah. Um, you, uh, so basically you asked if, uh, message queue, I mean, it's responsibilities, right?
+
+Apart from, uh, pushing the message, but hence, does a message queue do, I mean, is is that the question? No, No. I, I was saying that, uh, in terms of back pressure, Okay, Yeah. Push or pull or, I mean, how do you, how would you go ahead? And I think partly I was talking about when would you implement it? Yeah.
+
+But your bottom interesting points, let write that down. Uh, I call it, what should I call it? Uh, which B messages? Yeah. And distribution. Mm-hmm.
+
+So the rate of distribution, where should this event go to? Uh, all of that is managed by this. So you are able to isolate concerns. The, the client who's going to send this event doesn't care how many people are subscribing to it. It just adds it to click, and the person who's subscribed to it doesn't know where it came from. They just consume the event.
+
+Okay. Before we start coding, one final question. Do you see any drawbacks of using a message queue in itself? Are there there any drawbacks of using a message u apart from the things that we talked about? Fundamentally, is there a problem with isolating concerns or affecting out where event is coming from or going of failure? Okay, interesting.
+
+Yeah, tell me, is It about security concerns Or security, Or is it about the asynchronous processing that I, I mean, latency can be huge, right? You accept messages, but, but there is no guarantee that, uh, uh, that message would process or not, right? Okay. Okay. Yeah, sure. Okay.
+
+No guarantee of inform for my to work. So security, I, I think you're saying that if I an event, anybody can read it, That's not, not exactly, but I mean, not sure how to put it. Uh, I mean, like in case of s TTPs, we have, we, we encrypt the message, right? But in case of message queues, I'm not sure if, if we actually encrypt it under the network. I mean, we can serialize it and then encrypt it manually, but not sure if You can encrypt it manually. Yes, there's some parts of it that you don't want to be logged.
+
+You can, you can do stuff around it also. Okay, if security is a concern, if you don't want certain things to be logged or shared or read by somebody else, maybe you want to encrypt the event, but it's a rare, very, very, very rare use case. Mm-hmm. Understood. And, and maybe Google scale or maybe for a bank, it would make sense that, so firstly, maybe you have a secure topic, a set of topics, extra secure, and if you want to subscribe to those topics, then maybe MessageQ has a way of, you know, when you say register, that, that is, who are you, which service are you? Do I have a configuration finding?
+
+Think that you have permission to read from this topic. So we are talking about security here, which is, uh, yeah, a concern. Definitely if you had a request response, then two engineers will talk to each other and just send the request. I think you have hit a fundamental problem actually here. Uh, not security, any, any other issue you see with this. You have no idea as an engineer when you're publishing to this topic who are consuming the event, which means you have no idea what they really want.
+
+You don't know what kind of data they want tomorrow. If you change the structure of event, some people are depending on you, but, but you don't know who, who is depending on you, right? You'll have to send an email to the entire organization asking. So when you isolate concerns, or when you bring in this black wall, that takes away some of tomorrow, if you need to know who is using your events or who is sending you the events from upstream, you don't know, you will have to check there. Is that another hop added because of a message queue? Okay.
+
+That is, that is one thing. Basic processing. It depends on the message queue itself. What kind of guaranteed is given, uh, some message queue say that just gimme the event. I will make sure that every subscriber gets the event. So out of five, you have to get it.
+
+Some say I will send it. Best effort, people don't take it. It's okay. Right? So it depends on how, what kind of video you're sending also. So should it be at least once, at most?
+
+Once exactly. Once, yeah. This, this is a thing which probably, uh, when you're adding queue, maybe you can make that call or maybe when you are adding a topic, you getting that call, okay? But in, in general, this is not a, a, a problem that, you know, you are concerned that you won't get the message. You can configure it in a way that you'll definitely get it. Okay?
+
+Security also is a good call, but now we'll not look into it. Single point of failure. I think someone mentioned, uh, site, you mentioned single point of failure. It is true a message to you if it based on many services will be impacted heavily, but a message queue can be distributed, brings in complexity. We have different partitions, but yeah, it can be distributed. So it is, it's a single point of failure only to the extent that, you know, if all the, um, all the QA fail, which is a rare occasion.
+
+So we can, I think, ignore that for now. We'll assume that such things don't happen only, okay? Yeah. So these were some other drawbacks. You are not sure who is consuming your event and you're not sure who you're consuming from. Okay?
+
+So now that we know why startups now use message views, let's actually try to implement a message queue, okay? Uh, active queue is the first one is it's a pretty easy, okay, we have, what do you want to return here? You want to return nothing if the message successfully added to the queue. Let's call these messages because we are calling a message to, we write a class message right here. If your interviewer is interested, uh, which could be possible, and generally it's a best, best practice for you to set it out, the classes that you have, okay? So there is a message queue, there's a list, a set of messages that you'll be sending in, in this queue.
+
+Maybe you don't want to put everything in a single file, so you want to separate it out into different packages. Uh, the benefit of this is that the class can be shared amongst various packages. Also, it's cleaner. Reading the code is easier. So let's just do that. We have a queue.
+
+This is a public class, okay? You can add to a queue message, okay? Now, let's also write the rest of the APIs or register accept as a subscriber. So a subscriber is saying that, say to this topic, now, the type of subscriptions can type, okay? All of these require classes. Something that YouTubers are crazy about, including me, more, the better.
+
+Please, like Sharon, comment also by mistake. Add those classes here. If you don't stop. So again, these things are best put in separate classes, but in an interview or in a practical use case, what you'll end up doing is you'll flesh these out here, and before you do the commit message or before you, there is a PR request, maybe you'll separate out classes, but as practice, take these classes, right? And you'll put them in a separate place. Models.
+
+What I'm doing with models is I'm just taking all the basic classes and doing them. Then, uh, but in general, things related to a message, maybe you want to put them together, things related to use of maybe you want to put in a separate place and so on. So in models, you can have multiple packages. Okay, let's just, there's a reason why people are moving out of Java, I think when it comes to interview, not, not in production, and that is because you have to write quite a bit of code while code, okay? We have taken these two, we have taken registration also. Okay?
+
+When you add to the queue, you add a message, it has to go to someplace. It's a topic. Now, when you pull an event as a subscriber, you pull from a topic or something else, can a subscriber or to multiple pull multiple topics? Yep. I think, uh, he can. So I think we could probably say that I'm the subscriber.
+
+It's not something interesting will come up here. Uh, let's see, that is a thing, and there is back pressure. So back pressure is a property message to itself. So we'll have that here. Uh, only when you retry later, you see these two APIs, they're a bit similar. That's not a problem that the topic is everywhere.
+
+That's okay. A register says that. What type of subscription is it? And even if you register as a poll subscriber later on, you have to poll anyways saying that I want to poll this topic and I subscriber. So is there any point registering as a polling subscriber? Not really.
+
+Yeah. Let's think of the data structure that we use. Let's take a basic data structure. Let's say there's a, um, a map or a, a set of indexes, right? For, for every subscriber who comes. So if this index does not exist for a subscriber, we assume that you haven't gotten any message to date.
+
+So we'll give you X zero, and we'll take all the messages from there. On the other hand, uh, if you exist, then okay, then we'll give you the next message. If you say, I have gotten all messages till 30, if we have record, then we'll give you 31. So this subscription type, which is going to be pulled or push during registration doesn't make much sense because you only need to register if you are a push person. Is it, is that making sense? There's just the three of us, I think.
+
+I think they're gonna, yeah, no, what to say is, if you're registering, right, say, say, I'm registering that I, I go this, uh, Amazon, and I tell them that when have an offer, uh, let me know. I will come and ask you. Like that's what we we're basically saying. Mm-hmm. I wanna register for your office and I'll come and ask you when I want to know about your office. So that is, yeah, it's, it's not, the registration itself doesn't make sense.
+
+They'll say when you, you know, want to get the offers, you come and ask us, we'll give it to you so we can remove this unless we see that the data structure really needed it, then we'll maybe add it to register a p a. But otherwise, no. So this is always push a push, okay. And back pressure again, which is always push. So push has back pressure in it, it has some registration that you have to do. Pull is pretty easy.
+
+We just say, I'm this person and I want to get the next message for this topic. Okay, one more interesting question, which is around, again, do you want a subscriber to know up to what point they pulled messages? Or do you want the message queue up? To what point? The poor messages. So I think I, I think it should be the responsibility of message queue only.
+
+I mean, if subscriber, uh, loses the offset, then um, he would not know till what message he has consumed, right? Yeah. So I think MessageQ should mm-hmm. Makes lot of sense. Uh, so that, can you like there a, is there a place or an example that you can think that do, I don't know, like In case of like in case of Kafka also, uh, zookeeper, uh, who acts as a service registry, right? It keeps the offset for its consumer groups.
+
+Like this is the current offset for that consumer group. And it, whenever a consumer, uh, asks for a poll, asks for some messages, right? It, uh, starts sending those messages from that offset only. Yep. Okay. Let's talk about some of the drawbacks.
+
+You, you, you have hit the name on the head. Mm-hmm. One, uh, okay, let's take an an example also so that, let's see if it makes sense. Okay. I write a service and then I go to the message queue before I, I can call, I have to figure out which message I want to pull first. That's a problem.
+
+So if my service restart, I have to store it somewhere in my database up to what point I pulled, which is insane for a message queue. So definitely agreed with you that the message should be in the message queue. I mean, the index should be in the message queue. Possible drawback of this would be that I want to replay a set of events, and I can't do that because you hold the keys. You, you tell me which message to get. I can't even tell you that get me older messages because you're not going to allow it.
+
+So that's, that's the only possible drawback. There's no practical use case for a server to say that, gimme the old messages. I just want to hear them, right? If it's a debugging problem, debug it separately. So Correct, correct. But in that, uh, also in that case, uh, I mean, we can manually set that offset to replay those messages.
+
+Exactly. Go to go to zookeeper or go to whatever your message queue is and tell them that for this subscriber, this is agreed a hundred percent. Okay. Uh, we're, I'm not, I'm, I'm not able to understand this register and pull. I mean, these are two different functions, and one function is pushing the messages or message. Is it really registering the subscribers?
+
+I mean, It is only pushing the messages. So certain things are things that the message to itself will do. For example, setting back pressure or pushing a message is not going to be an a p I call that the message queue will do internally as we'll see, when you, when you add to queue, it'll automatically push. Okay? Maybe, maybe it'll get more clearer. Uh, when we get the implementation.
+
+The moment you add to queue the responsibility of the queue is at least some way to start pushing the message to people who have said, I want to get push messages. Mm-hmm. Okay. Um, euros with us. Good evening. Welcome to the, uh, welcome to the five man, uh, army.
+
+But interesting, we, we are just having a talk conversation on how we can look at the low design of a message queue. Okay? Until now, I think we have set the a p as well. We have, uh, thought of the tradeoffs, uh, or overall picture of the tradeoffs we have now. Okay, now let's go for, uh, the implementation of these APIs. Okay?
+
+So I, I'm not sure if you all know about subscribers, okay? This is, this is a place where people will publish events and subscribe to them. So should we use the publisher subscriber pattern? That's a tricky question because should we use the publisher subscriber mat, uh, pattern? If you are implementing a message queue makes no sense. It's like saying that, uh, if I'm, if I'm creating a, I don't know, like the message queue is, uh, an embodiment of the publisher subscriber pattern, sort of, okay?
+
+So that, that, uh, it's not that you have to implement the publisher subscriber. This is the publisher subscriber pattern, right? So maybe a dumb question. I only found it funny, but yeah, this is, this is something, uh, that you can keep in mind. Okay? Internally, what kind of data structure do you want to use?
+
+Like, uh, if we're going with the popup pattern, so for a particular topic, we can add subscribers. That sort of data structure is required, like the key is the topic, and, uh, the value is the list of subscriber who are listening to that particular topic. Yes. Yes, absolutely. Okay, let's do that. Let's, let's actually, so you're talking about sort of a map, is it Paris?
+
+Yes. Yes. Just for registering. Okay. So let's say for a topic, Topic to subscribers can Topic to subscriber. Yeah.
+
+Okay. And so this, this is basically your indexes, and the subscriber can say that, you know, I'm a for, for a particular topic. Now, also need something else is what type of subscription do you have? So this is, let's see, this is the topic, and you want to have something called, uh, digital Or, or you store the, the type of subscription or a subscriber for a topic that you store that. In fact, if you wanna store indexes, let's go for a more basic requirement. You wanna store the indexes up to which point a subscriber is pulled from a topic.
+
+So this ring is actually a topic and you wanna store for this topic for a subscriber. Up to what point have they pulled? So what, what would you use here? Link queue. Okay. Okay.
+
+But let's just continue with the map, uh, because you do need some sort of mapping between topic to who are the subscribers for this topic and up to what next. So now I have, I think we would, I think we would've a pair of subscriber comma offset, I mean subscriber comma. Okay, so would you use a map here, subscriber offset, like an in teacher? Not really. Um, oh, yes, just a second. Let go think for a topic.
+
+Yep. I think, I think map would do, I mean, for a particular topic and for a particular subscriber, if I have to find that opposite, then it can be done, no one. Yeah. So for a topic, if you say code this, subscribe for this topic, uh, is once the next message. So you get the offset in oh one, and you give this back. Okay, wonderful.
+
+Uh, code review will definitely pass bottom is writing the code. So the code review will pass, but only an interview ready, not in a professional organization, because looking at this, people will get a heart attack, okay? Uh, not, not a heart attack, like it, it, it's bad, but maybe it'll work for a while. Meanwhile, let's take, take the fact that you know this, there's a list of subscribers, uh, there's a pair of subscriber to type, so maybe, maybe you want a map here also, which says subscription type, pull or push, and which there's a list of subscribers for that. Uh, I'm ugly code, but it is functional, and we'll see what we can do about this. This is absolutely looking, but we'll see what we can do.
+
+Okay? Any other information you need? I think coming back to this, this is not, we also need To, we also need to store the messages for that topic, Store the messages for that topic. Yes. So there's a map, a topic, and there's a list of messages that we have to store. Now, uh, coming back the point that if you are push subscriber, that's the only time we need you to, uh, tell us, right?
+
+You need to register. So for a topic, we don't need to know who are the subscribers. We only need to know the push subscribers. So Push subscribers for that topic. Okay? This is simpler.
+
+Uh, you have a map of lists, you have a map of lists, you have a map of map, uh, you have a map of maps, okay? All of them have the key topic, okay? Now, I don't know what is the design pattern here called, but what if we had something like this map of topic in which you're all of this stuff. So for each of key topic, you would have all of this stuff. Would you prefer that over three key objects, which are having their own variables, and then you have to send them accordingly, a hundred percent, right? Instead of having three data structures, which flow around and are scary to manage, you would much rather have one data structure of topic in which you would have an object, which would encapsulate three things, this, this, and this.
+
+So for every topic you have, uh, the offsets, you have the subscribers, and you have the messages together. Does that make sense? Typically, this is, this is one. I don't know the name of this design pattern or if there is such a design pattern, but the basic idea is that instead of having these split and hard to manage three variables, you put it in a single variable. And this entire complexity can be managed by creating a class. Uh, let's say, I'm not very sure.
+
+So I'll just call it class X for now, and I'll name it this. Now, let's see what it contains. It has all the offsets, it has all the people who have subscribed to it, post subscribers, it has all the messages. So for a topic, uh, this is a string, right? Topic. Topic name, topic name or topic id, yeah, the other topic id.
+
+And here, what you actually have is the topic itself. It did make sense. Let me not jump the gun. Does this make sense? You have a map of topic IDs, and in for every topic id, you have these properties, you have the, uh, the offsets of all subscribers. You have the push subscribers who are interested in this topic, and you have the messages of that topic, okay?
+
+So the, the way to identify this problem is if you're seeing that there is a lot of maps that you have, right? These are nested objects. Ideally, you want to get rid of that. You don't want many maps hanging around. Uh, there's a lot of, there's a lot of map calls that you're going to make, dot get, dot, add to that dot get dot put to the map. Map doesn't look good.
+
+It's not encapsulation, right? Think that that will be the principle here. You wanna encapsulate, uh, complexity. You wanna put them into a single object, okay? So this would be an example of encapsulation. You took the entire concept of topic made object out of it.
+
+Instead of having complex map to map to map, instead of having a Ari, Ari, Ari, you, you have a list, or you can think of a hash also has a bunch of barriers, but you don't want to think that way. You want to instead think of it as a complex, uh, or as a opaque object map. Guys, is it making sense? A thumbs up or, you know, unmute yourself and yeah. Okay, cool. So this is what we have.
+
+We have a bunch of offsets. Offset a single log, simple object here in here. Have a map here. Lists, right? Okay, this is, this is pretty good. Tomorrow, if I need to make it more complex, I can make it complex, but, uh, sorry, if I need to simplify this further, I can simplify.
+
+But for now, this looks good. So what do we have here? We now have a set of topics, topic it. Now our topic I, in that get me the messages and then add, add this message. Good. Is this making sense?
+
+Wonderful, right? Marks the interviewer says, stop the interview right now. You're already hired, don't move a muscle. Yeah, your staff engineer comes running into the room and says that your promotion has already been done. Thank you so much for such a amazing piece of not really, they're not gonna be too impressed with this. They're gonna look at this and go like, you're, you're using internal object of this object that you did, and then said, add to it.
+
+We had around the corner, but I think we have to speed this up. Now. We, so what, what you ideally want to do is you want to hide the complexity of this, of this, uh, object, right? So what you can do in provide add message, you save message, your now in this, you can add a message. What's the benefit of this? This is pretty simple, standard stuff, but why would I do this?
+
+Why would I have my own, um, Abstraction? Yeah, your abstraction. So what's the benefit of abstraction here? I mean, What if you wanna change? Yeah, tomorrow? If, if I want to add some validation over the message, uh, function, right?
+
+I can do it right there and not just, uh, expose the private members to all the classes and Yes, yes, absolutely. If you wanna change the data structure, you want to add validation, you want to do anything around it, my responsibility as a topic is to do that. It's not your responsibility to use my internal private, uh, data members. So that's perfect. Okay? So just to ensure that that happens, make these private, yeah, typically, like in a code review, of course it matters a lot in an interview.
+
+The argument itself will, will be sufficient. Then you can say, okay, fine. I, I get you. Go ahead and you don't need to, you know, do it actually just, you mentioned the benefit. So, uh, this is crazy. Okay?
+
+Another thing I'm not going to do is I'm not going to look at a database backing this message queue. In reality, there will be a database which is backing this message queue. And whether that should be an asynchronous call or synchronous call is a question. If you're adding to queue, you should probably do it synchronously. The only time when the database also accepts that, yes, I caught your message, is when you return a successful response. Otherwise, you keep trying to add to the database.
+
+If it fails to add a database, you evicted from this topic, and you also say that, you know, uh, some sort of either service unavailable or, or please we try something. Or because you have tried adding it to the database multiple times, then you can just say that I, I failed to add the message. So, uh, later on, the client can re try. Okay? Anyway, so database brings in some complexity, okay? Because if you add a database, automatically the people, uh, who are, who are thinking of how is this queue going to be implemented, will say, what if the message queue crashes when you restart?
+
+You have to get all the registrations from the database and you have to get all the indexes. So you have to get this object topics from the database, okay? And before that, you can't process any requests, right? So this part is super easy. Just add what about register? Register is also doesn't look very complex.
+
+Let's see, you have topics? Okay, yeah, sorry, could you repeat that? I think it was, sorry. Okay. So, um, initialize is probably a better word for, as you see, my English is amazing. Uh, initialize sounds correct, telling this, right?
+
+So initialize basically means, you know, I'm a push subscriber or, or register push subscriber. That's okay. Um, you have subscriber here. What I'm going to do is in my list of push subscribers, I'm just going to add subscriber, okay? So, alright, now registrations are also done till now. What we have not done is, uh, polling and actually we have not even done pushing.
+
+So let's do, uh, pushing right now. We said we have a topic where message was added immediately. What we want to do is we want to get that topic and we want the podcast. This message, you see that we are calling the same thing again and again. This is a bit interesting. Should it be the responsibility of the topic to send the message or the message queue to send the, to broadcast The message you pass.
+
+Uh, let's just say it is not the responsibility of the topic to broadcast. It is a responsibility as a message queue to broadcast. So get subscribers, get push subscribers. That will give you a list of push subscribers, list subscribers, and your return push subscribers. Okay? Now, for each of these guys, for we push subscriber, all we have to do is send them a message.
+
+So subscriber send, what message does, so, uh, again, the, the question This is another basic question. Should the subscriber have a method to send a message to themselves? Right? So should the subscriber object have a way to send a message or should somebody else have it? I think this, uh, this should be the responsibility, uh, of a topic. Yeah.
+
+Yeah. Either topic or the message to itself. Because routing should all of this here. So send a message to a subscribers that there is a way of routing things to a subscriber. Great. So, um, maybe they have told what kind of service they are, uh, and you have your internal routing mechanism or maybe even A G T P to which you send a message to a subscriber.
+
+So I think that answers your question. Keep, you know how you send push messages when you add the queue automatically, you get all of the messages for that topic, and then you send them messages. People who are not subscribed for push, who pull users will still be able to get this message when they pull from this topic over here. Okay? That's the last piece of the puzzle. Um, so, So basically in the system, we are assuming that anyone who is registering is a push user.
+
+And anyone who is calling the poll function gets to pull the messages starting from the zero index. Yes. Without registering it. Yes. Yes. In fact.
+
+Oh, uh, mm-hmm. Okay. Yeah, you're right, you're right. I, uh, I, I have made a, I made an error here. Uh, when get subscribers is okay as registered, I should also add an offset to them, Or maybe we can skip For subscribers. Can I do that the next, I can do that in the next part, which is get offset.
+
+So public, uh, if I, if I send you a subscriber saying get offset, you're a subscriber and I, I have to basically turn it in digitally or I have to, I have to get you the next message, right? Basically. So Not the, uh, message. Exactly. I think the offset only, Yeah, just no, the offset alone. I mean, then after getting the offset, you, you'll ask me for a message, get me the offset.
+
+Uh, I mean basically if I give the offset 30, then yeah, you, you'll say, okay, gimme then 31. So the thing is that can be encapsulated here. Yeah. Ideally we should, uh, return messages only. I mean, offset is, uh, is someone wait for a message queue? It is mo it is mostly concerned about the messages.
+
+So we can just return. Yeah. It's mostly concern about, And the, the benefit of actually escalating this is that if you have to delete or add a message, then you can do it here itself. The other person does not have to get the offset. Then use that to get the message. Got it.
+
+Got it in between. If changes happen, that won't happen. So let's keep that encapsulated here. Uh, instead of get offset, you say get event, get next call a subscriber and basically we'll just return you the next message. The, what this also means indirectly is that offsets are only for pool subscribers. Push folks don't have an, it doesn't matter to them.
+
+You just, the moment you get a message, you push pool are the only people who care about offsets. So it is conceptually easier to understand if you just call it pull offsets. There are no push subscribers who care about what is their index. The moment there is a addition, they immediately get the message. People who poll are the only people who care about offsets. Is that making sense?
+
+Yep. Yep. So get next for this subscriber. If, if whole offset, uh, contains this key subscriber, then that is great, otherwise add, pull, offset the subscriber, add an index of zero, and then, you know, give them the, return them the message at index zero important to notice I'm not polling the message. Pull the message, other people lose the message. So, yeah.
+
+Okay. Uh, now otherwise we just return the message according to the offset. So okay. Subscriber, this will give the offset and this will get you the message. Okay. We also have to increment the offset here, there also and if condition.
+
+Yeah, yeah, absolutely. Absolutely. So what I'll do then is I'll, Uh, we can just, we can just increment it before it fails and then return the, yeah. Opposite. That's correct. That's I can two is to do this.
+
+One is to say, okay, this is a code simplification get or default, right? It may not exist in all languages, but get or default zero got the index whether or not the index was there or not, not going to put, and what I'm going to put the next value. So, okay, so this I think is also not necessary. Now, which one we can just return? We can just return messages dot get indexed. Yeah.
+
+Yep. Correct. That's correct. So this code is clear, may be language dependent, but this works. So you get the offset. If it doesn't exist, you give zero, then you say go to plus one, uh, and then keep doing that.
+
+Okay. So index one goes next time and next time you are trying to get the offset. You get one. Yeah. And so on. So, okay.
+
+Okay. And then, you know, you get this first message, then you get the second message. Okay, this seems fine. So, uh, what about get next, get next needs to be called by some person when you're polling. Hmm. In the message, in the message queue.
+
+In the message queue. Oh, yes. Right here. Uh, poll. Okay. So get next message for this subscriber and topic id, not this topic.
+
+Identity. It's a part of topics. Get topic, ID get next and all we have to do is actually return. This one should have been returning a message. Yeah, this looks reasonably simple. Uh, as an a p i, there are a few things that are happening in this topic thing.
+
+There are also some things which are a bit odd, like every time you're doing topics dot get topic ID, topics dot get topic id. So whether you want to make a method out of this tool to move that complexity, it's not really going to help. Is there a better data structure that we can use to get rid of this talk? I am not very sure Topics. And the best way, Is it possible? Yep.
+
+Sorry. Had, so, uh, thanks for sticking around. Okay. Yeah. I don't think it can be done because if you need any mapping, unless you say that the client has, you know, that topic. But, uh, if you need some sort of mapping, then you need to know what is a topic idea and you need to get that topic.
+
+So you can think of this as a database call, as good as a database call that get me that topic. Once you fetch it, then you add a message to it. And for every subscriber of that topic, push subscriber, you send messages. When you're registering, you just add a subscriber to the push subscribers. And when you're pulling, uh, that's when you get the next message for a particular subscriber. And internally what's happening is it's getting offsets, updating it and returning that message.
+
+Is the code looking much simpler than it Should be? Yeah. Cool. I, I don't know whether that's a good or a bad thing, but yeah. This, that's it. Uh, this looks like it.
+
+Any, any improvements you see, Shar? I think otherwise I will say for interview purposes, or maybe, you know, we have used the right data structures because of which we are able to look at it. Uh, at a high level, best case we can do is just take topic and move into a separate file of itself. Yep. I, I, I think it looks good. I mean, if we have to add the retry and other stuff, then it might get a bit complex, but from a high level perspective, I mean from, from the core functionality, I think, uh, it should be, Yeah.
+
+Yeah. It's this thing. This class has a few public methods add to queue, register and poll, and internally it has a send message. Meanwhile, topic, uh, provides you a way to add messages to a topic, initialize for push subscribers, get push subscribers. Okay. That happens.
+
+And get next. Okay, great. So that little thank you for, for this. I think it was an amazing discussion I had with you guys. Mm-hmm. I apologize there were just two of you, but I, I mean, it's, It was fine.
+
+Yeah, it's, it's fine. Uh, I, I have a question. So yes, lemme Just stop recording, otherwise, your personal details will all be linked out the internet. Good. Cool. Uh, yes.
+
+Yeah. Pause, share. There must be a stop record or something. I'll be Recording. Recording, Yep. I think it's still recording.
+
+Stop recording. Let me stop sharing. I think this will become completely, You must be having an option, uh, below that. I mean, where we have these icons at the bottom mute start video. Another, Yeah. Stop recording.
+
+Uh, I'm sure you want to stop record.
+

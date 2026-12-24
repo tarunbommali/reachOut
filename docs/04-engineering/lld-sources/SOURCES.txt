@@ -1,0 +1,56 @@
+Source: interviewready-low-level-design.zip
+SHA256: EDE3FD28EE571E3BEE46235E4AD0FB28415463C327143F8937D1AAEBE3DEBC8B
+Selected lessons are verbatim text from the named source sections. Binary assets and Java files are unchanged. The examples are reference material only.
+
+01-orchestration.txt  <-  interviewready-low-level-design/references/18-live-lld-classes.md
+April 2023: Orchestration Service Design
+
+02-calendar.txt  <-  interviewready-low-level-design/references/18-live-lld-classes.md
+April 2023: Calendar Event Scheduling
+
+03-queue.txt  <-  interviewready-low-level-design/references/18-live-lld-classes.md
+Oct 2023: Pub/Sub Message Queue Design
+
+04-event-bus.txt  <-  interviewready-low-level-design/references/15-machine-coding-an-event-bus.md
+The mechanics of the bus | Code Skeleton and using an extensible Retry Algorithm | The Keyed Executor | Pull and Push Subscribers | Coding the tests
+
+05-rule-engine.txt  <-  interviewready-low-level-design/references/18-live-lld-classes.md
+Nov 2023: Coupon Rule Engine for Food Delivery
+
+06-limits.txt  <-  interviewready-low-level-design/references/16-machine-coding-a-rate-limiter.md
+API Breakdown | Sliding Window Algorithm Setup | Sliding Window with Backpressure
+
+07-consistency.txt  <-  interviewready-low-level-design/references/14-machine-coding-a-cache.md
+#2: Read your writes | #5: View Consistency through thread assignment | Code #4: Hot loading and Request Collapsing
+
+08-interfaces.txt  <-  interviewready-low-level-design/references/08-interface-segregation-and-dependency-inversion.md
+Interface Segregation Principle | Dependency Inversion Principle
+
+09-events.txt  <-  interviewready-low-level-design/references/12-command-and-strategy-patterns.md
+Inheritance vs. Composition | The Publisher Subscriber Model
+
+10-strategy.txt  <-  interviewready-low-level-design/references/11-the-strategy-design-pattern.md
+Strategy Design Pattern: Implementation and Benefits
+
+assets/eventbus.pdf
+assets/code/eventbus-code/test/java/EventBusTest.java
+assets/code/eventbus-code/main/java/EventBus.java
+assets/code/eventbus-code/main/java/retry/PeriodicRetry.java
+assets/code/eventbus-code/main/java/retry/RetryAlgorithm.java
+assets/code/eventbus-code/main/java/retry/ExponentialBackOff.java
+assets/code/eventbus-code/main/java/utils/KeyedExecutor.java
+assets/code/eventbus-code/main/java/utils/Timer.java
+assets/code/eventbus-code/main/java/models/Index.java
+assets/code/eventbus-code/main/java/models/FailureEvent.java
+assets/code/eventbus-code/main/java/models/EntityID.java
+assets/code/eventbus-code/main/java/models/Timestamp.java
+assets/code/eventbus-code/main/java/models/Event.java
+assets/code/eventbus-code/main/java/models/Topic.java
+assets/code/eventbus-code/main/java/models/SubscriptionType.java
+assets/code/eventbus-code/main/java/models/Entity.java
+assets/code/eventbus-code/main/java/models/Subscription.java
+assets/code/eventbus-code/main/java/models/EventID.java
+assets/code/eventbus-code/main/java/exception/EventNotFoundException.java
+assets/code/eventbus-code/main/java/exception/RetryAbleException.java
+assets/code/eventbus-code/main/java/exception/RetryLimitExceededException.java
+assets/EventBusLLDdiagram-210512-150637.png

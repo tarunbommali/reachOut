@@ -1,0 +1,138 @@
+## #2: Read your writes
+
+Type: Video · Length: 4 min 14 s
+
+### Lesson notes
+
+An in depth explanation of ordering and read/write guarantees.
+
+### Resources
+
+[https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache](https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache)
+
+### Transcript
+
+So, this is what we have. The first operation that the client is making is a write operation. A is now being updated to 'Z'. Right now, A is going to X in the cache. And so is it in the database. Like A equal to X.
+
+You get a write operation here in the cache, you sent a request to the database saying that "Hey, please convert A to Z". But before you could get an acknowledgment- So at this point, you'll have A equal to Z in the cache. You got a read operation from the same client. So that is the second operation on the client. And the read operation is quick to do. So you send it back from the cache equal to X.
+
+And this is weird for the client. Why? Because they said change the value of A to Z. Okay. What's the value of A? X!
+
+It can happen. If you don't take care of it. And in fact, in some cases, it's perfectly fine. For example, if you say that, please add a user in the user list of 30 people, and then you ask how many users are there. And if we get a 30, maybe that's okay with you. It depends on the application.
+
+But we wouldn't be giving them a 'read your own writes'. We are going to hold all other requests that you have. Read operations and write operations till your write is complete. That is the only way you'll be able to read your own writes, your own operations, your own changes. So when the read operation comes here, you get blocked. Till we get A equal to Z from the database.
+
+We get this acknowledgement. Now we are sure that yes, this write operation is done. The subsequent operation is then picked up, which is a read operation, which had been blocked. And now you send a response for this. You send that back to the client saying that A is equal to Z. The client's world is still making sense.
+
+Everything is consistent in their view of things. So let's take. This scenario: read B, read B, and then you get a write B. So do we need to block on this call? The third call, till the write is completed? No.
+
+You don't because, over here, there is no write operation on B that you're waiting on from the database. So you assume that the value of B has not changed and you just send back whatever value you have for B here. Let's say B is equal to Y over here. So you just send that back. B is happy. There's quite a few edge cases over here.
+
+What if the write operation of B executes before the read operation. Will B be seeing a different value? So for example, B is equal to Y. B was asked to be converted to Z. At this point. Let's say the write operation was super fast.
+
+This is a really fast database call. And for some reason, this read operation was slow. The task scheduler gave it a really late response. So in that case you said "read B". You didn't make any change. And yet you saw B has changed to Z.
+
+So that is also weird. There are multiple guarantees that you can give in the system. What we are saying is you're going to "read your own writes". Which means that if there is a write operation, you're definitely going to see it changed in your response. But there is no other guarantee that we are giving. Why am I going for this one so much?
+
+Because this will take care of most of the ordering guarantees that you have in Caches. This will actually expose a lot of the internal stuff that we need to know about. And the other thing is that this is also one of the most commonly used scenarios when it comes to caching or an engineering product. What you want is, once a client has sent you a request, you want that change to be adapted before sending them a response. "Read your own writes". What about create?
+
+Should be pretty easy. I mentioned the replacement algorithms that we have. These are the core issues we have in our system. Whenever we are building our cache, these are the core requirements for any data structure that we have to build.
+
+
+## #5: View Consistency through thread assignment
+
+Type: Video · Length: 6 min 13 s
+
+### Lesson notes
+
+Working on the thread Assignment to improve the Consistency
+
+### Resources
+
+[https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache](https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache)
+
+### Transcript
+
+The harder problem is 'read your own writes'. And this is a kind of 'view consistency'. There's two ways in which you can enforce a particular view of the data. One is that you lock the data. In which case no one can update it. You acquire a lock, which means that you go to a particular address in memory.
+
+And you say that I have acquired this lock. Nobody else can pick it up now. Conceptually, you can think of it that way: that you go to a particular place and you change the state of that place. Maybe it was blue. You made it red. When a person comes over there, they see that it is red.
+
+Oh no, I can't do anything. Till you come back and make it blue, no one can do anything to that data. Because you own it. So locks give you temporary ownership for that data. Of course, what could happen is: you take that data, make that color red and then die. That's a weird place because when the newer processes come in, that data is never changing back to blue.
+
+It's never going to be safe to read that data because you are dead. So there's multiple ways of locking and there's multiple policies you can have. You can have an expiration time on the lock. You can make sure that, definitely before dying, the last act you're going to do is make it back to blue. We look at that in the code. It's a little easier to explain over there.
+
+Lock is the first way that you can actually enforce view consistency. And the second one is ordering. And we're going to use something called threads for this. You need to have a little deep understanding of how operating systems work. Let's talk about that. In your operating system, you have processes.
+
+The operating system says that here is a process, let's say the cache process. And it has been assigned two threads: thread-1 and thread-2. Now let us say that there's multiple requests from the client. One of them is get(A) and one of them is write(A). The value of 'Z'. And currently the value of a is X.
+
+So let me say, this is the first operation and this is the second operation. So you should be able to see 'Z' coming back to this. But like we said, it may or may not be necessarily unless we enforce it. So how does ordering through threads help us in a cash process? In this process, what we will do is we will force all operations on Key A to fall onto this thread. And how do we do that?
+
+You have done this earlier: Hashing. When you hash A, every time it gives you the same value. So if this is thread-1 and you hash it and it gives you the value of 1, then it's going to fall here all the time. If it gives you the value of 2, basically the hash value might be 1, 2, 3 or so, but you mod with the total number of threads that you have. So you do a mod 2, and this gives you 1. So in that case, if this is thread-1, thread-2, then it will fall on 2.
+
+But to simplify things, I'll just take this as this index zero, you have thread-1, the get operation for A and the right operation of A both fall over here. One by one. So if you get the write operation first, then on this thread, you have first write to Z. Current value of A, like we said, is X. And then you get read operation, which is read the value of A. Does this solve our problem?
+
+Yes. Why, why is that the case? You had the same ordering in the process. This was operation 1. This was operation 2. You got it in the cash process.
+
+Why is assigning it to a particular thread, suddenly solving your problem. You still have the same ordering from here on to a thread. So we need some operating system concept over here. The thing is a thread is not concurrent. I mean, a thread is a set of instructions, which have to be executed one at a time. You can't have concurrency within a thread.
+
+Let's look into that, in terms of how these threads will be working. You have already assigned all the requests for a particular key to a particular thread. This is using the task scheduler, which is going to be hashing the key and then moding it with the number of threads to get you the thread which will be executing your task. Imagine that you have 4 threads and each of them have tasks to execute. Every task is a bunch of instructions. It's like a tiny piece of code or program that has to be executed by that thread.
+
+And they stack on top of each other because they are going to be executed sequentially. The operating system on top of which you're running your application has a thread scheduler. So what this scheduler does is it takes the processor time and breaks it into pieces. So, for example, if you have 50 seconds, you can break it into five pieces of 10 seconds each. Every slot is going to be having work done by one single thread. The useful thing about this is that you're not going to be starving out all the other threads while one thread completes its execution.
+
+For example, if you're waiting on a network call that might take some time, this is called concurrency where you slide in other tasks and complete small portions of them in the slots allotted for now, just focus on the first thread, the blue one, which has write and read. So this has to be executed sequentially. And we see that we have three slots given to us by the operating system. In these three slots, thread-1 is going to execute write A first and then read A. So the result will be Z. And just to highlight on the importance of assigning all the keys to a single thread, imagine that you have, instead of one core, you have two cores.
+
+And as long as key A is being assigned to thread-1, you're fine. Everything is running sequentially. And the results are making sense. A is equal to 'Z' will be the final result. But if there is no coupling between the thread and the key, then what could happen is that key A has a write operation, assigned to thread-1. And read operation assigned to thread-2.
+
+And you can see here then the read operation could complete first in core 2. Giving you a result of A equal to X, even though you sent the write operation before. So that would be breaking the condition of read your own rights. That's not what we want to happen. And that's why both the conditions of data locality and sequential execution are necessary.
+
+
+## Code #4: Hot loading and Request Collapsing
+
+Type: Video · Length: 9 min 28 s
+
+### Resources
+
+[https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache](https://github.com/coding-parrot/Low-Level-Design/tree/master/distributed-cache)
+
+### Transcript
+
+So now most of the requirements are taken care of. There was one thing that we talked about, which is hot loading. And another thing was request collapsing. Let's target hot loading first because that's quite easy. Let's say that the creator of the cache knows that certain entries should be loaded onto the cache immediately. So we have a list of keys, which we would like to load into the cache immediately.
+
+And what we need to do is we actually need to go and pull from the database, these entries. So for every key in the list of keys that we have, I'm going to be using the data source to get all the values for each key, and then I'm going to be persisting it in the map. So I'll directly, actually addToCache will be better because it takes care of everything internally. It takes care of the expiry queue, the priority queue, all data structure handling is going to be taken care of here itself. And I just pass in the key with the value. This is hot loading.
+
+The other feature, which is really important is request collapsing. Like we said, we don't want to be making multiple network calls for a single key. For request collapsing we can use the same data structure of a Future. Let's say 3 clients make a request for an object A. The value of this object is going to be the same in the database. We are expecting that when the three requests come in, the value does not change.
+
+All three read operations should give you the same result, but what's going to happen is that when your cache gets this request, the first request it's going to search in the cache, not find the result and make a database query. When B's read operation comes in, it says the same thing. Search the cache, not find the result, make a database query. And so instead of making just one database query, you're going to be making three. This isn't great because it's going to be making multiple IO calls, which is going to be choking up your bandwidth and also going to be taking time for every request to complete. So instead, what we do is return a reference for a future to all three callers.
+
+And once the future completes, all three callers will get the result. At the same time, we just made a single IO call and served multiple requests. This is called request collapsing. I'm going to be making a single future, which is going to be querying the database once. And by doing this, I'm avoiding making multiple API calls. Let's see what are the things that change.
+
+The record that we have now is no longer a direct value. It's actually a record future. And then this can be assigned to result. You simply return these two values. And then finally you say that thenCompose during the function.Identity. Record.getLoadTime.
+
+So the record is no longer, as we said, a record. It's a record future. Set method also looks fine. We have the removed record's load time. The thing about this is that the map threshold size is greater. And the record that we have removed must have definitely been completed.
+
+Because if it wasn't completed, then why did we just remove it from the cache? So do we need to check for all the entries which have actually completed in this cache? That's a good question. In the expiry queue. If we have found a record, which has expired, right? That means that that future has definitely completed by now, the record was pushed into the map, and that is the only time when the expiry queue will have entries.
+
+That's the time this actually works. addToCache doesn't need to check this. We are sure to get a load tank. So I'm just going to say, toCompleteableFuture and join. So this is definitely going to give us a value, which is not empty. The reason being that this future is definitely completed.
+
+This is actually weird. It's not making much sense. Maybe we can fix this. addToCache is saying that you have a key and a value. That's the only time you come to me and I'm going to be pushing into this map, a completable future of that. So why would you push in a completable future once the record has been completed?
+
+So this part is not making sense. Instead of doing this, we should be expecting the addToCache method to get this. So the result, future as a parameter. So addTocache waits for that to complete, and then we need to update its expiry time and all this stuff. So I'm not going to be taking a key and a value. I'm going to be actually taking key and a completable future.
+
+And I just need the value. I don't need the entire record. The record will be created here. The value will be either pulled out of the database or is already there in the set method. So this is fine. In the value future, once the value has been figured out, thenApply.
+
+I have the value in my hand, and that's when I create this record. The map needs to add this future immediately. So this will be running in parallel while the map takes the container and puts it over here. So value future is over here. And this can return me the record that I have right here. AddToCache is now returning type of CompletableFuture of record value.
+
+The reason I'm doing this, as we said is because whenever you're adding to a cache, you're actually saying "Please add a place holder for that value". When this function is complete, that placeholder is actually going to have a value. Before that it's going to have something like a waiting flag. So conceptually, that is what it is. And there are certain compilation errors here. Let's see if we can fix them one by one.
+
+We said, data source, get this key and then add it to the cache. So addToCache is taking a CompletableFuture of type VALUE. Get is actually giving us that CompletableFuture of type value. So let's get rid of all of this stuff and just say, this is what you need to do. It cleans up the code a lot. You just need to pass in, addToCache.
+
+Similarly, here we can just get rid of this. So as you've seen, the code is getting simpler, which is a good indicator that the refactoring you did was useful. I can just pass in CompletableFuture of value. This is good because the persistence algorithm is write-back. For write-through there is a tricky bit. We want this to complete first and then add a CompletableFuture of type value here.
+
+So we can do that directly. Or we can tell that cache that" Hey, addToCache. First, you persist.". That is a task you need to do, right? We can pass in any general task to addToCache flow. Once you have completed this task of persistence, then return us a value.
+
+thenAccept here with nothingness being returned. At this point, our cache is reasonably advanced. We have two public APIs of get and set and the CRUD operations which are happening internally are taken care of. We have multiple eviction algorithms like LRU and LFU. That's a big deal because you are also giving them some sort of expiration time for every cache entry and to make it efficient. What you did is you used multiple data structures in the same object in the cache evict entries quickly, whether it is on expiration time, or it is on frequency of usage, you also have multiple fetch algorithms like write-back and write-through.
+
+You're returning futures, which is making this asynchronous. You have request collapsing. And the only remaining requirement of event loading is rather simple. So I have that in the final code, but if you have any doubts, do let me know. All we need to do is just go to the get and set. Methods and check: "Where are the events going to get triggered?" So if you're taking an element out that is an eviction, and when you're loading an element in that's when you have alerts.
+
+So addToCache, as you can expect, is going to have a load entry. And whenever it needs to kick out stuff, because the threshold size is exceeded, you're going to be putting that event. You're going to be logging that event over here. Let's head to testing now because all of the core and non-core requirements have been taken care of. There might also be some bugs in the code existing. So let's see how we can fix that.
+

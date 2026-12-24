@@ -1,0 +1,312 @@
+## Nov 2023: Coupon Rule Engine for Food Delivery
+
+Type: Video · Length: 87 min 49 s
+
+### Lesson notes
+
+Designs a rule-based coupon system for a food ordering app. It covers the validity checks and the single apply API, coupons valid for a user, restaurant or platform, indexing to pick only candidate coupons, and mapping flexible rules set from an admin dashboard to objects.
+
+### Transcript
+
+Ash. Good morning. Hey, good morning, av. How's the day going? How's the Saturday morning? Just woke?
+
+Yeah, I've been waiting for this low level design session like two months now, I think. Uh, okay. Imran has also just joined us. Uh, Imran. Good morning, Akha. Good morning.
+
+This, let's see what, so in fact, we can, we can do two things. One is to, you know, if you have any questions, you can just directly, you know, unmute yourself and, uh, state the question, or you can type it on chat, or I'll just share my screen. Uh, there's a Slido link where questions have been there. Uh, so let's, let's look into that. Maybe some good ones will come and, you know, if you like it, you can upload. Give me a second.
+
+Uh, seems I'm not logged in. Gimme, just gimme a minute, guys. Sorry for this. I'll just log in, otherwise I can't share my screen. That'll be pretty funny. Yes.
+
+Okay. Okay. Yes, this is here. And let me share my screen now. Uh, can you see my screen? Can you see the questions here?
+
+Anyone? Um, you can give a thumbs up if no, we can see, we can see your screen. Okay. Awesome. So, first one is, can we discuss the system design of an offers or promotions or possibly Cashbacks kind of thing? Okay, this is quite interesting.
+
+The reason for this is, I don't know if you have used PTM or Zuma, or of course you have, uh, you have used websites or apps where there are not just one promotion or one coupon code. There are multiple coupon codes which apply for different, uh, situations. Uh, sometimes an event creates a coupon code for the user. Uh, and so you have a lot of scenarios that you have to, uh, you know, code into the system. So that, that is a challenging thing. It's, it, it's much harder than it looks because this coupon code is valid.
+
+Only when, put alone, some coupon codes may be valid when you, uh, club them with others. Uh, and so the, the validity check is, is complex. Okay? That's one thing, uh, on how Hot Stand manages to achieve system design for a big event like the World Cup India versus Australia. Okay? So, uh, I think what you're looking at is the real world part of system design.
+
+Uh, so I'll just share a link with you here. Just gimme one second. I'll, I have a white paper, which you might find relevant. ArtStar has many, uh, things that they do. One of the things that you're looking at a high level design, I think here, uh, one second. Anonymous.
+
+Okay. But if you're looking for a high level understanding of how it works, one thing you can do is, uh, in the high level design, this is in the other course of system design. Uh, we have hot star live streaming, uh, high level design, right? Uh, how does virtual advertising happen? How does live streaming happen? Video ingestion, transferring and processing videos.
+
+Let's try about the back. Uh, if you want to look at the security aspect, how do you avoid videos from being accessed by multiple people in ACDN, uh, that is here, but if you want, uh, and even more, let's say like, uh, you are, you are basically focusing on scale and a more practical answer of how this works, then you're probably looking at this YouTube content delivery network. Yeah. Uh, this is at very large scale. How do they predict, um, how, I mean, how, how to store videos. So you can think of the CDN as a cash and the cash as an eviction policy.
+
+Uh, and so YouTube has a particular way of dealing with it. They have spoken about the eviction policy here, but there are also references to the, to the architecture. Yeah. So at a high level, you can tell how this works. In fact, at a low level also, you can tell how this probably works. The difference between YouTube and Hot Star is Hot Star is a live streaming application.
+
+So the video that you are going to suggest is not necessarily going to be based on region or anything. It's, it's more like, uh, if it's live, then most people want to watch it. If it's not live, then maybe very few people want to watch it. Okay. Uh, so this paper I just shared with you here on the chat, uh, is the open coupon code similar to Rule Engine? If yes, let's discuss.
+
+It's LLD. Yes, it is. It is going to be similar to a rule engine. One of the solutions we can find for coupon code will be Rule Engine. Okay. Meanwhile, also, you can have a look at this video in the system design high level course.
+
+Okay? So this is currently on top. Let's just go through a few more questions before we, uh, decide is also here. Hey, good morning. Um, since we have the blockchain peer-to-peer IMP system and BitTorrent protocol in this era, why don't we use that in big, uh, in extreme big events like World Cup? So blockchain, um, bit torrent.
+
+These protocols are, uh, are useful if you have a system. So for example, BitTorrent, right? Let's say you want to stream using BitTorrent, uh, and BitTorrent is, is like a, there's a fountain of packets that you give out, uh, and people can consume something from this fountain and go and give these packets to other people. So let me cross out instead of stalking. Interesting question, though. Uh, has anyone here heard of Gossip Protocol?
+
+Like at a very high level, it might be something like Bit Torrent. Okay. Uh, the idea with Bit Torrent, again, I'm just talking at a high level so that we can, we can talk about why it is probably not being used. If you stream packets here. The protocol says that I'll try to share these packets with other people, okay? Um, this is one approach, okay?
+
+And it's really helpful to reduce the overall bandwidth required for the system, but latency not very sure how to manage this. Uh, and, uh, yeah, latency is a bit of a problem. Also, is it in your hand, you have control as an engineer if things are not working properly. If people are not able to view their video and they connect with you, they call you and say, I'm not able to view my video. The problem is, it's possible that, uh, you are not connecting with the right peers. You don't have the right people with the, um, people with the video packets.
+
+So it's very hard because it's totally decentralized, okay? Latency is also an issue because a person lower down the tree will probably get the packets very slowly, and so the match has, or three, four hours have already completed. They're hearing firecrackers. Someone has won the World Cup and they got to know three minutes later despite them having paid you. So it's not a good user experience. This is for right.
+
+The other one, which is Blockchain. Blockchain, uh, I'm not very sure how blockchain will help you. Uh, in general, blockchain can tell you whether some sort of a transaction or some log has been correctly completed, okay? Uh, so it's more on security in untrusted networks. Here you have a highly trusted network, uh, and also the packets are not such that, you know, there's any kind of logging or transaction that you want to replicate. So, uh, I don't think school will be correct.
+
+Here I am PS peer to peer. Peer to peer. Again, I'll, I'll just talk about, uh, the protocol that they're u using, and I think that'll solve a problem. Think of this as a hierarchy, right? This is the, this is actually the video camera, which is capturing the video from the cricketer. Who's playing with this fancy bag?
+
+Uh, yeah, okay. I'm gonna draw this out and you'll have this up my drawing, but just imagine a person is playing cricket, and you pass this eight K footage, uh, to your, to your server, okay? Somehow you're able to upload at this speed. Now, what would be the ideal architecture? Let's say there are end users around the world. These people are all in the us.
+
+There are Indians here, and there are people from the UK also who love cricket. So you have to now transfer to these people. Um, what you're looking for then is one central source, which connects to all of these people. This source is managed by you, so you have high control. It is also going to be kept in a, in a place that you trust. So high speed networks can be connected with it, okay?
+
+So by the time that this source gets this screen of video, uh, the, the time elapsed is going to be, let's say, a few seconds or at, at as low as possible. So maybe, maybe two minutes. So if you have your mobile here on the app and you're refreshing the score, this is going to be faster than the person watching a match on Hot Star, okay? And you can try this out. This is, this is something that happens if you have your cell phone and you are just watching the score on click Buzz or on Google News, that's going to be faster than, uh, you watching the video for that match, but that's acceptable. That's okay.
+
+You just don't want this to be 15 minutes or something, okay? You just want it to be something like two minutes. So if you want this, uh, this sort of a product requirement, then what you're, what you would be better off doing is if you had some sort of a tree hierarchy, okay? With this hierarchy, the benefit is, uh, you can spread out, you can scale out as much as you want. Uh, you can, you can introduce layers based on what kind of processing you want on each layer. And tomorrow, if you know one part of this system breaks, you can easily repeat it.
+
+So let's say, uh, the book, this is USA, right? What do they call this area? America. There's APAC here, there's emea, there's Africa, uh, I'm sorry, I'm, I don't remember all the, um, regions, but in general, you can split them. You can split them much better in this way, which connect with individual countries. So that's, that's why you would probably want a protocol, uh, which is being used by Hot Star, which is, at this point, you're going to have high speed networks, or TCP, maybe at the last mile, you are okay with Web R TC or some UDP based protocol.
+
+So that's the reason why you're not going for peer-to-peer IMPS with Torrent or Blockchain. You're going for this, okay? Okay, final question. Uh, if you tell me broadcasting rights is the main concern, then I'll tell you to look at Spotify, Netflix, and Hot Star itself. Uh, no, broadcasting rights is not the main concern. Okay?
+
+Uh, okay, good stuff. So we have this question, which we are going to be, uh, looking into offers and promotions, cashbacks, any thoughts on, uh, any other questions, guys, before we start with lower design of a, of a promotions engine or a rule engine sort of thing, or any thoughts on it? Okay. Right. Let me just get rid of this open. Has anyone worked on a system like this?
+
+You can, you know, give a thumbs up if you have worked on a system, which does some sort of, you know, based on rules, it performs certain actions or, or it gives you a certain result. So it could be a emailing engine, it could be no. Okay. Uh, but, uh, Samit has, sorry, hasn't yet. Um, any, anyone who's worked on a Cooper engine or email, uh, scheduling engine, maybe a rule engine somewhere? No.
+
+Okay, cool. So this is going to be something new. We are, we are going to be looking at this data with a fresh perspective. So the question is, let's copy that system. Design of promotions are probably cashbacks, yeah, offers are promotions or cashbacks. Now, let's take a example so that we understand this better.
+
+Uh, let's say you are creating this for zomato and you're an engineer working at zomato. ZOMATO says that different people who come on our website let's, uh, stick to Zomato food delivery only. So when they come to our website and they are on the checkout page, we are, we are not even talking about suggesting coupons or telling them that if you spend 30 rupees more than you will be able to apply, uh, avail this when another checkout page, we want them to see all possible coupons that they can apply and potential coupons that they can apply. Um, the potential meaning that if you spend 30 rupe more, then you can apply it. So on the checkout page only, right? So, uh, you are on checkout, you have this cart over here, and then you say, uh, apply open.
+
+So then you get these bunch of coupons here. So there's some of them have apply, some of them don't have apply. It's it's mask. And so it comes like, uh, spend 30 more, okay? Um, and this coupon code, maybe you have some, uh, information here. IDFC bank, this is I-C-I-C-I bank, and this is SGFC.
+
+Okay? This is one part. So for different coupons, the applic, uh, is a coupon valid for you or not, has to be found out and displayed to the user. Can you see any other requirements? I mean, if you apply one coupon, then you can't apply another coupon, or maybe you can club some coupons, Right? So number one, um, the coupon clubbing, whether or not that's allowed, uh, we'll have to see.
+
+So when a person says apply, we check, uh, whether it can be clubbed or not. Mm-Hmm. Any other thoughts? Validity. So I mean to say expiry, so the current situation that the user is in, looking at the cart, is this open going to be valid for such a cart? That is, that is validity expiring means that when the coupon has expired, we don't even show it, uh, as a, as a possibility, but it might be there in our database somewhere.
+
+Anything the opposite of expiring. So let's say, uh, I, I'm an I bank valid till, okay, so valid till this is I think, you know, comes along with expiry, Correct? The opposite of valid till, for example, you are an ISA employee. Uh, you, you are the marketing person, you go there or the sales person, you go there and you tell them, we wanted to start on Black Friday. So valid form, actually. Mm-hmm.
+
+Start date. Yeah. Any other issues that we can see? Offers only valid if you use UPI offers only valid if you use the ID FFC payment method. So payment method may be a thing which kind of comes along with validity, but if you, but if you don't have, show it to the user. Ah, yeah.
+
+Any other thoughts? If you want, you can open your Zuma right now and have a look at what these guys are doing. I'll, I'll just, let's open Zuma, let's watch the great food that we can purchase. Lemme try and log in popular locations. I'm in Mumbai. My breakfast will also be taken care of.
+
+Okay, let's say I want to order some data, uh, and now let's go all the way to checkout in a interview In the real world, of course, you will be doing this. You'll probably check what you can use. But, uh, in an interview also, you can whip out your phone and, you know, uh, just tell them that, would you like me to go through these or do you want me to have a discussion with you directly? Okay, look at this. 50% off, up to rupees a hundred, use welcome so and so, so yeah, how much money do you, uh, how much money does the coupon actually take out? So maybe up to rupees a hundred.
+
+So maybe you just get 30 rupees off because your order value is 60 rupees. So, uh, amount to be deducted, amount, deduction logic. You can say PLA 1 25 off, 10% off, up to 40 use. Uh, and then you have, yeah, different cards. So there is one other thing for validity. One is payment method.
+
+Uh, another one would be, uh, you know, restaurant is order value. So you're ordering from this restaurant, therefore you'll get this coupon code. Um, if you order at this much price, it's also possible for the validity to be platform based. zomato wants you to purchase. Doesn't matter which restaurant you're purchasing from, uh, at least this much order value needs to be there. Okay, any other, uh, thoughts on this?
+
+Right? I I think the, uh, this pretty much covers it unless there's something in mind. Uh, I think this covers it. So, offers, promotions, cashbacks. Yeah. Okay.
+
+Sometimes you might get a cashback that is possible. So instead of amount to be deducted, you just get this, uh, amount back in your, in some account, maybe, maybe a online, uh, maybe a wallet, right? Uh, so this is going to be slightly different from amount to be deducted. Let's see if it's very different Goup, can we have, uh, coupon based, uh, for certain users, users only, like those functionality? Oh, yes. Yeah.
+
+So maybe platform based instead of platform based, we can call it user based. And sometimes there's platform based, also the entire, so sometimes you want Imran to purchase more. Sometimes you want this restaurant to be promoted more. So this might be either Zoom matter itself or the restaurant scene that, you know, promote. I mean, uh, buy more from us. Sometimes you want this person to be hooked or you know, your, your, uh, you made a mistake.
+
+So you give them this user, you give them that next order. You take 500 rupees off, it's on us. And sometimes you have a Diwali kind of thing where across the platform, the entire platform, you say, um, you know, this is delivery free. So 40 rupees off or a hundred rupees off. So there are three, uh, three factors that we have to look into to get the coupons for. A user coupon, clubbing, I think is, is kind of with validity.
+
+If a person selects a coupon, then you say, can it be clubbed with any other coupon? If it can't be, then you choose that only, right? Um, expiry again, should be a part of the coupon only trigger. When is it valid from? That's also part of the coupon, uh, payment method. This coupon is only valid if you use this payment method amount to be deducted.
+
+If you apply this coupon. What, what happens? So how much should I give you as a discount or cashback? So amount to be deducted and cashbacks seem very similar that I'll, I'll put this here. So firstly, let's look at what kind of APIs are we looking at. Then we can look at some of the objects.
+
+Uh, and finally we can code this out. So the first idea is coupon clubbing, right? Uh, so let's say we have some sort of a, AP called apply, apply coupon, because that's what you're trying, that's the time when you look at whether a coupon can be clubbed or not. Okay? So that is one part. Uh, and in apply, you are going to be giving some sort of a coupon object.
+
+We are not very sure what this coupon object is going to contain, but you, you'll have to pass that. And it's going be for, yeah, exactly. For a user for this restaurant. Am I getting the restaurant spelling correctly? See, I should just call it something else, you know? Uh, and, uh, the platform is always going to be the same.
+
+So let's keep this. And we have, uh, this, so what you get as a response, I think what you should get as a response is whether or not this open coupon can be applied. So not only you also need the checkout page, or let's say cart right now, what does the user have? Okay? So yeah, let's, initially, let's take all the items that we possibly can, uh, and, and what do we give back as a response? Can we apply this open coupon code or not?
+
+And what is the, uh, amount to be deducted or cash back that you're getting? So this is more like a result thing. So let's note that down. So, uh, open coupon response is going to be returned, okay? This open response needs to tell how much amount is to be deducted or how much cashback you are going to get thanks to this coupon. Uh, and what are the set of coupons that you are applying now?
+
+So let's, instead of cart, okay, let's say coupon set, Set, can we just have cart here instead of user? I mean, sorry, user instead of cart. User has a cart. That's true. Uh, but maybe, uh, user has a card, but for this user, this coupon is valid. So maybe, you know, last time there was a very big order, and so this time you want to please the user.
+
+So it doesn't depend on what cart, okay, you're saying that cart will have the user object in it. Um, yeah, that's possible. You have the user id. Yep. Yep. Let's initiate, I think let's just take the parameters, then we'll crunch them down.
+
+I don't think we need a restaurant also because cart should ideally say which items it's picking up from. So, okay, uh, in open response, you then have basically a set of open coupons that are being applied, uh, and what is the, uh, cash back and what is the, uh, deducted amount? Okay? Always GST will be applied on the, on the deducted amount. We are not assuming that there's ever, and it's stupid to assume, I guess from my side, that tax can be deducted. That's not going to happen there.
+
+Whatever amount you deduct, let's say a hundred, uh, that's going to be on the final amount. Okay? Okay. So this is one that kind of takes care of coupon clubbing, whether this coupon is valid or not, okay? Uh, expiry and valid till valid from is part of the validity check itself, the payment method. This is also part of the validity check.
+
+I think all three are part of validity check. So this is all server side stuff. Uh, and I can see only one API. Is this making sense? I, I guess it does make sense, yeah, sorry. Yep, yep.
+
+It does. Yeah, it does make sense because when you're on the app, you don't want, uh, multiple API calls. We can assume that the coupons are being created by the admin dashboard somewhere. Uh, let's just focus on this single AP, and like Satta was mentioning, let's try to crunch down the number of objects that we have, because ideally, the UI doesn't want to hold so many or send so many objects with duplication of data. So you have, you know, apply this coupon. You also have a cart, so this will tell you the price right now, the things that we were talking about that, you know, uh, minimum order value that can be told you, uh, told to you by the cart, which user, uh, is, is having this cart.
+
+What are the items in this cart? So you can tell which restaurant, uh, is, uh, is, is having this cut at checkout. And so we don't need to pass in user and restaurant explicitly. That can be implicitly as a foreign key here, okay? And the final thing is the set of coupons, which have been applied. So set of coupons, applied coupons, okay, so just three parameters that we are passing in and what do we get as a response, but what is The coupon and set of coupons?
+
+I mean, what is the difference between those two? So, uh, one coupon is the proposed. So When you went on Zomato and you click this button, so this is the coupon that you want to apply now, but you may have already applied two other coupons. You might have clubbed two other coupons, let's say these two. And so we tell the backend that, uh, coupon three and four have already been applied. This person wants to apply coupon one also club one also with it.
+
+Is it possible so the backend can say, no, I'll not take, uh, one, I mean rather three and four will then be removed. I will only send back one. Okay? This is something that happens on zomato. If you apply a coupon, let's say three, and then you apply one, if they can be clubbed, they club it. If it can't be clubbed, then the coupon that you are asking to be applied, let's say one here, uh, gets applied and three is removed.
+
+So it's not a great user experience because sometimes you are going to get 1 25 off and, uh, you say that a, I want 50% off on on more stuff. And then Zomato just removes 1 25 and gives you a hundred off. So you have to go back and change that coupon then. Not a great user experience, but it's what happens in, uh, in the current situation. So we'll go for that. You are proposing a coupon and there are a set of coupons that you've already applied.
+
+This is 99% going to be nothing. This is going to be blank, but it's possible that you have a set of coupons applied, and then you have a, uh, a card, the proposed coupon, and this should then work. Understood. Okay? So, and there's a response. We tell you the set of coupons that can be applied.
+
+So if you propose coupon is always there in the set of coupons that you can apply if the previous ones, there are some that can be applied, we'll give you that cashback that was applied thanks to these set of coupons, total cashback and total amount that is to be deducted from the final price. Okay? So this is the APII think we can see some objects here. Uh, deducted amount and cashback, I'm assuming is double, okay. Uh, cou coupon. Let's start with that.
+
+Let's start with cou coupon object. What do we need here? So we mentioned a few things here. We have restaurant, user platform, uh, expiry valid from. So let's, let's take it that as a date, it, uh, valid from valid two. These two are dates, uh, code, open code, that's a screen.
+
+Now, any other payment method, let's say, okay, so we have many problems here. One is payment method, one is user, uh, another one is the platform. Why, uh, wide, uh, coupons that we have, and the other one is restaurant. Okay? Can you see any problem with this tomorrow if I say that, you know, we will only give it to people who have, uh, stayed, uh, who signed up at least three years ago, day after tomorrow. I say that I'll only give it to you if you purchase biani, because today's, let's say, some special festival, these rules are totally arbitrary.
+
+It's very hard to predict tomorrow based on what rules you're going to give a coupon. The restaurants might be there tomorrow, restaurant might say that, uh, only from 5:00 AM to 7:00 PM I will give this coupon. After that, I won't, during lunchtime, I'll give the coupon. So valid from, and valid two also can be complex. It can be that, uh, this is a recurring valid from and valid two. So from every day, from 6:00 PM to 6:00 AM I give the coupon because in nighttime, nobody purchases from me.
+
+Mm-Hmm. So, so this is the thing. Uh, we have, we have complex rules. And so I think we are talking about, we were talking about this, uh, maybe it's best to map all of this complexity in as code. Okay? There are options that you can use.
+
+One of the things is to manually tell the person, this is your problem. Every day from 6:00 PM to 6:00 AM business is low, you manage it, you manually create a coupon. Coupon on my system. It's not great. It's not a very good user experience for the restaurant here. Remember, the, the person who's your customer is not so much the person who's purchasing, but when you're creating coupon, customer is the restaurant.
+
+So option number one, manual, uh, I think we'll skip this. Option number two, can we have a config file where an admin goes and adds this configuration that this coupon, I mean, these are the set of coupons, and these are the, uh, validity times and payment and user and restaurant. Okay? The problem with this config file is that every time you change it, it'll, it's a, it's a tedious process, okay? You want a more flexible process for admins to add coupons? Make sense?
+
+So we'll, we'll skip this. What we are then looking for is some sort of an admin dashboard where they can add rules. Do we all agree on this admin dashboard where we can add rules, flexible rules? Yep. Yeah, yeah. Okay.
+
+AK, Iran, Samir. So that all of you, We'll need validations also on those rules. Like What are, which validations, sorry, On admin dashboard, whatever, the rules are being added manually, so there should be some validation, right? Yeah. So, okay, that's interesting. Yeah, it's a, it's a, it's a problem if there is going to be validation there.
+
+Okay, let's go for the extreme side where every restaurant which has a coupon to be created gives that requirement in some text, and a developer goes and adds the coupon saying that, okay, if else, if else, if coupon code name is so and so, then check if that time start time and time is less than 6:00 AM and if so, then it is valid. This would be the extreme state, right? Check if the coupon code is check if the user is this, I mean, name is distinct. So this is the perfect world, uh, where, you know, every group has its own set of rules. The problem with this is, of course, this will, uh, not work for zomato at its scale. Everyone will have new coupons every day, and they can't keep so many devs to just manage the writing coupons in their code.
+
+So they have to give, um, some sort of a admin view for part of this logic to be moved in here, okay? And whenever we do that, whenever we move out of code, we lose some flexibility in code. You can write anything in a admin dashboard. Uh, there will be some commonalities that we look at and only those can be applied. So payment method, uh, recurring times, user, restaurant, uh, validity to and from date, and that's it. Okay?
+
+We, uh, we will have to assume that if there is a special day, let's say Eid and people are, you want to encourage people to buy ani, then uh, that's not going to happen. Okay? Maybe you have a set of coupons that you can create from a piece of code on your system, but rest are all felt from admin. So admin coupons, and there are some system coupons. System coupons, let's assume are very small in number only specialist Black Friday coupon, uh, you will only get that if you purchase electronic items. And so and so, so you have two types of coupons which go in admin coupons, system coupons, and total.
+
+This is what the user gets to see. Okay? Is this making sense, guys? This is written by devs. Yeah, this is written by the admin, and so we totally ignore this part. Yeah, sorry.
+
+Why can't also, why can't also these set of coupons be made from admin? I mean, the system coupons, black Friday and other, I mean admin, there may be is Responsibility. Uh, the reason we are not doing that is they may be very customized, uh, like, uh, in terms of it, it'll run only for 15 minutes. Uh, it'll run only in India. Uh, it'll run only if you apply a biani, right? If that ever happens, if that kind of extreme level, like if you are going for, uh, mm-hmm, the valley, you, if you buy, uh, the, the Valley suites, then and only then we'll open apply.
+
+Like I'm, I'm looking at a very stupid scenario. Uh, mm-Hmm, not, not very stupid actually. Maybe you want this, maybe you just want to encourage people. It's too complex to have an admin dashboard. It's too flexible. Admins normally never use it.
+
+So bring in that capability as a dashboard may not make sense. It's cheaper to just tell the dev to add that, uh, in the system itself. Okay? Some are system generated, some are admin generated. These are common where maybe you give this admin dashboard to the restaurant and say that you want to add them, you add it from the admin dashboard. Okay?
+
+Okay. So we should probably completely ignore this because this is just code, a piece of code which is going to be returning system coupons. Um, it's validity and all that will also be very similar to how we do validation here. So this part we can ignore coming back to admin now, okay? Okay. Uh, basically what we have is a set of rules.
+
+Do we agree? We have a set of rules which are based on these five parameters, like the person who's applying this when given a user, when you input user here, restaurant here, and a cart here, if it passes through all rules, which are, and, and, and or, and so if it passes through these set of rules with success, then you say, great, this coupon is valid. If it can't, then you say, this coupon is not valid. Is this making sense? You have a set of rules that must be applied for every coupon, correct? Yeah.
+
+So This set of rules, we'll keep those like, uh, uh, we have some coupons where, uh, we can apply multiple times, but we have a time limit, right? Like on swee we can apply one coupon and after two hours only, we can use that coupon again, right? So those rules will be part of this rules, Yeah. Yeah. So one, uh, if you have them as rules, let's see how we can bring them up as rules. So what we are talking about is, uh, you can only apply after one day or you can, uh, on can you club this coupon with some other coupon.
+
+So, we'll, let's see whether we can do that, how we can do that. Um, let's start with the basics, right? I think in, we'll have to tag coupons if we want to club them, but let's start with the basics. We have one rule, which is, um, you have the, you have this, and you have the coupon that is being applied also. Now, just focus on this part, this coupon that is being applied is going to give you a set of rules. Let's assume that you get this from the database, okay?
+
+Some sort of code which you get in hand, uh, a set of rules from the database for a particular coupon. Now, each rule is like a filter. So this co, um, needs to have a minimum order value. So cart dot, uh, order value has to be greater than 500. Now, this is one rule, we somehow need to pass the cart that we did in the function apply here, okay? The second part is let's say user dot, um, or, or rather some other system can probably tell you this.
+
+That is, is this coupon valid for this user? It's possible that I share my coupon code with you saying that you use it, but there has to be a way for the system to check whether this coupon is valid only for this user or not. This becomes another rule. And similarly, more rules are going to be added. So open dot valid from greater than current date, similarly less than current date for valid two. Is this making sense?
+
+Got using these rules, do we, do we generate all sort of coupons beforehand in the database, or I mean, on the runtime, we apply these rules and check. So on the runtime, we apply these rules and check, Okay? Yeah. The reason being that if you have hundreds of coupons, uh, which are possible, okay? Okay. Uh, let's, uh, let's not go there first, okay?
+
+That is actually, that's a good point. The API needs a list of coupons also, not just app apply. It also needs a get list for this user, uh, this restaurant or cart. Uh, get me the list of coupons that I can apply. Yeah. So yeah, so in fact, I think it's just get for this cart, get me all the users, uh, the list of coupons I can apply.
+
+So that is a separate API. Let's get to that also. That's pretty important. But assuming that you have this, uh, you had this list of coupons in front of you, you are now only asking whether or not I can apply this coupon. So what we are doing now is checking if this coupon is valid for you, if the order value is sufficient, if the, uh, the dates are correct and so on. They're all as rules.
+
+So how do you take, like this is technically code, right? How will you store this per coupon? So Cooper coupon I 33 has these rules. Even if you manage to store it in a, I mean, how will you store it in a DB n? How will you bring it out to the DB n execute these rules? So that's the point of a rule engine, but how will you make it?
+
+Any ideas around this Iran? Samir? I haven't really worked on it, but I've seen, uh, some system where, uh, they had some sort of rules in a config file, right? Okay, yeah. Wherein they had some, I mean, fixed understanding that, okay, add is this, and this word is this, and this word is this, which, uh, is being mapped in the code after, right? So like card dot order value is greater than 500.
+
+So they might have something order value greater and then 500. So maybe some sort of rules, okay? So what we are then looking at is in the db, whatever we store, let's say a file system or a database has this, like you said, a config file can do this. Let us assume that we have a database instead, uh, so that you can, you know, uh, you, you have this key also that you can just access that this scoop coupon code. Give me the file or rules all the rules you'll get over here. So the way you're storing it in the DB is open coupon id, and then you have some text.
+
+So the rule itself, what we need to do is we need to somehow store these rules. Firstly, let's assume that actually let's not assume anything. When an admin is storing these rules from the ui, uh, this text has to be passed into a language that we understand. Okay? So let's say this is exactly what we store Cooper coupon, uh, valid from greater than current date. We store that here.
+
+When we fetch that rule back, we are going to get this text here in our memory. We somehow need to be able to pass this text and convert it into something like a if statement, correct? That's the idea. So we somehow, like when you pass and unpass JSON, what you're doing is you're converting a text into object that can be used in memory. Similarly, you need to be able to, uh, pass this rule into an object in memory that you can apply on a coupon or, or on a, on a, okay, so let me, instead of telling you all this, show you an example per rule engine, very good. I can't find it.
+
+Just gimme one second. Yeah, that's, no, sorry. Gimme one minute. Yes. Okay, let's search for rules here. Rule engine, rule rule list.
+
+Yeah. Okay. Okay. Now this is what the rule is. So what I have done is I've taken a class loss of rule. Uh, it has certain objects inside it, okay?
+
+Which is basically a function. A function which takes a board and a game state. So it takes two objects and it returns a response. So what does it return? Oh, sorry. Function means it takes this and it gives this as a response completely.
+
+Forget what I said, basic ideas. A rule is an object, which means you can convert it into JSON and you can un pass. It also at this point, does this doesn't make sense? If you have a rule object that you're able to convert and deconvert, that's perfect. Mm-Hmm. Okay, so now what is this rule object actually going to look like?
+
+As long as you can have an object of a rule, you are sorted because all you have to do is rule dot, uh, apply, okay? And it'll check whether a thing works or not. So what is actually happening, if you have, uh, worked with Java or Golang, there are, you can basically define a function as an object, right? You can have a lambda, uh, in Java, uh, which is, which is an object. Uh, if you have a function which takes a board and returns a game state, that's a function. Another type of function can be function that takes a, uh, coupon and returns a bully, which is basically yes or no, the coupon, okay?
+
+This would be the rule that we are looking at. Take a coupon, take a user also along with it. Take a restaurant also along with it. So this can be a complex object, uh, request. So coupon request, which has all of these four or five objects inside it and return as a response of bullion, or we wanted a coupon response, right? Which had how much cash back you want to give and all of that stuff.
+
+So here we just take bullion first, okay? Uh, now what is this function? A function is an object that takes something and returns something. If you apply, then you pass in this parameter and you get a result, okay? This is perfect for a rule engine. This object is absolutely perfect for a rule engine because if you can pass your rules into functions, after all your rule is code.
+
+So if you can pass your rule as a function, then you can get a response for every rule. You can get a bull response for every rule passing the object that you want to pass, get a bullion response and you can perform the and and or operations by yourself on these functions. And finally, you can tell whether this is valid, can show, Can you show one example of, uh, I mean where you have stored, uh, the rule and then used it in the code? Yes. Uh, so let's go to the rule engine. Look at this.
+
+Get state, what I've done is take every rule r rule condition apply, and what I'm doing is if I'm getting a new game state every time, if the game state is over, then I'm returning. Otherwise, I'm saying it's not over. The game is not over. The winner is not yet decided. So what is this rule engine doing for me? I'm basically checking in the rule engine whether anybody has won or not.
+
+This tic tacto board. So if a straight line, if there was X, x, X like this, then it's a win. If there was x, Sorry, If there was x, x, X in this way, then also it is a win a tac board. If you have a diagonal, if you have a reverse diagonal, all of this is a, uh, ending condition. So what I have done is I've made them into rules. Instead of me writing, uh, you know, fall loops four times, I have converted each fall loop into a rule.
+
+And so now, uh, if you tell me that, uh, there's a new condition go in which the tic-TAC board game can be won, I just have to map it as a rule. Typically, if you have written any tic-tac board game, you have four follow loops which check different orientations of, you know, are all Xs, there are all os there. Do you have a straight line of os? Do you have a horizontal line of os? All that checking has been just converted into a rule engine, and so does, How does rule engine, I mean taking decision that, uh, horizontal or vertical or I mean, where, where is it written exactly? The rule engine is not.
+
+Yeah. So, uh, the rule engine doesn't even know what the rules are. That's the best bit. The rules are being stored in a database or some place. In my case, let me show you where I'm storing them. Rule map has it, right?
+
+Let's go to rule map. Who's populating rule map? Okay, uh, let's go here, get rules. What are these rules? Let's go here. Get rules is saying make a rule set in that, add this, I'm doing it manually.
+
+I'm doing it in code. Mm-Hmm Mm-Hmm. You can also do this from the database, right? You can pull these out manually. I'm saying, uh, take a board and in that execute this function, what will I get as a response? Okay?
+
+Uh, I'll get a game state as a response. So let's see what this does. Let's say Travis, right? This is also a rule. Let's go to Travis. What's it doing?
+
+It's returning against state. That's what the rule wanted, okay? It got a board returns against state, okay? That's what it wanted. What's happening here? Um, I'm checking from J equal to zero to j equal to three.
+
+Whether a condition being satisfied, if yes possible streak is false. Sorry, if if no possible streak is false, if no, it is false. Otherwise, if possible streak is true, then game state is over and return. So over here, uh, in our case, we can say if minimum order value was greater than 500, then return true otherwise return false. And what will happen here? Mm-Hmm, it'll go, uh, and add that as a rule, it's not going to execute the rule, it's just adding it as a rule, correct?
+
+It's, it's saying if I get an object of coupon and there is a restaurant and, uh, cart then execute this rule. When, uh, when it is applied now, now, look, I had four rules here. This is for different situations, and I also have a fifth rule. Like if all the boxes tic-tacs, three plus three, if all of them have been filled, then also the game state is over and the winner is blank. It's a drop, the games is a drop. Mm-Hmm.
+
+So I was able to add this, uh, with, with no change in the rule engine. So rule engine doesn't even know what rules are being applied, uh, that is being fed by this function. And you can imagine that this function is going and hitting a database to get the rules that it meets. Understood? Yeah. Okay, cool.
+
+Awesome. So s uh, great, uh, Iran, is it making sense? Yes. Okay. Okay, great. Um, this is basically the crux of the, of the whole problem.
+
+If we can create a rule engine like this, if we can pass and un pass it into a database, then we can, we can fetch those rules and run them in the rule engine. You, you need a basically a map of coupon code two rules, um, execute them all, and functions will be there everywhere, right? Normally you won't have, or functions if you have or then you have to say that this, basically what I've done is I've done ands, right? I've just said, get me all the rules and I'll do a, I'm checking if all the rules are being satisfied. Sometimes you might want a or, but that's more complex. Uh, for now, let's just keep it aside.
+
+This is good. So we can apply rules in a cart. The final part, which I think, uh, Shar mentioned was get list. Get list is a bit more tricky, but it's, it's definitely possible. How do we get a list of possible coupons amongst, let's say thousands of coupons, maybe even lacks of coupons, right? That Zomato has.
+
+You have to find the ones which are relevant to Imran. So he's come on Black Friday, he wants to purchase something from a restaurant, you know, it's Imran, you know what he's purchasing the order value everything. You also, uh, know that the day to day, so which coupons are valid and not valid. So how do you fetch the potentially useful coupons for Imran? This is the challenge. What would you choose here?
+
+Firstly, let's say you have 300 coupons that are valid, like potential usage. So you can't show all 300. I think we'll uh, limit it to 10. So we'll either page it or we'll show them 10 only, like we the top 10. Maybe some priority might be useful here. Uh, any other thoughts?
+
+Let's say there are only 10, then what will you do? How will you fetch these 10? If we go to the database and start searching amongst lacks of coupons, which coupon is valid for each user? It's going to be really, really slow. So what else can be do? I mean, for one user, if we have some list of coupons and we have indexing on user ID or something Yeah, makes sense.
+
+And we chart the database on the user base, on the user id, then we can get the list. But what I'm not getting is how, how are we generating the coupons for a particular user? I mean, admin is doing it. So is admin going to add rules, add coupons, or is admin just going to add rules or I mean, No, the admin has to add rules and so they'll add a coupon and they'll mention the set of rules, which are valid for that coupon, but you have hit the nail very close to the head. Uh, look at this. We, we know which restaurant is being, uh, is being ordered from.
+
+We know which user is here. Yeah, we don't know which coupon has to be shown because obviously it's get list, but uh, we also know the cart, like the maximum amount. Is it easy for us to search amongst rules, these jss ON objects which are going to be stored or, or some configuration will be there in which they're stored? Is it easy for us to us to search in these complex objects? The answer is no. There's no way.
+
+It's not easy at all to search in complex objects. Even if you can write a XML query or uh, JSON query for this, it's still not very easy. So it's best to take this metadata out of the coupon. We know that coupons are either applied based on restaurant or user or platform, right? Mm-hmm. Platform wide coupons are most likely, um, few in number, let's say a hundred.
+
+Firstly, we also know that there is a validity. So all coupons which are valid, we can cache put it in memory. Why hit the db? Uh, that is, that is one option. If you can't cash them all, if you don't have a coupon can hold them or you, you don't want to keep them all in memory, uh, that's okay. You can have an index on valid from a valid till definitely on, valid from you can have an index, only those coupons which are potentially valid, we will pick up everything else.
+
+It doesn't make sense. So we take only those coupons, which are valid. Uh, now comes the interesting bit. We know that a particular restaurant, a coupon can be valid for a restaurant, can be valid for a user, can be valid for a platform. Okay? So when we are creating a coupon, why don't we take that information metadata and store it.
+
+So user id, this can be blank. Also, restaurant id, again can be blank and whether it is, um, a platform coupon, so this can be a bullion, and if it's false, then it's not valid across the platform. If it's true, it's valid across the platform. Okay. How does this help? When you're doing a get list and you know that which user is actually, you know, um, trying to get a list of coupons.
+
+If we have an index on this user ID on the coupons table, we can fetch only those coupons which have this user id. Yeah, that's one set of coupons. We also know the restaurant id, so we can fetch only those coupons which have this restaurant id. So that's another set of coupons and we know which coupons are platform wide, if this platform will is true. So that is another set of coupons. Are there any other coupons which are possible for this user?
+
+The answer is no, it's not possible. You will be shown a coupon only if it is valid for you or valid for that restaurant or valid for the AI platform. If it's valid for Imran, go, should not be able to see the coupon. That's okay. So three sets. What Exactly do we mean by platform?
+
+Platform is zma. So Zomato says for everybody in, in my platform, I will show the coupon. So it's like a Black Friday coupon or a, uh, Diwali coupon. Okay. Like it's not Iran. Both get to see the same coupon.
+
+idc. Understood. Also, payment method would also come under platform, I believe. I mean that also will be shown to all users, right? If you have Yes. Excess bank card, if you have this.
+
+Okay. Exactly. Exactly. Mm-Hmm. So payment method is on the platform, but then the validity checks will come in, will, will, uh, either remove it or keep it, but the, uh, the idea here will be that if it is valid for only these three types of coupons are valid. Hmm.
+
+And because it is platform wide, even if Id comes and says, you know, I have 15 coupons, it's not that large. The, uh, the fan out or the, the scale is not that big, like 15 coupons okay? For per person will run 15 uh, queries. So this, this would be one way to get a get list. I'm assuming user based coupons are small. I'm assuming restaurant based coupons are also very small.
+
+Okay. Because our restaurant only gives a few offers, it won't make hundreds of offers. The only thing which is large is platform based. Okay. So let's assume that you are making three queries. Uh, this user based, you can even prefetch when a person is adding things to cart, you can go and fetch it and keep it in the cache so that when they go to checkout, you already have it applied or something.
+
+Similarly restaurant, okay? Uh, but platform is, it may be complex. You might have hundreds or thousands of valid coupons. Okay? So now how do you, and once We apply a platform coupon, once we apply a platform coupon, it should not be shown again, right? And it is not tagged to user ID yet.
+
+Yeah, yeah, you can show it. Uh, as long as, oh, okay. You mean to say the, uh, how many you can Apply a platform coupon, correct? Oh, yeah, yeah. I mean, I apply once Friday. Uh, okay.
+
+Once use at most. Once I guess you can put that as a, okay. Okay. That's actually a really good point. Um, the, the thing is, if this weapon has been used by this user, then don't let them use it again or use it three times only. Okay?
+
+Can the rule engine manage that? Can this rule engine manage that I given, uh, that you're going to be passing in user to this coupon. Okay, that will, yeah, that rule has to be something like, uh, number of times that this user has applied, this coupon has to be at most one or three or five. Can that be done by a rule engine also? Mm, but then rule engine would've to fetch database? Yeah, it, it would, uh, no, but for this specific user, okay.
+
+Yeah, it can, it can, it would have to go and fetch for this user how many times they applied the coupon. So that would be a, a call to some database client, which is going to fetch the number of times that this user has applied a coupon. It's definitely possible with the rule engine. Uh, but yes, the, the rule has to be something like, you know, okay. Yeah. How does it, how does a rule engine, how does a rule say that you have to apply it at most five times?
+
+I mean, how does it get that object of, Hmm. So, okay, that is complex. Even even more simple that you can apply it only once. That itself is a challenge. If you want a rule engine that's going to be complex, if you want that, this coupon can be applied only once, only once we are looking at, then that can be stored in a db. And when you are fetching coupons or when you're trying to apply, uh, there can be a overall code, which just checks whether this user has already applied the coupon or not.
+
+So yeah, apart from the rule engine, maybe when We, Yeah, so that's maybe When we use, maybe when we use a platform specific coupon at that point we can, uh, I mean tag it with a user. I mean, in the user, uh, related coupons that Okay, this specific, you have a, so platform coupons must be have a id, right? Must have a id. So yeah, if I order and if, if I apply a platform specific coupon after, uh, this order is done, I can then tag the platform id, uh, coupon with the user ID that, okay, this is done, I mean, expired, done. Ah, Uh, so if, if there is an order that said has done 1, 2, 3 coupon, if, if it's successful, then there's no point showing it to him again. So I can go to the orders table and then also check whether these coupons are to be shown.
+
+But that'll be another, uh, query Maybe if, if, if we know that platform related coupons are less, right? If, if we know that, okay, these are 5,200 in numbers at max Yeah. Which will be shown to all users. So mm-hmm, No, but at the end of the day, you might have a delivery which is slow, and the person says, okay, I'm going to give you a coupon, uh, because the last delivery was slow, I'm going to give you a hundred off. When they have applied it, they should not be able to apply it again. So this is a, this is a great generic use case and uh, we need some sort of mechanism to do this.
+
+So I think going to the order table or just in the coupon, uh, object itself, just marking it as used, can be used. How many times has it been used? So used once. Oh yeah, yeah. That, that can be managed by the rule engine. Then if you have a coupon object, which, uh, which stores metadata on how many times it is used.
+
+Okay. Used by what? Used by which user uhhuh platform specific doesn't, that won't work. So we'll have to go to the orders table, I think. Cool. So that's an interesting use case.
+
+That's a really interesting use case. If that is needed, I guess we need a, some mechanism for the rule engine to do it, or we can make it generic that if it has been used, you can't use it again. Same user can't use the coupon again. Uh, correct. Okay. Maybe we can, we, we can have a separate collection for the platform to user used, uh, mapping, right?
+
+Yeah. If we, if, if we are using it, then we can just dump it, uh, in the platform to user mapping table. Yeah, you can cache it also, or from the orders table, you can check whether it's already been used. Okay. Now let's say we have this get, okay, so this then solves for platform also, I think, uh, you have a set of coupons on the platform. Those can be given in the last, ideally you want to show user restaurant coupons.
+
+You can charge companies differently. You can tell that, you know, if you want to show your coupons on top, pay me, uh, whatever 50,001 lack, and I will, uh, promote your coupons on top. If not, then I'll randomly show different platform coupons. So based on variety or based on based on randomness, we can show different platform coupons. There are ways to make it even better. Uh, if a person is using a particular payment payment method, maybe we have that metadata in the coupon, right?
+
+Payment method is already there, so we bring that out here. So, uh, for this user there, they have an ICSA card. Uh, and so when you're searching, you say, if there are payment methods with ICSA card, then show it. So in get list, you also show them possible payment methods along with card. This is just to speed up platform by coupons if we want to. Okay, guys, uh, I think this is at a high level what a coupon management system will look like.
+
+The most important thing by far is to be able to map logic into rules and then store them somewhere. Because here the most complex part is, uh, you have flexible rules, which can be added by a third party, by a, uh, admin, by, uh, even a person who's an engineer, they should be able to use an admin dashboard to add rules to the system. These rules are based on, uh, objects which you have defined. So coupon restaurant, user cart, mapping the rule, um, you know, the logic of the rules into objects is, is hard. But as long as you can take the entire rule and make it a single object, like a rule object as we saw and store it in a db as json, you're fine. You are in Java, there is a object called function.
+
+There's also object called by function. And in every language you will be seeing that there is a way to map a function into an object and then store it. If you don't have it easily, then you'll have to pass this. You, you are basically writing a compiler where you have some text and it has to be converted into code. So the basic idea is that you have some text that you want to store in the db. If you can store it as json, great, but if not, then you'll have to convert it into code.
+
+Okay. So we saw a practical example where we are actually doing this. Uh, here we store a set of rules and we say, when we, you know, get us the rules that we need, it's like this, you can think of these as DB calls, which is storing functions. Okay. Uh, apart from this, yeah, the get method was also interesting. It's, it's more standard.
+
+What we do every day at work, we try to split, uh, an object using its metadata. We try to index the right things. So the user based coupons, the restaurant based coupons and so on. Could any, any doubts, any thoughts? Did you, you know, did you find it, did you understand, uh, what we are talking about? Was it useful?
+
+Yes. Ro Yes, RO given a situation where you are two at a high level, maybe at work or, uh, in an interview asked to design a system for promotions or cashbacks, I think we took obviously one and a half hours in a interview. It's going to be shorter, but in an interview, they're also going to be focusing more on certain aspects only. Um, right. I, I think now you'll feel more comfortable, uh, going, walking into an interview or a team discussion where some sort of a rule engine has to be created. So, cool.
+
+Great. Thank you guys for coming on this Saturday morning and making it awesome. Uh, you have sacrificed it for system design and hopefully this will, this will show. Cool. Okay. Have a great morning.
+
+Have a great weekend. See you. Thank you, Imran. Yeah, I have some queries. Yes. Let's stay back.
+
+Akha, Imran, if you want to stay back, feel free. Otherwise you can feel free to drop off. Is it a personal query or are you comfortable? Yeah, it's fine. I mean, it's not really regarding system.
+

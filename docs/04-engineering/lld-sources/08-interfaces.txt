@@ -1,0 +1,54 @@
+## Interface Segregation Principle
+
+Type: Video · Length: 4 min 19 s
+
+### Lesson notes
+
+The video explores interface segregation in software engineering. We addressed issues in the "board" class, which became overly extensible with a generic method called "getSymbol."
+
+### Transcript
+
+One thing that I want to mention here, which is quite important, is the idea of board saying Get simple. Okay. We saw that there was a problem with this. Uh, when we tried to put get simple in the base class of board, we could have done this. We could have said, uh, string get simple and this would've made our life much easier. Output would've been much cleaner had we been allowed to do this.
+
+But we then mentioned that if you say get symbol for our board, then every single board that implements this base class has to now define what get symbol is this board class, if it has a I and an in J, the coordinates looks fine because we just have one implementing class. But tomorrow there may be new classes. So we decided not to do this. But it's not a very sophisticated argument. I mean, you can always make the argument that, oh, there's going to be classes which may or may not have cells, hexagonal boards, uh, in which case we can't make this work. But there is a lot of logic which can be put together and yet we are not doing it because in future things may go wrong.
+
+So it has the sign of an over-engineered class. It has the sign of something which is in, uh, paranoia almost. We have not implemented because we want to keep our classes super extensible. It's not very good software engineering. What we could instead do is say public interface board. You just allow copies and you'll just allow moves.
+
+And at the same time, a board firstly could be kept in boards. So let's refactor that. Uh, and, and a new class or interface which says board with cells or cell board. Now this extends board, but it has its own function or spring get cell in T. In J. So what has happened is board is defining two methods and it's sub interface defines one method of get cell.
+
+This is for all boards which have cells. Okay? TAC to board has cells. So this is tel code. Now things get interesting because cell board actually implements, not get cell, but get symbol. We can now go here and we don't need to necessarily define that rule is of a particular type.
+
+We can get read of this generic here. Okay, it's just a cell board that's going to be returned. That's all you have to do. Let's see the six related problems to this. It's just compilation errors. We get rid of generics in all the rules and let's get rid of this and things are working fine.
+
+Now you see, that's crazy because our code got a lot simpler. We got rid of all of our Gen Ds issues that we had, which was making the code complex to read. And also it was really not leveraging the power of a cell board. The cells that are there in the board, which can return symbols. That power is not being leveraged by creating a separate interface Just for boards which have cells, cell board, we were able to make our code much easier to read. And this is called interface segregation.
+
+We couldn't use the concept of a board because that means something. We instead abstracted out some part of the cells into a separate interface that's called a cell. This is interface segregation. The idea here is that some responsibilities are to be extended by some types of classes, and generic responsibilities are to be extended by all types of classes. So cell board is an interface applicable to TicTacToe, applicable to chess, applicable to pseudo pool, applicable to many boards. But the board is such a generic interface that it is applicable to all boards, even hexagonal ones, even circular ones works.
+
+That's the power of segregating your interfaces according to different capabilities. It keeps your code clean. It also makes certain things very explicit. Your rules now are not for generic boards. They don't work for circular boards. They only work for cell notes.
+
+If I, if I do this, then it doesn't work because get simple. What do you mean by get simple? You could also re name this to a cell rule or rule for boards with cells, but for now, we'll just keep it here. Simple to read. The idea being that we were able to leverage a lot of the common code because we were able to segregate into interfaces.
+
+
+## Dependency Inversion Principle
+
+Type: Video · Length: 2 min 57 s
+
+### Lesson notes
+
+The video explains the Dependency Inversion Principle (D) as the final component of SOLID principles. It emphasizes the importance of avoiding strong dependencies on concrete classes and instead inverting dependencies by relying on higher-level abstractions.
+
+### Transcript
+
+And the final principle of solid, which is d is also right here. Okay? Uh, in fact, if you look at s and o of solid, those are principles. Those are things that you strive for. Single responsibility, something that you strive for consistently. Open, close principle, open for extension.
+
+Close for modification is something you strive for extensively, extensively and continuously. But LI and D are basically put together a set of three small rules whenever you're doing any kind of inheritance. The idea of l, i and D are pretty much the same. Make sure that your inheritance makes sense. Any kind of inheritance of classes make sense. L says that if you have subclasses, then they should implement all the methods that the upper classes say.
+
+So that is the list of substitution. You can substitute without breaking the behavior, uh, of your existing code because they implement all the methods that have been defined. I is interface segregation. You can reuse some components, but make sure you don't force them into the original class of board. Create a new interface of cell board and provide the functions which cell boards need in a separate interface. So you have segregated.
+
+By the way, this is also something very useful for splitting microservices. If you have a large microservice, uh, and you want to break the service into multiple pieces, interface, segregation, ships, and finally you have dependency inversion. Okay? Dependency inversion is probably the easiest to understand amongst all these. Uh, the idea is that you do not want to put concrete classes here. Like I could pass in ttac or board and things will work, work fine or rule.
+
+But if you pass in generic classes like cell board, then all boards having cells can actually implement this. This is the basic idea here, is that you want to reuse code as much as possible. Keep code as flexible as you possibly can, which is the extensibility principle. And you do that with dependency inversion. You don't have a strict strong dependency on a subclass. You invert the dependency by having the dependency on a higher class.
+
+In fact, the person who came up with this dependency version to said that the way in which you implement o open closed is dependency version. So this is a technique of implementing o open closed principle. So that enumerates all the solid principles which are there. S stands for single responsibility. Very important that you have one class doing one thing and doing it well. Seems like a concept which has been picked up from decades of software engineering.
+
+Unix implemented quite well. Uh, open close is something which keeps your classes as extensible as they possibly can without requiring consistent changes to existing code, which are, you know, scary because you, you have modifications, your unit tests might break, things could go wrong, and also classes get bloated. So you try to keep things as extensible as possible. No changes. LI and D are all around inheritance together. If implemented well, they are a great set of rules to make sure that your code is amazingly easy to read, extend, and of course, with tests you can also be sure that the code is correct.

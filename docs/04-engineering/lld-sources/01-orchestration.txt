@@ -1,0 +1,268 @@
+## April 2023: Orchestration Service Design
+
+Type: Video · Length: 63 min 17 s
+
+### Lesson notes
+
+Works through a low-level design question for an orchestration service that receives a request with a series of dependencies and calls dependent downstream services. It covers validation, a decoder, a service registry table and a calling service, then locking for concurrent reads and writes.
+
+### Transcript
+
+here here are some other thing maybe. Oh. Bye I use the interview ready link now because it's easily. Okay. I have used another one. Probably one fine.
+
+Yeah, what's up? Oh we have. Joining us. Netaji welcome again amonguru. We do. Sorry.
+
+Uma yesterday again we met Gondola as your surname. Yes now and yes. Okay. Yes. in fact, I just shared my screen for a second because this is a useful thing. I don't know how many of you have used it.
+
+I share my screen. So if you just go to your account. Right and you if you never want to miss a zoom class just go to zoom classes and click sign in Google. That's it. It'll integrate your Google calendar. I've already done that with another account which I use both of these for testing so I better not integrate these two but You can you can integrate your Google calendar and then you get notifications you you know, if the email goes in spam or whatever.
+
+You don't need to run. Plus we are looking at a V2 actually. If you have integrated your Google calendar, then we don't need to send a reminder most likely but still will send or the recording and everything. I say also that means that if you go to your lower level design. like classes we have just started with the adding the live classes here. So three of them already here.
+
+I mean all the light classes that we're taking until data here this one also up there. And there are timestamps in case you want to jump to different. Points of the live class. I think it's there for most of the videos. Yeah. Okay.
+
+By the way, what's the tech stack behind interview ready? It's very smooth and Light. But I'll let the engineers know this. Yes, this is really so the what we use for the backend is golang and we have some Lambda functions also, but it's primarily a golang server ec2 instance and then we have postgres. Oh, it's it's once it's one monolith like yeah. Nice.
+
+It's not just one monolith. It's also single server here. That then somebody is manually going to go and in fact, it has happened. We turn it on. And on the front end everything is UJS. So it's a single language.
+
+Initially moving to different languages based on developer preference. And now recently we have taken all those many repos or Lander functions and putting it all in the main repo volume. But you are using something to like just a CDN and S3. Yes. That's right. And is a everything is hosted on AWS.
+
+So cloudfront is the CDN solution S3 is the solution that we have for file storage. This is safe right to share. Yes. and I can show you basically this is the place where we have all of our pipes here In SC you have this concept of buckets, which are basically like folders. and you can store images here in case you want to configure your DNS that is around 53. You mentioned CDN that is cloud front.
+
+Yeah, that is backed by this S3 bucket like for example. our website is Is hosted on this bucket here? our database store solution you're using it's RDS, but it's actually Okay, nice. Place ours is Arora, but arora's. A little on the expensive side. We are looking to migrate to a simple post-based instance posted on ec2 and that will so recently we have been looking at how we can reduce costs on AWS.
+
+Which is important for a startup? Unlike drawing these diagrams that we do in our system design. These these boxes actually cost us money. So there's always that. Yeah, yes. It's a single instance.
+
+Automotive is is that much already and and that instance? Like is there that much load on the application? No, our the application load is 2% So, what's the catch? The catch is we use a lot of memory. So the in memory caches that we have are. I mean, I think that the entries are evicted at the right time.
+
+but the cost of posting a medium instance is low compared to the developer time that it will take for us to trace and Hunt through all the memory that we use. So it's cheaper just continue using that instance and let developers work on certain features. For example recently. We launched a couple of features you have course progress here. You can set a Target. So based on number of days that you have to study so you can set hours that way and you can see how many quizzes you have passed and field for example, if I go to low level design If I want to set the target.
+
+Let's say I have oh I have just 43 minutes. Oh, yeah. I have almost finished this course. Go for Behavior. Or low level design. Let's set the target.
+
+Let's say I can study one hour a day. That's great. This will be stored in our backend. and you get a reminder but on Google Calendar also, this is a totally UI thing. It has nothing to do with our backend integration you can set A four-hour slot. This is four hours, right?
+
+We got a bug here. Okay, this is good. We just got about this is a four hour slot, which we have booked from current time to the next four hours. And till what time for the next seven days? Okay, that's also about okay. I'll get this looked into.
+
+It's always good to do a demo on Friday. But like yeah, anyway, it's really it's a really nice back and I would like it's it's really neatly designed. I was checking or I was inspecting every call ever that is made from the client and it looks really nice. I'll definitely let safwat Imran is one of the backend Engineers tossip is also back in nature. And so is Awash Mitra. I'll let them know.
+
+They have done a really good job. They don't believe that when they do their own good reviews, but yes, I'll let them know. Okay, I haven't seen what's in the code. I can see the API. So, okay. Yes.
+
+Okay, I'm using I don't do you want to go ahead sorry for keeping all of us waiting, but I think most of us have come now. Sure, I don't go ahead. so you should actually yes, if you and just go through also, I'll stop sharing. Sorry for that. If you can give me the host types. one See that?
+
+Yes, you are now though. the iPad one actually you go. Oh, you are the most I can't actually make you the host now. I can reclaim the hostess. Yeah, you can drink. Okay.
+
+Yes. I think there is a slider link. Yes. I'm looking. Like I said that on chat. There is a question, which is already mentioned.
+
+Okay. Book some somethings to make this even smoother. You have any questions you can ask them directly on the zoom chat, or you can post them on the slider link, which I've just shared on the chat. If you like a particular question, you can output it. That way we can take the questions in order. That is one question.
+
+on on a low level design. Yes. On this okay. So and opening that in which we have in the slider. And I can see a little Link in that. We are given we have to design it all orchestration service.
+
+Okay, consisting of a combination of data structure Concepts and multi-creating. Probably the hardest round in the process, okay. if probably first of all if there's A head also approx description of the problem statement. You'll receive a series of dependencies and as input your orchestrator must be able to process our request received from the client and generate a response. There may be several Downstream Services interdependent on each other. All processes are CPU intensor.
+
+was not able to solve the question completely was you define on the necessary classes and or get ready? Okay good. So I'm just first reading the question and just writing down or whatever. I can see basically we have to design our office Station Service what else we are given we are giving a series of inputs. I don't I do you have the same link. I mean the one on the chat.
+
+I think it's like you said, it's D2 March something. Oh, yeah that okay. I'm sorry. Oh, yes, you're right LED down to is illustration service so sorry. Okay. Yeah, everyone is on the same page by the way, right?
+
+Everyone is seeing the same. Well question. Right. If you can give me a conversion or something. Okay. Okay, so let's start so we are giving a series of inputs and we must be able to process a request from the client.
+
+So request would come in. and and we would be able to generate the response and there may be several dancing. So this is interdependent on each. all the personal super interesting Okay. So probably, you know, like you always do we can start with the use case diagram? Okay.
+
+So let's talk about the actors force of the first actor which I can think of here is the system problem. Would be able to you know decide to Route the request to. By the way there is there something else also that we have to discuss about this question. everyone no one. Where do you repeat the question again? Sorry, is this something is also that you guys would like to discuss about this problem or add-on to this problem?
+
+so that probably we are able to move to the good use case diagram and probably closer and there is like if we really nice if we have like a real example on what that input was and what medium it was transferred through like for example that input and payload transfer to ACP and then like it would just visualize the context more. Yeah. you can't think it was but see either side control in one of the comments the post author has mentioned the question with an example. Investigative last but one coming. Okay special service. I one example which comes up which is there on the high design section is a calling application.
+
+So for example um every call in a imagine you're designing Reliance. Jio the platform like it's not just that. Your end users can send you calls. It's also that attack and send you calls that different. Network providers for calling and what you need to do is you need to manage this state of so a call is placed it is then picked up it is then, you know, it can be a conference call. So multiple people can then you can stop the call and you can charge a user.
+
+So this is a orchestration service where what happens is when you get a call request you go and ask one person. How much should I charge this person? Then you ask which proxy should I use to Route this call? Then you ask how much should I? How should I keep this call on? There might be a profile service.
+
+Also. Is this call even legal? You have to Pakistan? Not allowed does this call need to be recorded is this person out, you know potential. I mean you have a warrant for this person. So there's quite a few things which happen that would be a real world example, but yeah, do we want to go there or do we want to Know this example and then convert it into a general orchestration service.
+
+So service a service B service C. But just imagine that Services a profile service which gives you a profile you first check whether that's your user or not. Then you go to billing service and say how much should I charge this person? Then you go to an optimization and say what route should I use and so on? Is this making sense case as orchestration service? maybe an easier example is just Amazon with the manner you place an order you need to go and check the inventory you need to then see if this pin code is serviceable and so on so multiple services are being hit and they give you a response and finally you you take the Consolidated response and give it to the But we made that way to place an order.
+
+Everyone does this make sense? Is this yes, okay. Okay, so should we for now? You just keep it generic with that's okay. Let's just use service one service two service three, but it works for calls. Also, it works for any kind of State Management.
+
+system Right, so I believe whenever a call would come to a system. There would be some sort of validation. I'm pretty sure okay. So one of the things which would be there would be validation engine. Now this validation could be on the basis of it if this user is valid or not if this user is authentic or not if he wants to request. so Can you?
+
+Yeah, so if you so first validation and just using it or not second this question could be if the parameters under which he wants to make a request. So let me take an example. Let's take an example of a broken website. Okay, and you want to play some by order on some sort of stops? Okay. Now what happens is of course, the validator would say if you have the relevant funds in your account or not.
+
+So this could be second validation. If you're selling something for example on the broking website only if you are relevant stocks, which you want to sell in your account or not. So this could be told validation. So there could be different validation engines. So or what you can say is there could be different services that checks and then routes the request accordingly so posters a request would come and there would be validation in it. second thing that I can think of.
+
+So based on the type of request Possible we might have to decode the request also, so there should be decoded. And on the basis of the request and after we decode the request we need to Route it to the relevant service. This is what I can think of. If I'm going some other direction you guys can also chime in. Is what I'm thinking of doing. everyone Here this there is a lot of background noise.
+
+I find here you actually if they're saying something. Uma who won common glotto didn't Abhishek. Oh good so far. Okay, so maybe there could be some sort of decoder also on the basis of which we might be routing it to the certain service. Okay? So second should which I think should be decoder.
+
+Heard what I can think of is. Okay. Default, so let's think of the overall flow. A request games. It is validated. If it's not validated, maybe an appropriate response or some sort of exception can be raised second first.
+
+It's validated now second thing on the basis of parameters. It should be routed to the right service. So so there should be some sort of in memory. Sort of that. If this parameter is there we need to Route it to S1 is to this sort of service in this parameter is then we can route it to some other services term. There should be some sort of table which I believe Which should be there?
+
+Okay, so this is second which I am able to think. third is You so it's mentioned the problem statement also that email receiver a series of dependencies have input. Okay? And we should be able to generate a response and return that response. It's mentioned the question actually. There may be several Downstream services that are interdependent also on each other so just could be some sort of dependencies also.
+
+Okay, so this should be third that there is some sort of dependencies and since there could be many so I believe we can have an array sort of thing for now all going forward we can think of what should be the appropriate data sections because it's mentioned consisting of combination of data structure conception and multicreading. So before going ahead. I would like to discuss about if you guys have heard of. That problem in data structures, which we that we have to come up with an order where each and everything is dependent on something other have you gone with that problem? Can't remember. Let me just checking find that problem.
+
+That wasn't lead for. and in that we used to use specs actually Let me just find it fail. Is like probabilistic data structure where it normally with liquify you and this would meet this question far more easier. Trust me when I say this. Just give me one second. It's some.
+
+Interesting. Yeah, topological support. Yes. Yes, great and submission and you guys know our topological support. Yeah, it's a graph thing. Obviously.
+
+Yes. Yes. So our topological what topological son does is it gives us an order for example, if something depends on some other depends if so one service depends on some other services? for example, if a wants B and C to complete first C wants B to complete first then what should be the order? Are you planning to add some more humility topics related course? Yes.
+
+I let me come back to that later on. So what should be appropriate order so appropriate order of servicing should be they'll see then it does this make sense. Everyone if you can give a thumbs up. Anything? Yeah. Okay.
+
+So this is one that to we get this order from topological sort if you're not if you if anyone is unfamiliar with topological sort, you can go ahead and learn that algorithm. It's a basic algorithm, right? So now if you look at the problem once again, what does it say? That you'll receive a series of dependencies as input your orchestrator must be able to process that request received from the client and Generator response. And there may be several down film services in their dependent on each other. Right which means that there should be particular order in which those Services should be called.
+
+Does this make sense or am I doing wrong? Somewhere if you feel or we can have a discussion around it. It makes sense. It makes sense. Rich means no next come back to the problem, which means first of all the sun talking about what all this system would be composed of first of all, we talked about validation engine then we talked about decoder now next. What should we do?
+
+We should be able to on the basis of these dependencies that we have. We should be able to come up with a list of or maybe a series of services. That should be called in that order. Does this make sense? This is what I'm thinking. This should be the third.
+
+Thing it makes sense. You mean like in like a microservices context tried to plus? Yes. Yes. Yes. That's what I'm thinking just from reading the question.
+
+Okay. I mean I'm making out. Okay, so this is this is third. This is third now whenever we call any service for example B. C e in this order. We are calling the services.
+
+Okay. We've got a response from me what the response from here what the response from it? This could be a scenario where he wants the response that came from B. So right now yeah, they're not being much context about it. So what I'm imagining is so the final response after I go over this complete order would be my response that I might have to I'm generalizing it. So it depends on service what they want.
+
+Does this make sense? Yes, yeah. Okay good. So I think now we can move and we can talk about each and everything one by one. So this is the next talk about the sequence of operations that would happen and then we can move on to the class bag. so first is call came.
+
+So this is client. Now what would happen in this call First for the validation engine would be called. If this request is not validated basically anyway, this request is not genuine. So we'll return any sort of exception. Or maybe we can notify also the other person Second Step which we would do if this is validated now, this is true, then we will decode the request. Decode the request.
+
+What will we get will get a list of Salvation on the basis of the parameters that comes out of the decoder? Okay. So list of parameters. Then on the basis of that list of params will all our algorithm will call our elbow. And this would return us no way or the order in which will all our dependencies. Okay, so this will return our first order of calling our services and finally What we'll do is we'll return the response.
+
+Okay. From high level does the sequence of operations make sense to everyone? Of course, we'll go into depth of each and everything and I am also thinking along the way. so from high if You guys want to chime in something which we are missing? Or we want to add something. putting lesson Everything is clear so far.
+
+Okay. Thanks so much almond you need budgie key are interested in Abhishek. Darshan show if you can give thumbs up or if you can to say yes or no, if you have any questions, please ask. Okay, cool. I'll take it as a yes. Okay.
+
+So now on the basis of this, let's move on to the class diagrams and okay. so first Let's name our first system. Okay, what are things will it have? Okay, and what or what all things will be composed of? So if we see first of all, this should be some sort of validator or validation engine, right? So for so now the validation could be separate entity all together, right?
+
+We'll discuss what would be there in validation engine but this system would be composed of validation engine now focus on my words. This should be composed of now. Why am I talking about composition? If my system is not there can validation engine exists if my system is not there yes or no. No, right if right no. If the engine would have its existence without my system existing then there would have been a aggregation relationship between two.
+
+Okay now since validation engine cannot exist if my system is not there. So that's why there's a composition relationship between does this make sense? This is the difference between aggregation and composition. Does this make sense to everyone? Okay, and any questions anyone? Okay, couple of character asking what is the problem?
+
+We are trying to solve over the joint five minute late. Okay Abhishek. Oh, so this is let me share the link in the chat. Okay. So yeah, I was focusing on my iPad. I'm really sorry.
+
+So this is the problem that came in the sliding. Abhishek Verma and we are discussing the LED problem in this actually. Okay. Cool. So validation engine should be there. Okay.
+
+Second thing is again a decoder. Okay. So a decoder camera, so a decoder let's talk about will there be a decoder service or should we make decoder as a separate entity altogether? What do you think? Okay decoder as a service right as a service great. So decoder should be a service.
+
+This algorithm should also be a service I think. Right. So both of them should be service systems will have a validation injury or it could also have a list of validators also. Okay, so this is one second request. Request detail will always be there. like the request should be there, right?
+
+So what do you think? What all should be there in a request? Request will have some sort of parameter. Let's give it some better data. Maybe it's a small description for description doesn't make sense. But a small description that could be some sort of thing.
+
+Are you what it would be there? Right. So you are a that can again be of type strength or different parameters would be there in that request or headers are there so we can have a list of headers. We can have list of this anything if I'm missing a few wasting we should activate respite request object. anything if you guys can think So so what's that second property description and what and you and you are? Yes, what's in what's in the list?
+
+Like what type is it? So just like we can discuss upon this type actually because in headers generally what we see is Jason parameters are there right? So this could be anything we can have a separate object or we can have it in the form of a map where e value there could be there so we can discuss about it with our interviews, but from the top from the high level. This should be good that it would be having some sort of parameters right now. Right, so that's why I'm having a list. This could be anything and we can have a discussion around it.
+
+Okay. I believe this should be pretty much it. Of course, there's body also, but we'll see later on right now. We are just building the class back. Okay, so I believe this should be pretty much it with the request object. Finally, we want to return the response object to the client.
+
+So response would have something other. Okay. Let's say we want to return a cost of something right. So responsibility would be a teacher you can have a generic also, but for Simplicity, I'm thinking to keep just one thing in the response, but the response would be any so let's say costly returning which could be of type and teacher And does this make sense? Yes, if you are, yeah. Okay, great.
+
+So going forward we might generalize it going forward after maybe 15 or 20 minutes. But right now we are just dispatching and this is the way we discuss with the interviewer also during the questions because while making the class diagram we have most of them this questions along that's why Great. So I think that pretty much done with the basic are details. We are left with validation of which will make let's first go and make a decode service and this. algorithm Okay. so decoder decode service Okay, what what are methods can we think of in a decode Service First is decode right?
+
+What will it get? What would be the parameters that I can think of? I can think of that. Okay request would come request would come right. So a request object would always come. What should we return time?
+
+So in the sequence, what are we getting? a list of parameters we are getting right so return type would be list of you can have list of string here. Those could be objects also for Simplicity. We are having spring here, but those would be object also. So again just for now you're having its thing here. Does this make sense everyone?
+
+Decode service, everyone. Yes, yeah. Okay, so I think we have pretty much done with it decode service. Now this decode method can have and all another methods also, okay. There we can't hear you Aaron. Yeah.
+
+Can you guys hear me now? Yes, sorry. My mom told you maybe some settings of my headphone might have changed. Sorry. so decode Services clear now, let's have album service also, or maybe that we take the list of parameters and Give us the order of calling our services, okay? So what should we call this service as in?
+
+can't think of a good name right now, but will be algo service This is a very badening fun think of anything, but for now, but let's work with this. Okay. So what should be the first method that we can think of first method should be? Get the order right order of execution of services, right? So get order. Oh.
+
+You see you soon. And what will we get will get the list of parameters that we bought from the depot service, right? So this is what we get. list of string and this should be patterns And what would be the return type? So return type would be again the order of execution, right? So or list of service Maybe?
+
+This should be the return times. So I think should we meet some sort of service also. then should we make some sort of service? Yes. I think we should have a service Duty also in that case because that should be good. Does this album service make sense till now?
+
+Yeah, another service would return the responses make the concepts in the previously in the sequence. I know what all is that from algo service, we get the order of calling. So for example, b a c after that we call each and every service in this order and probably whatever the response we get from the final service will return that is what I thought. Okay, got it. Because algo Services we talked about topological sort. Also if you remember that, okay, the question that our service could be interdependent on each other, which means that service B is waiting for service a to complete.
+
+And then only service we would be running. Yes, that would be something some sort of parameters or some sort of responses. That might come from service say that should be fed into service. We only then service we would run. It could be I take a small example in this case. for example 0 the again everyone has seen zerodha or any broken website, okay.
+
+Now what you do is you place an order? Now when you're placed an order, what do you think? This broken site should be doing first of all, it should be checking if you are a valid user or not. This is one thing. Then what would it do? It would check if you suppose yourself placing a buy order you want to buy some stocks and this value of that stock is 200 rupees.
+
+You're buying one stop. So first thing that it would validate if you are a genuine user or not second, what would it do it check if you're relevant functions in your account or not, right? If I am not valid why would it go on? visible process right Hello. Does this make sense here? I think you ask the question, right?
+
+Here I got it. Yeah, so From this album service, we get the list of service and probably after that. So much. It would be let's a call in service maybe or service orchestration. Whatever the name would be. Calling service.
+
+What will the service do the service will take a request and probably return a response, right? So response would be the return type. Get response would be the method name. What will we get we get a request object. And this would return response and what would happen? Calling service would all of them in order of execution that we discussed here.
+
+Does this make sense everyone now? I think we are towards the end of the class diagram just the class time. Doesn't make sense. If everyone if you can show me a thumbs up if you can discuss. Okay, okay parents of your abstracting the thing that the algo service right what it does internally. We are not showcasing here.
+
+Right? How does it resolve the dependencies and then sort the right order like eight minutes on BB dependency? So that is abstracted out, right? so actually One of the algorithms which we discussed that what what would this function or this method would be doing this topological sorting on the basis of this parameters, right? This is what it this is what I but there could be other algorithms also, right, for example, of course why we make all of these service interfaces, you know why we make all these interfaces everyone knows or what is the reason let me tell the reason everyone. First of all why we have all these service interfaces number one.
+
+For example, I'll take a small example to explain for example notification service if any notification Services there they want to notify, right. How many notifications service can be that there could be email notifications service SMS notification service very easy examples two very easy examples now if they both want to be notification service, they would be having a method of notifying now. They would be implementing that in their own way. Probably SMS service would be using phone number and email service would be using email but What method they're calling that usually notify so first is when you want to implement the same methods in many different ways. That's when we make interface. This is one first season is clear to everyone.
+
+Here. Yeah second reason is if you want to make virgins for example today calling services this tomorrow. You want to make origin of calling service? So in that case also, what would you want calling service to have all the time? This is get response function. So that's why we need interfaces.
+
+Of services first and then we probably make implementation classes for all the services. Does this also make sense everyone. I hope Kiran your question of abstracting out methods is clear if yeah, everyone everyone is this year? Okay, I'll take it as a yes cool then. So well, you're pretty much done with the class diagram also now it would be good if we coded right? I can't quote it here.
+
+device one like I would want to know should be coded now like because there are so many unknowns here and Sherry like consider to mention any of the concurrency issues that might have child. Let's talk about concurrencies. Yes. Let's talk about that. Plus I would like to ask from you guys till now you have seen this. Class diagram any place where you can think of where concurrency issue might first, let's become questions and then we'll go into the depth of each and every situation that you guys come up with.
+
+anyone What was you went to actors are trying to operate on the same data can currently without any locking mechanism. For example. Okay. so first thing so like we discussed about this table that this dependency stable. Which would return us the list of services, okay? Which are validation sorry which are decoder is doing right decoder what decoder is doing decoder is using the parameters and returning us the list of services, okay?
+
+Then this list of services is going to the album service to fetch the correct order. Now imagine imagine. Sorry to interrupt a way. We are getting this data. Are we storing indeed DB are storing in any objective? We will have to store this we will have to store this.
+
+So this should be stored in a database. This should be but that is application coding for the perspective of low level design. We do not attach database. So what we do is we store it in application, right? So this list could be stored in the what do you say? we can store it in the we can store it in the calling service.
+
+Maybe wherein where when we will call decoder we can send that. map of dependencies to the calling or to the decoder service. Does this make sense? Yes, yes, or you can also think of storing this map of dependency that decoder service but why am I storing it here is probably some other services can also use it right would be a situation. So that's why part of storing it in the following service. Okay.
+
+so where were we found concurrency issues now Imagine One concurrency shoe which human talked about now. Imagine. There's a call that Updates this map that Updates this map for example. Let's say 182 parameters are there then call S1. S4 S5? Two and four parameters are there then ball S2 and S3.
+
+Now, let's say oh there's one call. That wants to update this list. Okay, and there's other call? That is reading this list. First is updating. And the other one is reading.
+
+This is just one of the concurrency issues. What do you guys think? Yes or no? Yes. Yes. So first one is reading and second one is updating, right?
+
+Yes. First one. Yeah. Yeah because like you Sorry. It's sorry one. I think you your voice group in between.
+
+Oh, yeah. So like what I want to say is that it is because we don't know actually, what's what's finishing first. Like it might be a resources reading but the second didn't finish actually writing and this is synchronized. Yes. Yes. So this is this is one concurrency, which we will have to handle okay.
+
+So how you can handle this? You can probably take a look. Okay. So when you are updating it, you can take a right lock over it so that nobody enters and read it you can take the right job or you can have probably have a discussion around this with your interview. This one such way of taking a lock does this make sense? There's one concurrency issue.
+
+Which we just yeah, one more question. Go ahead if suppose like my system is distributed, okay? So this data is mapper is available in all systems. Let's cancel that scenario or maybe in DB how to hand because I'm asking DB from multiple Services, right? Let's I'm asking from 100 services. So how we can handle this in the situation read and update?
+
+Just first of all we can have this in the global also. Okay Global database would be there where when when we have this so only one instance is there. And different different services are trying to reach out to this. So when this service has taken on right lock over it none of the other service would be able to access it. They would be waiting for this service to complete their call. And then only this fall would be able to read this thread would be able to read this.
+
+Does this make sense? Yes, but it impacts performance right here. If you apply Lots sorry, it impacts performance. Right if you apply logs because of multiple other services waiting to upgrade rocks. Yes, yes, but but that's only case because when update is there we will have to synchronize it. Okay.
+
+Got it. Yeah. Yes, someone please. So so right now we're talking about the context of of services right? We're not talking about something that is sharing the same like process place in an operating system. Like it's not one service that is operating on some resources that it should it should fix the synchronization issue.
+
+So it won't encounter any of those concurrency issues. We're talking about service on service to service. Whatever right? So we're talking about this order we're talking about this. So if you want to change this table of so suppose. There's a point that we want to change this or these Services.
+
+Let's say I want to remove S5 and I want to add S6. This is what we are talking about updating this table. Yeah, so the so the S the S stands for like the service what I what I just want to know is that so if if we have services and we're afraid that the services might cause the concurrency issues then doesn't it make sense to know actually what kind of services are responsible for what kind of operations and how will they affect the other services? Okay. So now I think I got your question. Okay, so first is So what this S1 is 2 stands for?
+
+Okay, so it is mentioned in the question that there would be Downstream Services interdependent on each other. Okay. So these are all the services that would be called by the calling service if these parameters are there. This is one how does this parameters come these parameters come from the decoder that when decoder decode said, okay. Second so service information would be present in this service that okay S6. So what we talked about topological sort, why do we have that topological sort it considers each and every service and that's when it come up comes up with the order that okay.
+
+This is the order of execution. So every information would be there. Does this make sense? Yeah. So this one such concurrency issue? What other can we think of?
+
+anywhere where we are updating And reading at some place or updating. On currency issue would be there and we will have to handle it. So in overall in this complete place, this is the only place where we are. Making a change to the database. I think we can have another very considerable concurrency issues. So let's suppose that one of those s's we needed to scale it and by that I mean horizontal scaling right the and and let's suppose then that that got canceled and we had this need of of actually having more instances that are serving the load on that service.
+
+So that that means they'll be multiple actors that are actually writing probably to a service and some currency issues might happen. So this one has to do with writing to one service. Yes, but that is again really this table only, you know, because if this service scales out which means we might have to change something in this table, right? Yeah, yeah, so that's what I talked about whenever this reading and writing for writing and writing. at some place and database or some object then only we might experience concurrency issues. That's what I mean.
+
+So if any of the service scales out, which means we might have to change the stable. right Yeah. Yeah. It's like it changes actually the question too and everything. Yes. So this is the conference issue which I can think of.
+
+Guys, please Simon if you guys have any questions, you know. So are we here with everything if you have any other questions? Yeah, will we talk about the the locking mechanism or a synchronization mechanism on a low level like just for example how we wrote this function signature, so first of all generally from my experience me and God of except so we talked about this generally in a low level design interview. Locking synchronization multi-threading Concepts concurrency Concepts and never talked about this is one I can see in this interview. It's been talked about okay generally most of the time it's never talked about that's not in this that is out of school. Second generally in a LED generally a LED interviews of about 1 hour.
+
+Okay, if it's more than one hour then it's a machine coding round and there we have to handle everything concurrency multi-threading all these issues. So that goes into the scope of machine coding around not the LED on okay here also, this guy has put it under LED wrong, but this is machine coding now. Okay, this is Third in the course since we are updating the course. So all these new chapters that are coming or that would be uploaded. They in that we have in-depth handled multi-threading issues also, so so you want something which I missed about your question doesn't answer your question. No, like it doesn't but but like for example, I actually have encountered a multiple interviews that I had.
+
+Where I needed to cover basically how I'm going to handle some concurrency issues that might happen especially on the on the backend side. I know that wasn't like a very big deal, but since we like since most of the people now are on the cloud and everyone wants to reduce cost and whatever and all that. So the need for the concurrency relevant topics is is just gaining more popularity. That's Yes, you're right. So that's why all the updated courses covering each and every concurrency issue also. so Okay, so there was I think one more question that came from Abhishek.
+
+Are there are you planning to add some more LED topics? So appreciate and everyone there first of all, we have updated the course. The updated one has not been uploaded but it will be uploaded soon as and when we get the new lectures, okay being edited. Those are under anything Point number one in that in the new chapters and updated chapters, which we have. We have covered in depth on currency multiplicating issues. This one second.
+
+We have implemented the mean function also, so you'll see the runnable pool. Third. You would be given the repo link also so that you can load it in your repository and you can play around with the code. That would be a working for which will build in the session. Okay. This is three four the order of the new course, which we are making which would be good all of you guys first.
+
+Okay would be. Personal intro then we go to the use case diagram then we build the clock last diagram. Then we have built the sequence diagram then at 5th. We are coding then six we have talked about optimizations also and few errors that might have occurred seventh then the implement the mean function to see each and every function or method in real. Okay in action. This is one second in the course fundamentals chapters are added.
+
+So right now there are five fundamental chapters that are coming which will be covering design patterns actually, so There's a chapter which has been recorded on Singleton design pattern strategy design pattern Factory design pattern State design pattern decorated design pattern using very small applications. Okay, again, we would be in all these chapters and there are more that are coming up so build a design pattern is recording right now is under recording all of the things which I've talked about previously are in the editing phase. So editor is editing so that team is taking a bit time. In each and every fundamental we have talked about the problem statement. Then we talk about the design pattern in depth and then we record the problem which we discussed previously Okay, so There are eight new chapters eight eight new chapters that are coming on Abhishek. All of them are have been shot properly, but they are with the recorder editing inside.
+
+Does this answer Abhishek is here. No, okay any other question if you guys have? About course about any topic which you want to understand. Because I think you're done with the question which we have. Alright, they said mangesh. Yeah, whatever.
+
+We had talked about like say concurrency, which is a good topic. But what I can suggest over here, they say we can go instead of locking and doing the code for that. We can use the concurrency API same map concurrency, whatever the collection framework which is given by the Java 8 features so that also we can use for the concurrency which will be the framework. We handle it. And so that will be also reduce our code definitely a mangesh. But what we thought was that this can but again, this is this comes on the framework side.
+
+Okay, which will be providing many things already to us. We wanted to go on much more basic level. That's why we talked we coded in Java. We didn't use any framework we could have used Sprint framework also, which we are going to use in the machine holding. You know when we are going to make machine coding chapters going forward, but for in the scope of low level Design This is what we generally have. Yeah agree.
+
+Okay. Yeah, that's what we thought but most of the companies like you said umam said those guys are naming the interview as led but what they are doing is machine coding only. Okay. Yeah, got it. So I I think we are pretty much towards the end. If you guys can read today's Zoom session, that would be really great.
+
+This would or if you have any feedbacks, which you can work up on. me and gaurav about room sessions about this session which then overall flu if there's something which is not clear to you guys about the setup that we have if voice is not clear on anything that you guys if you can rate overall. before we leave I don't one side one thing from I said actually a whatever we had thought about like that is good to the low level design. Okay, and whatever we have saying talking about the object-oriented right? But yeah, but what we are talking about like say even driven architectures or they say even thought process I mean to say not going for architecture or low level design when we are doing this one. We'll just have a discussion about the end of the session for the that five minutes how we can read is rethink about when we are thinking about the event driven.
+
+Okay. Okay, so this is what we can especially I I am into the event driven architecture. Okay, if we can people think about whatever they have doing the class diagram and and if we can make again the rethink about the event driven and US synchronous, we how we can handle it. So at the end of session, I'm not sure. Sure. I will take care of this from the next time and I'll have a conversation with water this.
+
+Thank you. Thank you. Yeah, thanks. Thanks everyone. Thanks for joining. I hope this was a great session for you guys also.
+
+I hope you gained a lot of knowledge all your questions are clear. Have a great day. Have a great week coming ahead. Good night. Thank you, and thanks a lot. Thanks so much.
+
+Yeah, like
+

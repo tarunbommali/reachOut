@@ -1,0 +1,150 @@
+## API Breakdown
+
+Type: Video · Length: 9 min 33 s
+
+### Lesson notes
+
+In this video, Gaurav Sen discusses the basic idea behind rate limiters: allowing a service to configure itself using a server if it wants to limit its requests.
+Different services may have different rate-limiting configurations, and the time units and request types may also vary.
+Therefore, the server needs to know the service's request type, time unit, and the allowed amount for that service to limit the rate.
+The video also discusses the key used for rate limiting and how it can be used to define more specific user configurations.
+Finally, the video explains how the client and server interact and how the client can make the right decisions based on the server's state.
+
+### Transcript
+
+The basic idea of the server should be that if there is a service which wants to rate limit then we should allow. It to configure itself using our server. So the profile service wants to date limit itself. It says that I should allow at most 100 registration requests per second at the same time the SMS service might give a different configuration 10 sms's per second and it might be even more specific OTP SMS is Maybe marketing SMS is I can send many more at most. 1000 per hour and this is marketing. What we are noticing here is that when it comes to configurations that different time units.
+
+That different Services want to apply you can send 1000 in one second, but then don't send any message for the next hour. So the time units can be different. There could be different request types for the same service and there could be different Services also. Okay. So what we need is with service has made this request this configuration update. What kind of request?
+
+Is it that needs to be checked? What is the time unit? Of the rate limit and what is the amount that we allow in this time unit in this service? So if I call it request what happens is I am forcibly saying that these many requests will be accepted or rejected in most cases. This is true. But if you want to make it more generic, then you can just call it a resource.
+
+Or any kind of an object. Which has to be real limited. So I'll call it a key, which is generic enough. Right and it actually defines the implementation detail. Also you will have a key. Based on which in for a Time unit and an amount you'll be doing great limiting.
+
+Now there are certain rate limiters which are made complex for no reason in my opinion because if you think of especially young Engineers who come up with a real limiting algorithm, this is my experience with interviews. And as a share it with you. They have this feeling that I have a great limiter. I have to give all of my users very customizable experiences in the sense. I should be able to Define that I will accept only three users every 20 minutes on a Sunday. It is possible to do that with the key also.
+
+Okay, that's the important thing that we need to note here if you're going to read limit users. to 3 on a Sunday all you have to do is say user ID underscore date and so when there is a rate limit being done, you will see that for that user ID on a Sunday. The amount is three and therefore in a Time unit of a day. And this will still work. Okay the configuration. That they set up using Json or yaml or whatever is not very important to us.
+
+We are assuming that we can read files or they have set up the five structure in the way that we can easily read the people using our rate limiter. We are mainly concerned with the functional requirements here having said that if you believe that there are many many custom cases for which your inter will be used. I don't see it. But if there are then you can always give them a generic object and algorithm and a call back which helps the customer the profile service Define their requirements. So this is the Practical part of engineering where you do not over engineer an object. You're not think of all the possible edge cases and use cases that can come up you instead give the flexibility to the user of your object to Define what their requirement is here.
+
+So coming back to the configurations. You have a service? Which defines a key and defines a Time unit and the amount? Which will be acceptable for that key. That's it. Do we have anything else on the server side?
+
+The answer is no, we don't we do not store what algorithm should this service have we do not store anything like that? Because that is being decided by the client. Okay, you might think hey multiple clients can have multiple. I've got them here. Yeah, they can is that a problem? I mean the person who's using the rate limiter is kind of abusing it if they're looking for any kind of global configuration.
+
+One with sliding window one with a timer wheel that's not going to work out. That's bad. Right? No it simplifies the rate limiter. Keeps all the logic on the client the decision making on the client and keeps all the state on the server. So this is the decision that I'm making you can go ahead and say that no, I'll keep all the algorithms on the server also and if a ret limiter is asked should I accept this request continuously from the server?
+
+It should give a response that that may be okay, but in my case, I'm keeping it performant and I'm taking most of the logic and extracting and giving it to the services which are defining it. I'm not storing it in my mother's service. Finally. What we need is the interaction between the client and the server. So how does the client here get to know about the state of the server and therefore make the right decisions of whether or not this request is to be date limited. We spoke about the profile service being a multi-instance service.
+
+So you might have multiple instances running multiple software clients inside them. One of them has accepted 10 requests in the last second. The other has accepted 20. The other has accepted 30 you gave overall limit of how do you know? What the total is 60 and how do you know how many more requests you can accept in this second? Okay, there has to be some sort of a heartbeat mechanism some sort of a ping.
+
+Which gives you a response? If the ping is missed what do you do? I think you can assume that what you have the state you have currently is perfect. It's Global or the last state that you had is still the global state. So there is any timeout in the response or any failure in response. You just go on allowing requests.
+
+It's not a very bad idea. If you want to be super safe, then you can just start failing all requests, but then it becomes a single point of failure. The other thing about the server is that if it is a distributed service, then there needs to be multiple instances of the rate limiting server. And they need to be in sync with each other. I'm going to make this sink rather simple. I'm going to be expecting that there is a central data store.
+
+Some mechanism by which we can get data from a data store and freshen up these services from time to time. So they populate. the data store themselves from time to time and then they synchronize by pulling from this single data source from time to time. Okay, this this populates 10 request this populates 20 this populates 30 and eventually both all three of them show 60. Okay. So there's a central data store which is doing that similarly.
+
+All of the clients over here will eventually start showing 60 because they have a heartbeat mechanism with the Mother service, right? So this is how the data is being sent and received. Obviously, you do not want to slow down the rate limiter much. So you'll be sending Aggregates whenever you're writing to the database here and you'll be sending Aggregates whenever you're paying the server here so we can have some sort of a mechanism that every three seconds five seconds 10 seconds. Just ping the real limiter say that these many requests have been sent for this key by this service. You notice that the time unit doesn't matter the time unit can always be seconds.
+
+You're paying the server based on the time you unit. You have defined not the configuration. Okay coming back this server and database are rather simple. It's like a genetic service. It gets right requests. It Aggregates them sends it to the server from time to time.
+
+And whenever it gets a read request from one of its clients, it gives the response back the final question. Which remains is what kind of network protocol should you use when sending these messages? Let's say to the database or from client to server and the answer is this is a service. It's not a mobile connected on the internet to your service. So it's not like you can't send it a message. You can send the message from your server to the profile service.
+
+No problem. Okay, so that can be done at the same time. The profile service can also send you a message so they can be two-way communication if you like, but ideally. Would like a consistent ping from the client to the server if the client does not get a message. It assumes that the server is dead or it assumes that I have disconnected from the server and I will continue giving my rate limiting standard algorithm requests of except all or reject all you could have a two-way heartbeat also, but I won't go for that. I'll keep it simple.
+
+I'll keep a unidirectional communication. I speak to the server. The server gives me a response the server speaks to the database the database gives it a response. This with architecture is again simple this overall explains how the rate limiter will be implemented. Now, we can go to the code. And before we start with the code one final thing is the file structure.
+
+What I'm going to do is I'm going to break this rate limiter into the standard way in which files are written in a project. So there might be models that might be Services there might be controllers. And finally there is a project which handles all the files of this system. So it will be interesting as you then.
+
+
+## Sliding Window Algorithm Setup
+
+Type: Video · Length: 7 min 18 s
+
+### Lesson notes
+
+In this video, Gaurav Sen discusses the implementation of a rate limiter algorithm.
+
+He defines the algorithm as an abstract class with a sliding window implementation. The client sets the algorithm and can customize for back pressure.
+The algorithm is used in the "should accept" function, which decides whether a resource should be rate-limited based on the sliding window timestamps. The sliding window implementation is a list of timestamps with maximum requests per second and a service config as inputs.
+The service config needs to be extracted by the client and passed to the Constructor. Finally, Gaurav discusses how to allow the service to call the method for extracting the service config.
+
+### Transcript
+
+Finally comes the meat of the service which is the algorithm. We can Define the algorithm in a nice package. But for now, I'll just Define it here so that things are even simpler. And we can make changes in the same file of course refactoring is always a possibility. You have an algorithm here the algorithm. Needs to be set over here.
+
+So the algorithm. The client needs to have the ability to set an algorithm. And if the client passes null then what we're going to do is if the algorithm is null. Then we'll have a standard algorithm. of sliding window Otherwise, we'll use the algorithm that has been mentioned. So class algorithm Is abstract.
+
+And we have a class. sliding window Okay, because it's getting pretty messy. I'm just going to keep a package for algorithm. I'm going to move the algorithm and the sliding window classes. into this new package once this is extended we're good to go. Okay now.
+
+When does this algorithm actually get used? When a decision has to be made so on except on reject is not very looking at we're not looking at update key read key then look at none of these. There needs to be a new function in the client. which uses this algorithm and that is going to return you a single value the most important function Boolean. should accept it takes a type T request. Right profile service sending registration requests note that this is different from the request over here.
+
+This is the request. We are sending two hours service the rate limiter service. T is the type of request that is being sent. to our client Okay, so in fact, I will I just rename this. to resource So it becomes more clear. the resources being rate Limited Okay.
+
+Should accept is the only place where we're using our algorithm, right? We talked about back pressure. This function needs to have the back pressure written into it. It's useful if you want to provide a lot of customization to the people who are using your client they can Define algorithm here. But we don't need to look into that. We just need to look into the simple sliding window algorithm.
+
+without any back pressure if we want to we can of course go to algorithm Dot. back pressure this resource This is the timestamp. So should accept this is the point where the whole algorithm works. When should we accept a request in a sliding window when a certain number of resources having used in a particular second? Less than or equal. So let's use that let's say that our algorithm.
+
+says should accept this resource. That's all. Which means our sliding window has to implement these methods so should accept says. Sliding Windows just list of objects. Which is type resource, but the type is not very important to us. It could be any kind of a resource.
+
+We're just letting it go here. All we care about is the timestamp. when this of the request which came in Can have different types of rate limiters but sliding window usually is all about at what timestamp did a request come in. And should I accept this new request if I accepted then I'll add the timestamp to my list. So it's a list of long. And all you have is timestamps.
+
+Again here, I think we have. It's useless type safety over here. This is going to be long. timestamp and long time so the way here we have system Dot. current time release And that tells us. the current timestamp so if a new timestamp comes in then we need a maximum number of requests per second that we can allow.
+
+We also need one more object and that is a service config. Okay, so the algorithm needs to have this information. So when you're creating the rate limiter, you need the service conflict, right? So I'll just take this configuration say that the rate limiter service needs this the client needs this therefore. This has to be extracted here. This will give us the service conflict, but it's a future.
+
+And we wanted here in the Constructor basically the code which is calling this Constructor. Has to get the service conflict beforehand. So this method will need to be called by the service. How do we allow that? How do we do that here?
+
+
+## Sliding Window with Backpressure
+
+Type: Video · Length: 10 min 5 s
+
+### Lesson notes
+
+The video by Gaurav Sen is about backpressure in the context of rate limiting.
+The discusses two methods, onAccept and onReject, responsible for handling client calls.
+The client is responsible for running these functions on a low-priority thread.
+The algorithm discussed in the video is a sliding window algorithm that reduces the sliding window size by one if a request fails.
+The size of the sliding window is defined by a threshold, and the time unit is determined by the server.
+We suggest using an enum time unit to ensure that the client and server have the same representation of time units.
+Finally, we discuss the need for an independent object to make the algorithm more scalable.
+
+### Transcript
+
+Two methods remaining and looking at this you might say oh on except should also be run on my thread. Supply you sync I mean, why should I block the thread of the person who created this object? Right the profile service calls on except and then I do an apply and maybe the apply makes a remote call. So simply put if I accepted request and I want to persist it in the database. I want to say that yes, I accepted the request plus one in the database that is going to be a future call Simply put on except is called by the profile service when a request has been accepted by this rate limiter. The function on except could be anything.
+
+It could be that please go to this database and increment account by one on reject could be even more detailed. It could be go and persist this request in a dead letter queue and increment the statistic for a field request by one. All of these are network calls, so shouldn't I be running this on the thread defined over here and my answer will be no. The reason for that is on accept and on reject is largely the responsibility of the client the person who's actually calling this object the profile service in our case. It's your responsibility to make sure that the thread that you're running this function on on accept and on reject. Is a low priority thread.
+
+Or at least a thread which you are comfortable running this function on. Okay. On accept on reject is your responsibility you have created this object. You have defined everything about it. You decide the thread you want to run it on or not. I take responsibility for update key and read key because those things talk to my rate limiter server.
+
+Okay, and finally should accept. Yeah, there's no completion future here. There's basically I got them not should accept that's it. Now that we are taking care of the threads and the concurrency in this system. Let's head to the final part, which is the algorithm and we have a sliding window defined here back pressure. What it's going to do is if a request fails, I'm going to reduce the size of the sliding window by one.
+
+And the size is not going to be defined over here in time stamp. It's going to be defined by threshold in threshold. This is let's say it's also backed by a Time unit. Time unit is over here. And this has to be set here so threshold. is equal to service config dot there must be a value here, so I don't have that here because We haven't set it up yet, but amount.
+
+and stream time unit In fact, I should be string it can be a time unit object. Whoever is actually sending this firstly if it is serializable, it's great. But sometimes you don't want your API signature to have the time unit like we discussed in the server instead. What you can do is when you're serializing this object when you're sending it over the wire just before that you look at these objects of in and time unit and you send it in the way that you want. So the Json representation is set at the last moment before you send things on The Wire. Like over here the read limited server.
+
+I think this should have its own object. So I'll just take this and put it over here. This object before it sends the message over the wire right? Send message to an IP address. It will take this. read config request and serialize it in the way that is required.
+
+So if there is a Time unit object in Java and you know that your server does not expect a Time unit it expects some string you do that here you do the mapping here. Okay that can also be done. but I think we should have the representation on the server also reflecting on the client. So that there's no confusion tomorrow. This is one option. But the right approach in my opinion is to go to the sliding window and have the same representation what you have on the server like your client has the same representation of time unit, which you have on the server that's important because like we said time unit in Java has Nano seconds if your client allows nanoseconds to be pushed in.
+
+By the profile service and then use try to send it over the wire and there is a serialization exception don't want that. You define it? Yeah instead of a string. Maybe you have your own enum time. unit enum and this would be the right way to do it in Kingdom object here. I'm naming this really badly time unit.
+
+Enum is is really bad, but Oral time unit. Let's say rate limited time unit. Again. This is not a great name, but it is slightly better than time unitenum now you you have second minute hour and D here. Alright, so this object also has to be in service conflict. And as you can see, this object needs to be independent.
+
+For us to be able to call it from different. places Okay, let's do a get. Go to the sliding window. We say get the amount. That's your threshold. And the time unit is service config Dot get time unit.
+
+That's what it is. Now in back pressure, what I'm doing is I'm changing the threshold to minus minus. and you can have a back pressure and similarly you can have a forward pressure, which is basically if you have something succeeding if there was a successful request that was accepted by the rate limiter then your algorithm can allow for some change in the system Okay, and back pressure is being. Called here. Similarly you can have forward pressure being called here. right, so threshold plus plus Basic idea here is you had a particular threshold request started feeling at which point back pressure was called right on failure on rejection.
+
+We call back pressure on acceptance. We know that your profile service can probably take more load. So we want to add pressure. We want to move forward with more pressure on rejection. We want to take the pressure and push it back to the person who's calling this method. So push it back means to the profile service Push It Forward means to the resource of the socket that is actually being called.
+
+Okay, let's go to back pressure again. Sliding window is pretty simple to now what about should accept. so if the threshold is greater. Than the size of the timestamps that we have here. Then you should accept. right else the threshold is equal to so actually if it is greater than or equal to then it's all right, if the threshold is equal to a less than the maximum number of timestamps.
+
+You can hold then, you know, we should fail the request so return false. Is over here and here you should return true. And while writing this code I just realized we have made a mistake forward pressure. If I do threshold plus plus what's effectively happening is I'm getting to add infinite number requests every time I accept a request. I increase the threshold by one what happens next time I come back. I see that.
+
+Oh, my threshold is still greater than the number of times times. I have I add one time stamp and I increase it by one. It's a never ending cycle. So forward plus plus is a bad idea. I'll just keep it empty in forward pressure. Maybe you know, if you have let's say threshold is equal to threshold plus 0.5 that is one possibility.
+
+This will be going at half the rate or 0.1. Here threshold becomes double. Okay. What will happen here is for every 10 requests. You'll increase your threshold by one if all requests are accepted. This is not bad while if there is a single request which has feel you reduce your threshold by one.
+
+This is pretty brutal. But that's okay again back pressure can have a more complex algorithm if the timestamp is very recent right is greater than current time Middle East Plus hundred which means it's less than 100 second milliseconds old. So you try to send a request Which is less than 100 milliseconds old and it failed. So all the recent requests are feeling it's not even that the old requests are feeling so you do a threshold minus minus, but otherwise if an old request failed, which is fine. You can do a threshold - 0.1. Right, you're seeing that the algorithm can get more and more complex.
+
+You can say this. into point one So one tenth of this subtract 1/10 of it. This is a geometric progression. Okay? Too much math for me, especially because I like to keep things simple in the production environment.
+

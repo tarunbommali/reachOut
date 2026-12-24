@@ -1,0 +1,160 @@
+## The mechanics of the bus
+
+Type: Video · Length: 4 min 42 s
+
+### Lesson notes
+
+We attempt to maximize concurrency in the bus using different assignment strategies for publishers and subscribers.
+
+### Transcript
+
+Before we get to the code, let's understand the mechanics of this at a deep level. You have a subscriber here, subscriber A, and they are subscribed to the topic of profile. You have an event bus over here and what's going to happen is every time they get a pull request from you, it goes to this event bus. The event bus says, we need to order these pull requests. So I'm going to be taking the hash of subscriber ID, which is A, and then moding it with the number of threads that I have. T is the total number of reader threads.
+
+These threads are part of a thread pool. You will have a resource pool, it's an array of threads. What happens is you take this value, which is the hash(A)%T, and that gives you an index. So that index contains a thread. You actually assign this task to that thread. So what ends up happening is they have ordered execution.
+
+All requests of A will be falling into the same thread and therefore all requests of A will be done in order. However, you can make it even more fine-grained. Let's say this is a profile and this is a session. So A doesn't care whether the profile event is before this event, the ordering is causal ordering for these guys. So what you end up doing is instead of taking the hash(A), you take the hash(A, topic). So you can have the topic over here, hash(A, topic).
+
+And then mod that with the number of threads you have. That gives you a particular index. So now you have multiple threads running on multiple topics, possibly for the same subscriber. So if A wants an event for a session and an event for profile, they're going to be running concurrently. So you want to increase as much concurrency as possible so that the system is fast in responding. If it sends multiple requests, a new request to topic "session", you can handle that concurrently.
+
+Because you don't care about ordering for different topics. You care about ordering for the same topic. And that's how you take hash(subscriber_ID, topic) % T that gives you ordering on one topic for one subscriber. However, we don't have this luxury when dealing with publishers. For publishers, you want some kind of ordering, let's say publisher B is posting events. What kind of ordering are you looking for?
+
+All events, belonging to a particular topic should be ordered. So if this ends in event 123, and then C sends an event, which is also publisher, which is 124, there should be an ordering as long as they belong to the same topic. So in this topic you want 123 and 124 over here. That's the ordering. How do you guarantee this? You can take the hash(topic)% WTs that you have.
+
+So this is WT and this is let's RT. So these are reader threads, and these are writer threads. Both of them are pools. So that's a separate array. Can I make it more fine-grained, like what I did over here was allow concurrency for every subscriber and topic pair. So that's more concurrency.
+
+That's good. Can I do that over here? Can I make it subscriber and topic pair? No. I mean, I could technically, but my guarantees are going to get even looser. Then if I want strict ordering for a topic for multiple publishers, I need to have much stricter ordering here.
+
+If I make it hash(publisher, topic) there will be ordering for all events being sent by the same publisher to the same topic. If that is the kind of guarantee that you want, that is perfectly fine. But usually if you have one topic which is profile creation, you want all events to this topic to be completely ordered. So the read-write guarantees we're giving is ordered reads per pair of subscriber and topic. However, the right guarantee that we're giving is that it is ordered for every topic. This is a much stronger ordering because this is across all publishers.
+
+This is a much weaker ordering because it is relevant per subscriber, per topic. That's the difference. Let's talk about how we are going to do this in code.
+
+
+## Code Skeleton and using an extensible Retry Algorithm
+
+Type: Video · Length: 12 min 20 s
+
+### Lesson notes
+
+In this chapter we will be discussing how to populate an event bus and describe its attributes. We also create an extendable retry algorithm class.
+
+### Transcript
+
+All right. Let's start with the code. The first data structure that we need inside in an event bus is going to be topics. So a map of topics to a list of events, Each event in turn has an ID, A name and it has certain attributes. So these attributes can be populated using the creator of the event. For example, the profile created event will have relevant information like the user ID, email, country code, etcetera.
+
+While an event like access requested is going to have details like user role access level and requested resource. So once these events are published on the event bus on the relevant topic, they will be either pulled by subscribers or the subscribers will have the events pushed to them, which means that we need some sort of mechanism to describe how we are going to push these events. Are we going to push them 10 times, 20 times, 30 times that's one parameter, which is the maximum number of retries. And at what intervals are we going to push them? So is it going to be exponential backoff is it going to be at fixed intervals? Depends on the retrial algorithm that we use.
+
+So let us define that the retrial algorithm. I'm going to make this last abstract because the function retry is going to be overloaded by its subclasses. So Let's go for exponential backoff first. There's a retrial function it overrides. And the question here, is retry what does what should it retry? It should write a retry a task, right?
+
+Either it could be sending a message or it could be a little more complex. So let's give the consumer some flexibility here. They can define a function which takes a parameter P and gives the result R. Okay. And they can pass this parameter over here on the second retry function. Right.
+
+So whoever is calling this retry function just has to define what is to be done. And what is the parameter that you're passing into this function. We are going to try task dot apply by parameter and we are good here. Right? I can see an issue over here. The retry function used to be called recursively in case there is an exception while we are trying to execute this function, this task.
+
+So, because we are talking about exponential backoff and fixed intervals, we need some sort of a timer to tell us that this much time has elapsed. So let's just define that class timer. The reason I'm doing this is because later on while testing, I can easily extend this class and set my own timer. Okay. This is going to return system dot nanotime. Later on, I can have my own time for testing.
+
+The other thing is I wanted this to be a Singleton, and I like this injected in the exponential backoff let's pass maximum attempts as a parameter. If The maximum number of attempts has been hit, then we throw a new exception called retry limit exceeded. Otherwise If the exception type is off retryable exception, okay, I'm doing this because should we, retry is a question that I'm leaving to the user. The consumer of this retry function will be able to define what is a retriable exception. Okay. For example, if you have a database error, you should probably retry, but if you have an error, which says that the user field is too small.
+
+Then you shouldn't retry because the same input is going to give you the same output in that case. So let me just define those two exceptions. All right. Now let's get to the logic of the timer. Initially, we have that in time. The number of times is one, the wait time factor for exponential backoff, let's set it at one.
+
+And now if there is a retriable exception and the maximum number of attempts is not yet hit, we find the time to sleep by doing a wait time factor into 1000. So I then multiply that by two, Make the thread sleep for that long. And then I should retry. In fact, the wait time factor is not making much sense on every retry. We want to double the amount of wait time. So the first time it's one second, second time.
+
+It's two seconds. Then it's four seconds. Now you can see that these are powers of two. So what we need to do is do a math dot power of two raised is to power number of attempts, minus one, because the first time that we're going to be sleeping just for one second. So that's two raised to the power of zero. So that's attempt number one to make it do, to be able to do one minus one, and then so on.
+
+So it will then become one and two and four. Let's remove the wait time factor Okay. In case it does not have the retriable exception, just throw an exception because we don't know how to deal with that. Let's add their dependency for juice now the compilation errors are sorted. So exponential backoff has been defined. The other type of retrial I'll call them that we can use is periodic retry, which happens after every one second.
+
+So we attempt the task. If it fails, then one second later we attempted again, if it fails again, then we attempted again, after another second, that's the linear or perodic retry Oh, let's just copy paste this stuff because a lot of it is common. Okay. One of the things we can do is inject the maximum number of retries we can have. And also the time to Millis, which is the wait time of each of these algorithms. So we are no longer forced to wait for just one second, depending on the object, we can wait for half a second.
+
+And the next time we wait for two seconds. And so on. One of the things that we can do is to create these objects in the code, which is not a very bad idea. It gives you a little more flexibility and a little more clarity as to what are the parameters we are applying on the constructor. In this case, I made the parameters name parameters, which should be injected using a properties file. Let's define these classes in the appropriate packages.
+
+So that will be an exception package with all the exceptions, a modules package, with all the primitive objects. And we can have a retry package, which is going to be storing our retry algorithm. We can have a utils package, which will be starting the timer. And this leaves us free to focus again on the event bus.
+
+
+## The Keyed Executor
+
+Type: Video · Length: 6 min 13 s
+
+### Lesson notes
+
+How do we create threads in code? A Keyed Executor helps us assign tasks to particular threads.
+
+### Transcript
+
+Now every time we want to publish an event, we have to mention what is the topic in which we are publishing this event. And so we'll have topics dot get the name of the topic. In which we'll add an event. So topics is going to be defined by a new concurrent hash map. The reason I'm going for concurrency here is that we'll have multiple threads. Speaking of multiple threads, we need executor's on which we are going to be having these threads.
+
+We can define this specialized thread class in the event bus itself, but that's not a great way to write code. So let's decouple. These two classes, let's create a keyed executer, which is going to be assigning tasks to the threads that it has based on the hash of that task. As we discussed in the whiteboard, this is going to be taking the hash of the task and then assigning it to the appropriate thread to make sure that the ordering of those tasks in that thread is maintained. So the keyed executer has a fixed thread pool, in which when we submit a task, a particular thread will be assigned. Let's define this executer.
+
+Let's say it has 10 threads. Ideally we want this ten to be passed in through a properties file. So let's pass that in as a parameter, Also, this executer will be taking a type of runnable, which is a function or a task that it can compete. Also, we need to pass in the hash of this task. So I was just past in the topic and we need to pass a key of this task, which will be used for making a hash So in the keyed executor, we are going to be having an array of executor's And depending on the hashcode of the ID of this task, we are going to be assigning a particular thread. So we'll be returning a completion stage of type void.
+
+If you give us a runnable task in the keyed executer, or you can give us a supplier. Now, a supplier is something which has a parameter and expects a return type. So there'll be two types of submissions. So every time you submit a task to this keyed executer, it's going to be returned your completion stage of type void, which means that this task has been completed. If the completion stage is successfully completed, it means that the task is completed. We know that completely futures or a future object helps us define when has a task ended.
+
+And similarly, if you want to value out of it, instead of void, if you want a real value out of it, then we can pass a supplier which returns an object. This object will be stored in the future object. Once this task is complete. So two functions of summit, which takes on runnable and returns, nothing, except that it notifies you when the task is complete or there is get, which takes a supplier and returns you the result of that task, when it is complete, let's put this key keyed executor in a separate file so that things are nicely decoupled and heading back to their main bus. We have a single method of publish. Once these events are published, we need a method by which we can subscribe to the events.
+
+So subscribers need to be able to tell bus at, Hey, I want to subscribe to these types of events for that. We can have a subscribed method, which takes the topic that you want to subscribe to, and your IDs are subscriber. And we need a mapping for every topic who are the subscribers for those events. So a map of string to a list of string, which is topic to list of subscribers. Uh, every time a person says, I want to subscribe to this topic, we get the topic and we add this subscriber at this point, and the subscribers can get an event by either pulling or pushing. It depends on the subscription that they have registered for.
+
+
+## Pull and Push Subscribers
+
+Type: Video · Length: 6 min 55 s
+
+### Lesson notes
+
+We discuss how to create a publisher and a (pull/push) subscriber.
+
+### Transcript
+
+In terms of push or pull. We have two different types of subscribers, either. It is a push subscriber, which says that whenever event is received on the bus, please send it to me. Or it is a pull subscriber, which says that whenever I want to pull events from this bus, give me the events from a particular timestamp or a particular index, and define two methods for subscriptions, one is for pull and one is for push So the pull subscribers will be able to pull events from us using a method. Let's say, get events after timestamp, This will have the topic ID, which the subscribers are intrested in, the subscriber ID who is actually pulling events and then pull subscriber dot get status , yet we should be able to get the topic. But I'm wondering whether this is the best approach.
+
+What we're seeing here above is that there's two maps, which are identical. And the only reason they are being separated is because the behaviors of the it's pulling from this are different. So I'm wondering whether they should be different maps or whether they should be the same map with a defined subscription type of pull or push Theres a scope for ref-factoring. Here, we should ideally have something like a topic ID mapping, the subscription ID mapping, and the subscription should define itself. So it should have the ID of the subscriber. It should also be mentioning whether it's a pull or push subscription.
+
+So let's do That. Let's define an object called subscription. which has an ID. It has The ID of the subscriber also. So the ID of the subscription and the ID of the subscriber are different things. This is the same subscriber can subscribe to the same topic multiple times for different reasons.
+
+And then we have subscription type, which is either pull or push. You can also define a precondition, which is going to state this event is worthy of being consumed by the subscriber. So for example, I am only interested in events which have timestamp greater than 1000. And of course, I'll be defining a topic and I'll be defining the pull and push mechanism. But the important thing is I'm putting a filter for the types of events that I'm interested in. Therefore, I won't be eating into the network unnecessarily with the event by sending me event, which I don't care about so we can define a precondition object.
+
+But what it's technically doing is it's taking an input parameter, which is the event, and an output parameter, which is which is going to be boolean yes or no. So that's just a function which takes some paramater type T and returns a boolean define the constructor and let's come back to get events after timestamp, let's do this. And sometime I'll Mark it as a to do and let's try to fix the issues that we have right now, before we can get events after timestamp, we need to be able to somehow Mark an index after which a particular pull subscriber is going to be pulling events. So for example, if we have an event bus with the events ABCD, with the timestamps 10, 20, 30, and 40, we need to be able to first set the index of an event after timestamp 25, which in our case is C once we have done this, we can ask the subscribers to start pulling events from this point. So let's define the get method which is Topics dot get this particular topic, Find An event which matches the given ID of the event. So I'll just, expose the get ID method here.
+
+And this will be returning an event. In case we don't find the event we'll just throw it an event not found exception. Let's also move to subscription class to models because that's what it is. A subscription type is also going to be there. And just to fix some of the import issues here. Okay, this is good.
+
+The only problem is that the get event method is a bit slow. The reason being that it's going through all the events in a particular topic and finding the event ID that are looking for, maybe later on, we can speed this up.
+
+
+## Coding the tests
+
+Type: Video · Length: 8 min 25 s
+
+### Lesson notes
+
+We start writing the tests here.
+
+### Transcript
+
+All right, so let's start writing tests for the event bus. First one would test the default behavior of this bus, which means that when we subscribed for any events that we are interested in for a particular topic, we should be able to receive these events. So firstly, let's make an event bus. It'll have A periodic retry of five times and every one second, we are passing the dead letter queue as none. We don't have a dead letter queue as of yet. And we also have a timer which we have defined about.
+
+Let's also publish an event to the event bus. So it meant ID one with an event name, empty attributes and a timestamp. So this is like an empty event, which we are publishing to topic one. But right now nobody has subscribed to the topic. So therefore this event is as good as being sent to nothing. Okay?
+
+Because all subscribers are going to join after this. There is no way that this event should be picked up by any of the subscribers. Now I'm going To make a subscriber, event bus dot subscribe, New subscription topic one. So that is subscriber ID one for the subscriber. Let's make it a pull subscriber. And whenever you get an event you want to process it, let's say.
+
+So event is going to be true that's the precondition. At this point, like we said, we shouldn't get any event. So let's poll the event bus for any, even that we are interested in and we should get a null over here. So event bus dot poll Take topic One And here we're going to assert that this event is null. Let's post a new event, which should be picked up by this subscriber. So even ID two, We are going to Publish it to the same topic.
+
+One with event team, again, empty attributes and the timestamp is given by our timer. So this event should not be null firstly, and because its not null Let's also make sure that the IDs are matching so that events get ID should give us the same ID as event ID two. Let's run the test. Okay. We have a null pointer exception, right? So this is going To be a common theme.
+
+I think since a lot of the data structures that we have are maps, many of the keys will have empty values. So we need to populate those first. For example, when we do buses dot, get this can return a null value. So to make sure that there is no null value to make sure that we get a default value, we can do a buses, dot get, or default a new concurrent hash map. So this is telling us that either you have a value already and you return that, or if you don't have value, then default to the value of cocurrent hash map, basically an empty map. So when we do an empty map dot get ID, we are going to get nothing, which is our expected behavior.
+
+If this topic does not exist, But we also have subscriber, indexes, subscriber, indexes are being updated every time we are getting from a topic, but there's another time when we actually need to set the subscriber index. And that is when a new subscription is made. So let's do that. We get subscriber, indexes dot, put subscription, dot get topics. So for this topic, we need to get this index. Okay.
+
+I can see the method just below this, which is set index from timestamp. And why don't we just reuse this method? So whenever a person subscribes to an event, we set the index of the subscriber to the current timestamp. So all we need to do then in the subscribe method, is say, it's setting index from timestamp. This is the topic. This is the subscriber ID.
+
+And this is the current time. As we said, looking at the score, there's quite a few places where we have data structures, which will have either null values or they are not being correctly updated, or there may be some concurrency issues. So that's three things. Firstly, the most easy one is to just check if there are any null values or empty values that we can have and fixing those issues. The second one is to make sure that the internal data structures are being set correctly in the right places, just like we saw now, subscriber indexes is a data structure that we have to update. Not only when we are setting indexes, but also when there is a subscription.
+
+So let's go about doing that. Firstly, let's set the possible empty values on all values that we can get. In this case, event timestamps can go for get or default. If the next entry is not, null then we can set an event ID to be next dot get value. Otherwise they event ID itself is null. So I'll convert that to a ternary operation.
+
+Now in turn, this might also close a null value because if the event ID is null, then when we say subscriber index is dot get topic. The event ID cannot be not null in a concurrent skip plus map. We cannot pass in null values. In which case, we keep a place holder like null event ID or a blank event ID or whatever we like to call it. The issue is that we are still not telling the event bus exactly where we want to subscribe from. For example, if we say subscriber indexes for this topic and this subscriber after three events is at the end, it means that from the fourth event, please subscribe me.
+
+However what's going to happen is this index is always going to be at the right, most of the current event bus, so none of the topics will be picked up by the subscriber, therefore setting index from a timestamp or setting index from an event. ID is not what we are looking for. We are looking to set a real raw index on the event bus. So this is an interaction problem, which we'll fix on phase three. Like we said, taking it step-by-step first, let's get rid of all the null problems. Then let's get rid of the interaction problems.
+
+And finally let's get rid of the concurrency issues And for taking care of null entries, One technique that I find especially useful is just noting down all the internal data structures. So there's the retry algorithm, the dead letter queue. And so on. We are going to go through them step by step and find out where are they being set? And is there a possible of a null value being set there? So the retry algorithm is fine.
+
+The dead letter queue is fine timer is also fine. None of these values are actually having any kind of updates, right? There's the executer, which is also good. The subscriber's data structure is a map, which is being updated only one place. And that is when a new subscription is happening. So in those public API subscribed, we are updating the subscribers map, which makes sense.
+
+And the other place where we are using this map is when we are making push notifications. That also makes sense. So let's get rid of subscribers. We have that sorted subscriber indexes setting their index to a timestamp, or setting their index to an event ID nowhere else. So we might be using the subscriber indexes, in different places, depending on our requirement, but the only two updates happening here in terms of null values, it seems fine. So let's get rid of it.
+
+The only thing we have is event timestamps that is going to be set only when a new event comes in. So add event to bus is the only place where even timestamps needs to be updated. And we are making sure that we are putting a default value of conference plus map in case the entry for that topic is not.
+
