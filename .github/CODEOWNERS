@@ -1,0 +1,15 @@
+# Authentication and session handling
+auth/ @tarunbommali
+auth.ts @tarunbommali
+/apps/api/src/seed-admin.ts @tarunbommali
+/apps/web/src/app/session-context.tsx @tarunbommali
+
+# Billing across apps and packages
+billing/ @tarunbommali
+billing.* @tarunbommali
+
+# Database changes
+/packages/db/migrations/ @tarunbommali
+/packages/db/src/migrate.ts @tarunbommali
+/packages/db/src/migrations.ts @tarunbommali
+/.github/CODEOWNERS @tarunbommali

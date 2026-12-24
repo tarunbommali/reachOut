@@ -1,0 +1,50 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Monorepo checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: reachout
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: reachout_local
+        ports:
+          - 5440:5432
+        options: >-
+          --health-cmd "pg_isready -U reachout -d reachout_local"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint, type-check, test and build
+        run: npm run check
+      - name: Verify migration and concurrent replay
+        env:
+          DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
+          REACHOUT_DISPOSABLE_DB: "true"
+        run: |
+          npm run db:migrate
+          npm run db:migrate
+          node tests/postgres.integration.mjs
+      - name: Rehearse durable stops with the cached PostgreSQL 17 image
+        env:
+          REACHOUT_DISPOSABLE_DB: "true"
+        run: node tests/records.postgres.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
