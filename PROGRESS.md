@@ -9,7 +9,7 @@
 - **Staff management** covers invitations, role changes and revocation.
 - **Privacy** keeps restricted fields out of the response and off the screen.
 
-[Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
+[Chat readiness](#chat-readiness) · [17 RAG subtasks](#phase-4-rag-subtasks) · [Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
 
 ## Phases
 

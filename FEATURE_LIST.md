@@ -1,6 +1,6 @@
 # ReachOut – Feature List
 
-[Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
+[Chat-ready employee](#chat-ready-employee) · [17 knowledge features](#72-business-knowledge) · [Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
 
 ## Built features by phase
 
