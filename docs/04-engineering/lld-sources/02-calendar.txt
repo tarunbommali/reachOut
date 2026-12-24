@@ -1,0 +1,332 @@
+## April 2023: Calendar Event Scheduling
+
+Type: Video · Length: 74 min 56 s
+
+### Lesson notes
+
+Designs a Google Calendar style app: booking events, notifications and client-generated event IDs that can clash between users. It covers normalizing the many-to-many users and events data, recurring events as blueprints with instances, and a cron expression with binary search to jump to a date.
+
+### Transcript
+
+Hey folks. Nishik, Japanese easily. What is Japanese easily stand for? Siddhant day. Oh, that's okay. Good morning order.
+
+Good morning. Good morning nishik. Nishik, sorry. ah You okay? It's a morning for you. So great.
+
+so Sunday morning. We have all gathered together to know more about Friday Saturday. Oh, yeah, yesterday was kind of like a holiday it sorry. I thought that today must be a Sunday. Amandeep you also with us awesome. We are oh, by the way before we just start off.
+
+Let me share this link in case you had any questions or you see the same questions come up here. This is the Slidell link that we usually take questions in but any any questions before we go for the slider ones nishay. Khamandi Sudan. How do you liking the course? We are adding more material to it. And also there are some.
+
+I think quality issues in terms of audio. Those are being fixed towards the end to lessons are. You know, we found that there they're not up to the mark. That's the reason why basically LEDs only with us all the folks who have purchased it only we have access to it. And on top of that we are currently it's in the editing process, but more content is being added for fundamentals of design patterns. and solid principles and I think Google Calendar is also on the way that's been there for a while we are to we should parts of it.
+
+But ha I asked you a question and then I only started answer so. Instead. Let me ask you. How's your day going? Mistake in fact, we were going to answer some of going sure. Yeah, it's the start of the study.
+
+I woke up for today. Food why yeah. suddenly my sleep broke up today. Oh God, what's going on? Because I'm proud issue or something or you just I don't know. All right, no issues.
+
+Then then it's fine as long as it sort of production. It's just If she's also it's okay audition the energy. Name Amy take that I mean fully massage. That it is a good day because you have one more day. Actually, there's some problem. I think this is from last time LD question from round two.
+
+Let me just see. one Any question that you have in mind? Otherwise, we can have a look at this if it's worth it we pick it up. What is this Barbies are orchestration services? This is a very original problem. Or we took this last time.
+
+Okay, so this is not dead so then slider let's you know ignore slider. Instead of whatever we have we can directly talk to each other or if you want to, you know, do tasting or personally message Zoom is always there. Let me open the Whiteboard. Is this something? On your mind that you would like to discuss or should I pick up a topic? which I think most of the folks who have the lowers and course want to talk about MSI one it's a nice name again.
+
+God of Kulkarni hey, good morning. Good morning, sir. ready going any of us in college currently? Yeah last year last semester. This is your last name is still. Yeah, you're doing a Masters or your no?
+
+No, that's just just Beat It. Oh, okay. Okay, that's nice. Is a you don't need to respond to this but displacement season already done. Yeah, yeah. I'm interning with an IT consultancy company political concerning company and I'm working as a data engineer.
+
+Well, okay do data Engineers need low level design and no. No, I I want to permit to the field over to the backend back. And yes. But that is interesting that it was it was by chance. I got the I got the offer from from the founders itself. He I lay it was for the political consultancy rule, but I asked for ask them for the technical rule so they offered me this.
+
+Okay, it's been around six to seven months. I'm interning there. Awesome, and this is a startup is it? Yeah, it's a startup. interesting fine, so guys because we we don't have a topic in mind. I think one of the things we can talk about is Google Calendar.
+
+Okay, and it'll be interesting to talk about this because it actually has some design patterns which are really mentioned or they're even you know, thought of Okay, Google Calendar just to give you a rough idea. Maybe you already had a calendar event for this meet if for example I had a calendar event integrated from interview ready. Short digression if you go to your profile right now. And you say you know in Zoom classes. I now want to miss another Zoom class. You can integrative Google Calendar.
+
+It takes only calendar permission. And at any time you can remove the talent access also in your Google apps. But the best thing about this is you don't miss any session you don't depend on the email which might go into spam all you know, you might forget it. So this is slightly better. You can always refuse and you know or not come for the class, but at least you'll get a reminder. okay, what we are going to try to do is we're going to look at the booking side.
+
+Okay offer. Google calendar event. So again to show you how it looks like you're all familiar, but you have a booking on a particular day a particular time. This booking can be made recurring so I can go over here and say that you know, I want to make this a recurring event monthly on the third Saturday. It has a starter in time that is obvious. But what else is that?
+
+folks can RSVP to it It has a description. It has certain metadata. Let's keep it at that right location. Should I get a notification or not? So notification is one thing. Let's note it down one by one book and event.
+
+the event has notifications set up some metadata around it. Okay, if you have the capability to other CP You have the concept of recurring events. Once again, I'll just push this up so that my hand writing in which and start an end time is pretty obvious anything else that you can see in the calendar which Would be interesting that is the concept of notifications. Okay public private even Public or private event? Okay. Pretty explain this plus what is the public kind of private eventually?
+
+Yeah from public even is an event where you put in a calendar, right? So people can see what event is that? But if you put a private event, whatever you name it though, people will see every other people see Okay. Okay, so there are some okay. So everyone can see your public events, but private events are just for you. So maybe just stand up is I don't know what to call a stand up.
+
+It's like partly public. Partly private. Okay. Also with that comes sharing a calendar. Permissions I think in general this is around permissions. Okay.
+
+Anything else that we have we can delete events. We can create event notes meeting. No taking notes, okay. where in this is the notes here so I'm not taking notes on if you create a event you create a event and you will have the option to have notes. That's good. Let me create an if you're not organizer here.
+
+but if you add you add someone okay, let me and my wife and now now you save now you save the event you will have that option. Now you have the meeting you don't have you don't I think your plan. Okay, so maybe for yeah, that's actually really good. That's a really interesting. Point, you know you for a for a Premium plan. What are the things you get so you might have subscriptions?
+
+right or plans like Google meet will let you record if you are on the Premium plan. Yeah, so, okay and you might have SSO you might have various other things if you can invite people to an event. So I think other CP will cover that but let's just note that down invite. users Okay, most important I think. show calendar events for a d range so I want to see all calendar events from for this week. So start time and time is given now show me all the events which have some sort of intersection or totally live within this range.
+
+Okay, these are roughly the things which will make a Google Calendar. or any calendar app of which we see booking an event is quite important Okay, without that our app won't make won't have any sense notifications. I'm going to not pick up this time because Let us assume this is safe. Sending an email or sending a SMS is let us assume. There's a difference service, which does that metadata again. This doesn't matter much we can assume that the client.
+
+Either takes a material and does something with it or if there are some specific things to be done. Like for example, I had a Google meet link. Okay. It seems like just a link just some text. So we let that go. RSVP let's see if we can pick this up.
+
+Okay, because this is basically let me show you the challenge with artistry. Let's say I decline. and I then clicks it. This and following events all the events or just this. So that's the challenge. What you're effectively doing is you are doing an update.
+
+on the Google Calendar Okay start. You can also. Change the metadata. From us I can make it India would make sense. But let's click on save it says this in following event. So updates can be recurring updates.
+
+So this part is kind of here. Events and creating recording events is nothing you can delete recording events. Also, you can delete from a particular point also, so this will be the major challenge. Public and private events again. We are not looking into that because it is mainly got to do with permissions. I read a paper recently.
+
+With Google uses for permission management authorization and authentication. It's called actually authorization only which is Zanzibar. Okay do check it out. So pretty useful paper. Zanzibar actually mean, I don't know but right. Why did Google name this?
+
+Zanzibar please. Don't ask me. I'll just share this with you on the chat. Do any of you read white papers? They are actually quite nice Or does it take too long? not I'm only was that you Or mine was that you yeah you read back papers.
+
+You know. It is useful. It is very dry, though. I also preferred reading logs on recently. I got to know that oh these guys actually give a lot of detail here. So Zanzibar is one you can check this out.
+
+Okay, but let us assume that that is taken care of notes. I'm not sure exactly what happens here. Is it like you know, is it like metadata man? It's like, you know meeting notes user can like put notes. It's not summary you can type notes. And is it shared like a Google Talk is here.
+
+I can share my screen and show it to you. sure, let us assume Bank weekly heat is like a Google doc, which is basically like a Metadata to that calendar event. It is linked. It is a Google doc only and okay. Okay, then perfect. Then ticket.
+
+Let us assume that notes is very similar to like a location. You can set up a Google meet just like that. There's a link to notes. Okay. Okay, that's good plans. Again.
+
+This is more on subscriptions we Won't be looking into this because it's not core to a Google Calendar thing. If you have free plan for everybody it is still fine. Google Calendar will still work SSO. Again. This is around authentication. So we are not going to look into this for now invite users to an event.
+
+This is part of just creating an event so This comes here. You get up show calendar events for a date range. This is again important. Okay, so we have just looking at maybe one two. three four requirements four major requirements of which some of them are trivial, you know creating an event should be Easy as long as you know how to create recurring or normal events. And then getting the number of events.
+
+Also, if you have figured out how to show recurring events should be easy. okay, so our major problem which is recurring events. Let's let's see how we can do that till now is everything making sense guys. I'll be on the same page. Okay. Okay, so the first thing we have to note is what are the We know the features all of these features are roughly around Services.
+
+Okay, and there is only one service that I'm looking at right now, which is the booking service. You might think of actors also in some cases actors make sense. Like I want to book a calendar event. I want to do something else, but here I'm looking at it from the server side. There's a booking service. And then a set of apis that we must expose.
+
+to meet these functionalities so firstly let's look at the API that we need for booking an event. So that is create. event and then you can have the details that you need for the event. So do you send the ID or should the backend system generate an ID and give it back to you? What would be this could be a interesting interview question also, what do you think should be send an ID of the event? Could be a random event random number from the system so that it does not cool.
+
+Like it can be a primary ID for identifying. Okay, but who would you like to generate this? ID. Would you like the server to generate it or would you like the client to generate it? The server that the Collision is very less. Okay.
+
+Anyone who thinks we should generate it using the client? There's some benefits and some drawbacks of both one is if you have the server generated, usually it makes sense because if us. If event is created then only then is it assigned an ID. Another thing is the client doesn't need to remember, you know, that this event has this ID it becomes it becomes simple to some extent. It doesn't need to see that, you know, are there any clashes between ideas you created an ID? Let's say one two, three and somebody else and the same time created the same ID 123 both of you are trying to clash with the same event.
+
+So what if this overrides right? What if it says get? So there are some problems here if the client creates an event, there's some benefits also of the client creating an event if it says create ID one two, three event, and then it again, you know, I didn't get acknowledgment. So it says create one two, three again. The server knows that the same event has already been created. So I don't need to recreate it.
+
+Okay, so there is a sense of identity here. If the client is sending events. By itself, the idea is by itself. If the client is not sending they went IDs you might have duplication of the same event. Because it has start time and end time is not unique enough metadata is not unique enough. Nothing is unique except IDs.
+
+Okay. So what would you choose? for Google Calendar Would you be okay with duplicate events being created or would you be okay with? Yeah, what religious would you go for a server side event, which basically means that there will be no duplicates created. But how would you avoid Clash? Things are client.
+
+So that I create the same idea. So if that happens do we override? the event because exactly because of that because the problem let's say I created a meeting and invited to people and somebody else created a meeting and give the same ID. So my meeting will be overwritten by that. right So my meeting will be deleted and that meeting you created. you could update you could also say that I already have This event the one that you're trying to create I already have it is just send it 200 okay or two or four no content.
+
+There is one problem one fundamental and I think okay. Let's let's talk about this. Yeah, this would be a problem, right? The same ID was independently created by two clients. How likely is this I think one thing can be can create its uniqueness and let's say by and do let's say if user gives an ID. I in the system.
+
+I store ID underscore the email that will be and that we know we can always check for duplication using that. Okay. So you are attaching user ID to this and then saying that you know, this is another random. A unique team. So whenever I send it to the server the server says that yeah sure because for this user this key is going to be unique. Yeah, let us.
+
+Okay now, I'll push it a little more which will stop making sense very soon, which is what if there is a clash of this event and another user event that the same user at created. So on Friday you created an event one two, three and on Saturday also. The same event got created one two, three the same idea on the client. Let's just say that the chance of this is really low. Yeah, because that was a smart idea by the way Bank you added user ID along with that you could have added timestamp also, thank you. Yeah, which kind of finishes of the problem Yeah, oh timestamp of creating this request.
+
+Okay, you have a look at snowflake. if you guys get the time snowflake is a an ID generator, so please actually a company but they have a they have a ID generator, but it's a blog post or a white paper. I'm not really sure. This must be it. Yeah. Simple Wikipedia link.
+
+I read it from here makes a lot of sense. I've read a Blog also from Twitter, I think. The idea is pretty simple. Just like Mike said start assigning attributes to the IDS so that there is no chance of conflict. So what they do is they and machine IDs they add the Unix time. So here is the machine idea right Unix time is also there and then they have something else also, okay.
+
+Last 12 it's the code to also. It's not written in stone that you have to use this but machine ID and timestamp is very useful because if two IDs have the same timestamp at least they are differentiated by machine. So you can you know machine IDs randomly assigned. So anyone will come on top, but that's okay. Same timestamp. You are you're just making sure that there's no Collision.
+
+But in times then there is one problem, right? How will you know that let's say I'm updating the event how will you know that this event exists from before from the ID? If you're updating the event, let's say I'm yeah, let's say I created the event on Friday and the timestamp was a fighting and I'm getting a rental Monday. The timestamp has changed. How would I know that existing event already exists when you created the event on Friday the timestamp of Friday local time. It was sent in the I and so when you're making it okay to that same event that same event.
+
+Yeah. so A little bit of a digression but we are we are now back. We know that little bit around IDs. Should you go for sorry we were creating an event. and so the likelihood of two calendar events having the same IDs zero now you are going to create unique IDs every time. Okay, that's great.
+
+Okay create event is just this you have a bunch of parameters start time in time metadata and an idea you can create this on the server also. There's no problem. You will have duplicate events then. Okay, this is one part. What else? Notifications metadata, we don't look into that RSVP is just update.
+
+So the idea of a recurring event is possible here. Okay show calendar events for a date range. So showing calendar events will have I'm sorry. I need to get rid of this part. Yeah. Get events.
+
+for a dating so start time And anytime apologies for the handwriting my friend is slipping a little bit. But if you have any doubts, let me know get events start time and time. It's that simple and API for a particular user. So let's add the user also. We can also assume that all of these apis take a user who is the user who's doing the action? Because you want to authenticate and authorize them.
+
+Okay. What else are we missing any API? But from recurring events invite users to an event that is part of booking only. Update an event, okay. Take an event you can add users. Or creating an event also would have the set of users yourself.
+
+Okay. Anything about an event can be updated the name the description anything? The only thing is that the ID is going to remain the same. Anything else that we can see here? We are assuming that the Reckoning type of event is mentioned by creating an event and if you are going to update a record event, that is also going to be visible through ID. Okay, just three simple apis.
+
+I've been agreement here or do you see any other apis also? Is everyone on the same page here? Awesome, okay. Anyone having any doubt? any questions Fine. Okay, so we can create events get events and update events.
+
+None of these are possible. If you are not thinking about how are you going to handle recording events also because you can go ahead and create a simple event. You can get simple events. And update simple events. Those are trivial, right? All you're doing is you have a database I'll just Show you what that will mean.
+
+It's an ID Okay, and this will be the event data. And you will have a start time and end time. so start and end and if I say create an event, this is going to be a single entry. In this table, if I say get me all the events from a start time to an end time. All you have to do is go to the First Column of start time right you can have index on top of it and you can say get me all the events starting in this range. So I have given you a range of start time.
+
+and end time here you're going to get all the events which have in between relation of start and in. And then you're just going to return that to the client right for this user start in an events. Get me those. Is it making sense guys? There's one challenge here, but is it making sense till now? okay one the small challenge here is that hey, you know God of created the event but mayank was invited Avinash was invited right so how do you Take the users who have been invited, but who I'm not created.
+
+So you need some sort of participant information here. Okay. Why am I going for this? Why didn't I just store the number of participants here? You have basically multiple options one is store the participants for each event in the event table. Another one is you can have a user table which says that which all events.
+
+Are they joining? one column of events and finally, you have a third option which I want to hear from you what that is, so What would make more sense? option money to use that which user ID related to event ID Okay. so would that be option one two or three? or third one, okay. Why would you go for that?
+
+Would you then so from this table? You can easily pitch which users per user which events even to or for an event which were the users. Okay, yeah. you can but I mean so it to clarify my accusing that I want to find out. Which users belong to a particular event, so why shouldn't we go for this? I don't even need to do some sort of inner join or anything.
+
+I can just say that for this event. All of these are the parts. They'll not get their data. You'll not get their data, but you you need that. So let's look at the access pattern here. We are saying that get events for a particular user.
+
+Which which are the which are the participants in that event to know you want you just don't want the number you want. Let's say the email ID or something like that. Okay. Okay. You want to email IDs of these users? So what if I store the user IDs or what if I store the user email IDs?
+
+Yeah, I think you're on the right track. Anyone else also wants to try what's what's wrong with storing. Participant information or in the table, but it's not wrong as such. Okay. Shaman is saying normalization or duplicacy. Okay.
+
+Normalization is a problem. Yeah, but or duplication yes, I agree. Why would the normalized views or duplicate C via problem? Firstly where is the duplication right for one event? You have all the parts Sprints who belong to that? Event, so there is no duplication.
+
+It is not normalized. Correct. Normalize meaning that one column or rather one rule should have only one entry. for a particular column Okay, here we are storing and array of users. Why would normalization help us here? Take a minute think this through this might help.
+
+We have a situation where multiple users can join the same event. And multiple events can be joined by one user. So basically an M cross n relationship. Okay. one disadvantage of actually storing Data like this or like this? Vinash got off my s***.
+
+I'm calling out names now. But thanks for every user. You don't every user doesn't join the meeting. So you have a lot of columns empty. Every user does not join the meeting. So you have a lot of columns empty lot of rows empty.
+
+Sorry the road a lot of those empty where here in the first option. Second one second. One second one. Okay, they don't join the Right, but they belong to them they belong I mean they should see them and if they say he, you know, give me the events from this timestamp to this timestamp, then we should be able to give it to them. Okay, here's an interesting thing if you have think of it like a graph. In a graph you have a user and you have any Bank?
+
+And you have like many many events. And you have many many users. These users are linked to events the same user might be part of multiple events the same event might be having multiple users. Okay. What would be the best way to represent this graph is a question depending on what are the access patterns that you have? So, how are you going to use this graph?
+
+I want to find out. All the events that a person that a user goes to but sometimes I also want all the users who are for a particular event. So that both types of queries here. I can store. If there was only one type of query option to then it would make sense to store all events here. In the user table, I'll tell you why it may not make total sense also, but yeah it it would be a valid argument.
+
+if the only type of query I would make is get me all the participants for a event then storing it here would make sense. But because I have both types of queries firstly. so I have a complex or sis patterns But I just say two-way access packets here. Both sides of the relationship. I have this, you know access that is needed. The second thing is there may be some information to be stored in the relation itself.
+
+When did the person join them? Are they saying yes to the event? Is there some information that is to be stored in the relation itself? Is this making sense? So if I have this table, then I can store. that user 123 joined event 456 at timestamp Monday The other person on Monday 10 they were very punctual the other person joined the stand up at 10 or 5.
+
+If I really want to store this I can store it but it won't make sense for me to store it in the events table nor in in participants in this column. It is a thing that is particular to a relation. Okay, I can also have a full I can have a state over here join. You know Skip meeting. All that stuff can be stored here. So.
+
+if there is any relation information to store then I can go purpose. This is two way. access pattern and finally, what else is that? If you're going to store a lot of data in one column. Effectively storing like multiple rows in a single row, right? The problem is a you might be storing irrelevant data.
+
+50 years ago. I was part of an event or not even 50 years like Two months ago. I was part of an event. Do I need it in my user table column? No. I don't need it.
+
+So that is a problem irrelevant data might be stored and it just makes the table bloated. It makes it pretty big. You don't always need participant information when you are asking for a user table a person wants to make a profile update, right? They want to change their profile picture. Let's say so they want to change the url of the profile picture. Now.
+
+You took a lock on the road. Everybody who's waiting for, you know, making a change to the event will now wait on that user till they have made a profile picture change. Is this making sense guys? You might have contention in data. You might have multiple problems if you keep. unnecessary data in the same place Okay, so we went for option number three, which was you know a nice denormalized view.
+
+Of user ID and event ID now, you can tell who all are the parts spends also for an event great job done. Not really. We now have a way to create update and get simple events not recurring months. Simple events. Let's start times and times clearly defined you can connect with all the users who belong to that event, you know you so let me let me take the let me take the exact query get events for a particular user start time and time. I'm going to come to the event table.
+
+I'm going to say that give me all the events. For this user right? So the query will be something like select event ID from participants this is the table number three, okay. inner join What is the name should we name it event? So I'll just on event.id equal to party This is called give it an earliest p. dot event ID okay what this has done right now is the same event ID will be sent back where this is the important clause.
+
+P dot user ID equal to whatever input you give whichever user is actually making this query. so user okay, and of course you can have some more also and event dot timestamp start time greater than You give an input in the API of start time and time we will start. and event Dot start time. less than the input and roughly this will be the query. We're all on the same page guys. This is for a simple event.
+
+No recurrence nothing. This is how you will be modeling the DB and the queries. But you should be able to get all events that. belong to a particular user Okay, great. So. Let's now go for the complex one, which is Reckoning events.
+
+Can you think of the problems with the recurring event before we go to a solution? What would be the possible issues? You have an event. Now there is a concept of recurring event though you have let's say event ID one. This is on a Friday. At 9:00 am.
+
+You want to recording event? Let's say daily recording. the different types of recording monthly and so on. If you want daily, then this will be two. Saturday 9:00 am At same time the time is kept the same. What are the problems how do you make this possible?
+
+Let's start with this simple ones. Let's go for how can you even handle how much Gap you should keep. Monthly daily yearly. Twice or maybe first Friday of every month. Like we have the zoom class. I clearly tell Google Calendar have it on the third Saturday of every month you can see here.
+
+This is the third Saturday first 850. So how does Google Calendar do this? What can it use? for this time Delta calculator the core part of computer science Anyone worked on a recurring job? Non-job Channel. Yeah, perfect.
+
+so prawn jobs would work Specifically here, what will you say you call it a chronic expression Maybe? Two days later every day every five minutes like that. You can set things up. Google can make it more, you know finite it can say that I'll only allow To mention the day Sunday Saturday Monday daily, maybe monthly and so on so subset of The Chronic Expressions. I'll allow That's fine. So you can store it as a chronic special.
+
+Okay, we have found a way to. Express the Delta between two recurring events Now, how would you store this? this six of us and let us say that we are in a team. We are designing Google Calendar. How do we do this? We get a requirement that you know people need recording events.
+
+They can't think every time K over. Let me create another event to stand up happens every day. This is too tedious. But sometimes somebody Skips a stand up some stand-up is canceled right some holiday came up. So how do you allow a person to create an event which is acting this is the engineering requirement we get. How do we go about doing this what kind of data structure will use for this?
+
+That sits only on week this so this is Thursday. Any ideas Mike Ashman? Okay, hashmah. So how what would you store in the hash mark as a key? And I think he will be the meeting ID and value will be let's say Map of where list of which days or something like that? Okay, so key will be the event ID which event ID this one or this one or this one?
+
+Okay. When you mentioned would be like a like a list. Okay, this is another interesting. idea But it will not store but let's say I don't want to do a first third Friday that would. something of so on Friday you want to cancel it? Yeah, okay, it popped out in the list.
+
+It could be popped out of the list. Okay? English yes hosting link list for searching Link, I mean this is a sting like list for this. I think yeah, we are just looking at English. Is it possible? Okay, I'll give you another problem.
+
+Because life is too easy. If I say daily. Yeah on a weekday daily. I want this when am I going to stop? I'm going to stop. Yeah, and you're in okay.
+
+Why you're in if I want to see? One yeah. Okay. Yeah. Okay. I actually get your point.
+
+That's a good point man. You're saying that if I hit the API and I say that you know. On 2020 seven, what are the days that I'll be busy? Then? Google will be like, let's see if you survive that long. They'll be more like, you know, my API goes up to 2024 now on one year Max.
+
+Yeah, so that would be a reasonable limitation to have. how long do you want to book the calendar, but I can show you this bet I have with a friend of mine that I will because I'm a I have set up a Google Calendar reminder for 50 years later. We said that you are I told him his health choices are not good. So I said I'll live longer and I'll be fitter 50 years later when we meet. I'll tell you who's the king. So Google has actually stored that event.
+
+Okay. So there's a problem. It seems like Google does not care about. the timestamp when I mean, it doesn't give you a you know, you can store only up to this time a limited. Yeah, there's no upper limit. So the whole point of if that happens then you know storing these recording events is just not an option.
+
+It's infinite. Or it is so large that it will be infeasible to store that much in memory. So all sorts of data structures, which are storing the events may not work instead. These data structures have to start storing something else. What could that be? Linked to the original level.
+
+Yeah, that's a good idea. Okay lead to the original event. Okay. Okay. So there's this event. Yeah.
+
+but if I say that let's say I go five years in the future. I press the right button on Google Calendar a lot and I say that get me the events from this data this day. There are some recording events, which will pop in here. Should pop in here. How do I get these events? What about changing the states in?
+
+After the daily job is done. which state changing the like the event IDM might be the same but country do changing the state like it's Friday event. Huh? So next event is on Monday. Same we are updating the same event on and on. So let's say there is a event on just to class understand the shake your using that let's say there's a event on Thursday.
+
+I said Friday being Friday. Okay. Okay, and then Monday if I say that updated change the description from Monday onwards we are having a new beginning. Is that the question? Oh, I'm sorry. I probably didn't understand.
+
+Could you describe that again? Even I don't understand what I'm saying. That's I think I think it's a doubly linked list. Okay, doubling list. Okay, what would that W English content? Actually, it could work.
+
+Yeah. Okay. So why I'm saying a WWE because let's say you create a recurring event, right? And then if you want to update that event you both get the option update this event update this and following events update all events. Yeah. So then the direction is buy Direction you want to go this direction something you want to put this direction so still events so events which are already finished.
+
+Yeah this all events. Huh? Okay, A W English the problem again becomes that you know if you have had some past events. Which are one year ago? Do you want to make updates to all of them? Maybe you had 300 such events?
+
+Because happening every day every day. You going to the gym, let's say you set up as a reminder. So everyday used to go to the gym. Now. You said many update Kar do Mera location change. Okay.
+
+I'm now in Hyderabad. So what happens now you go and make 300 updates on the back. you could but can there be something a little more efficient? think in terms of Uh, what is the relation between a class and an object? Let's look at an event and then instance of an event in the same way. If you look at this.
+
+first Thursday 9am the details of the event are not very important, but the blueprint is quite important. what we are seeing is here's the blueprint on the first instance This is a metadata, which is not going to change. This is the timestamp. And there is a unique ID that we can assign to this blueprint. Okay. The first time is going to be on Thursday.
+
+And there is no end time. That's all I did. Okay. I did not put a link list point to your saying the Friday could be here any. When five years later I say give me the events which are from our timestamp start to end. I'm going to be looking at recording events.
+
+Which extend into infinity or at least five years from now? And I'm going to be picking up. I'm going to be basically generating the events in the server. And returning them as a response. Okay generating them how because I'm going to see that. Oh, there's a daily event.
+
+Which stretches to Infinity? So in this time range, when are those daily events occurring? Figure that out or figure out the first daily event which occurs and the others you can generate by using a difference right The Chronic expression. I'll take the example. This was Thursday right starting from let's say So today's Saturday, right? Let's say it's starting from Saturday.
+
+So it went on five years later again. It should be happening daily. So I say what is the Delta between two events one day? Okay. I got that. What is the first event that is occurring in this date range?
+
+We have to find that out somehow. Okay, if you are able to find that out is it is it true that we can generate the events and return it to the client from the server? But won't you see when you see a calendar? They are recurring events. Are they not actually events or they are just a placeholder. if they were actually events, then you would need a tremendous amount of memory and time for any small update that you would make would result in.
+
+of hundreds of updates not only hundreds of updates. If you say, you know, you want to add a few more users. Then all of those events would have individual all of those users being added to them. That would require thousands of the participant table. Yeah, but when you have recurring events, you can go to any of the day and just you have the meat link. You can and that yeah that instant.
+
+Absolutely you do you have the meetings being generated automatically. Yeah. but there's a problem like If you say give me the meeting link for a recurring event, does it change? For every like any event. Maybe not. I think the same thing it may not even generated too far in the future.
+
+right So, why are we going for this? Why? Why aren't we just you know, like you said Mike it makes life easy. If you can just create them. It's the problem. Is that only events to create.
+
+And it might take logs on events that other people are trying to update. It's it's going to cost you a lot memory processing everything. So having a blueprint will be easier. The the events then become instances of this blueprint. There's still a challenge because but we'll get to that in a minute. Shaman is saying trees because root will be the parent event.
+
+even in a tree the problem is you have to store that. And whenever you're making any update, you still have to make the updates to those events. If I say from today onwards, you know instead of having a Google meet link. I'll add a zoom calendar link. hundreds of events to get updated send a notification to all these folks. Will I send a hundred notifications?
+
+So just one notifications saying that you know, this entire recurrence has been updated. one Okay, so great. We have this in mind. Which means? At a high level. I'm not writing the code for this but at a high level we should be able to create events.
+
+And we should be able to get events, but there is one big challenge which is still the meaning. How do you update a recurring event? Creating a recurring event ticket, you know, I create a blueprint. Which does my job anytime a person says get me they went from timestamp to timestamp. I'm going to recreate those event instances for that. date range So this part?
+
+Is let's say you have to still write the code for this but it is understood. What about update event. How do you update everything? let's say you have an event here which says it starts on a Thursday. and 9 am And you know you have some description. And you have a set of users also that you're inviting.
+
+Now you change this slightly you say? Make it 10 am from Tomorrow onwards. Everyone is sleepy. Like resume class, you know, what if we make it 10 am then the same thing will happen right? Somehow Google needs to know that this has changed from Friday. This recording event has changed and moving forward.
+
+It's always going to be 108. If you make a change to the blueprint, then the original events all change. So maybe that is not. allowed what do you need to do? You can't store all events because this might be Infinity long. So you probably are going to be storing a blueprint.
+
+We are nearly there. We are. Very close. What would you do to make another? Create another play. Yes, well, that's correct.
+
+You can create another blueprint. So you have a blueprint here which has some sort of there was a start time for every blueprint. We now realize that then maybe end also to everybody. So you can end it here. This would be the last event you can. You know if there's an end time.
+
+Then you set it over here. This kills the blueprint. Now if you do a get events for some date range in future, then this blueprint will no longer work. You can now create a new blueprint which says it starts on Friday. And it goes on till Infinity. So if you do a get events in future you get these recording events.
+
+That's the basic idea every time there's an update. You create a new blueprint and you update the existing blueprint. One interesting thing is if it's happening monthly. And you're seeing weekly so you do a get events for a particular week. And maybe it's happening on the first of every week. You did a great event for second to fifth.
+
+You should not see any event in there. This this has more to do with how do you generate the events? Logically, you have to see the start time. And then, you know, let's talk about that in a minute. But is this part making sense? Just ignore this part get events.
+
+Is this part making sense that you have to split it into two blueprints? Okay, awesome. If you split it into two blueprints, you can update the description. You can update users you can update time. Everything is possible. Okay, sometimes you know there is just one day when I want to say let's have it at 10 in you know, Friday here.
+
+We should all the team should meet together at 10 am every other day. I wanted a nine year. So you're going like this. This was also 9mm. You came along and you said just this event, please just change this. What will you do here?
+
+There is a blueprint which is generating events. got all of you know all of the events for this recurrence, but I want only one update in that. records to to explain this with an example I come here. Which is just update this event, right if I go over here. and I say Dev stand up I want to change this event and I do something let's say now. Look at this.
+
+It says just this event. Design following events. We have cracked we create a new blueprint. What about this? Again, we are pretty close. This actually is pretty simple.
+
+Anything of what's going to happen if there is an update? for a single instance learning the blueprint and then getting that yeah. Take this blueprint. Make it end here. Start a new blueprint from here the same blueprint the Clone. And you hit the nail on the head clone is exactly the word we are looking at.
+
+It start a new blueprint from here. Only the start time changed and this one is the updated event. So will you store what will you store? instead of blueprint with a single limit start time and time will be here. It so three blueprints got created one was a clone of the original and one was a new. blueprint the design pattern that you're looking for.
+
+to make this happen It's called prototype. It's a creational design pattern. This any with the chapter is coming in the low level design course, it'll be edited and animated but prototype is basically the design pattern which will help you create a clone efficiently. You're also seeing that when there's an update. Usually you don't send everything. You don't say that you know, this is the use of this is the Metadata, you just send the things that need to be updated and those get added so you might think of a builder also there.
+
+So to create the pressure blueprint. Builder something that you I'm just mentioning the design patterns will be talking about them in the lesson also, and on top of that, of course, you can go and read about them yourself. So it's always good to have multiple sources. Okay, so is this part making sense? We can now update events. Update recurring events also.
+
+Any drawback you see here any problem? This is one final piece to the puzzle. I said that let's go five years in the future and let us say from second to fifth of April 2024. I want to find Reckoning events. Okay, and this is I have a recording event which is not daily but monthly. But let me let me make it more interesting.
+
+Let us say from second to 9th I have this event. And there is a weekly event that I have. Okay, which is occurring on the first April? 8th April and plus 7. What do we get 15 people? I have asked for second to 9th April.
+
+How do we generate these events on the fly to get them on the client? Is this making sense guys? Basically, I went into the future one year I hit the right button on Google Calendar a lot. Then I came to this week second to ninth April. I then said. Tell me all the events that I have here.
+
+So the server should go and pick up which event from from these three. wait one eight one, so The eighth event should be picked up. How does the server do that? Efficiently? There might be hundreds of events go through if I linearly start generating an event still 2024 that will be a lot of events that have to create again. This is not very efficient.
+
+So in terms of efficiency what we're going to do here, how do you go to 80 April in one go or you know quickly? You're currently on eighth. April 15th April how do you get to 8 April quickly? If you do a day, this is not a daily event. It's a weekly event. So maybe from 15th year jumping one by one.
+
+Seven Days Seven Days Seven Days 365 by 7 is going to be 52 iterations. If I push it to the Future, it'll be hundreds of it wishes. Can you reduce that? If you buy any research, yeah binary search would help. You have a crown expression currently. Maybe it's not satisfying it 15 day April.
+
+You see the next point that you can go to. And then a binary search. Are you talking about exponential jumping? Is that also Bank what you're talking about? Here so in the we know the such space like yeah, you know the search space then we can we can shorten our search space By by the query that user has done. right, so you are at this starting point.
+
+And you have to get to this. range Which is the query range query starting point again? Now you can jump at a rate of seven. All you can start jumping at 7 14 28 and so on till you Either overshoot or hit the query range. Once you're in the query range, you know that, you know, you have to you have to just give the events from here go backwards and go forwards. again, I'm leaving a lot of this to I'm not looking at the implementation here.
+
+But once you're here, what we did is we talked about. binary search or exponential but you went ahead. at a rate of two four eight sixteen the reason I'm being this up again is because in low level design some sort of algorithm also helps especially for a little bit on the senior position. You have to make certain things efficient. You could store it in a hash map. Right all the calendar events.
+
+We didn't choose that we went for a blueprint because that's more efficient. You could go linearly, but we didn't do that we did by research because that's more efficient. So overall this would be how you would Find the events that are needed for a particular range. Is this making sense guys? I I know I breathe through it very quickly, but overall is it making sense? Yeah.
+
+Okay, okay. They shake my aunt have said yes. Okay, great. Anyone with any doubt siddhant Suraj any doubts any questions? I joined a little late. So I'm like still trying to catch up.
+
+Okay. Okay, you get the recording of this session which could help? You know, maybe some things are out of context, or maybe we have already touched on that little earlier. So Siddhant what about you? Is it making sense? Hunt is He's too embarrassed to tell me.
+
+Directly that you know, what were you talking about? What events? Unable to unmute it's clear for me. Okay, great. Great. Awesome guys any any questions that you have that we should pick up right now.
+
+Like I said, it will be added to the to the video lessons also with probably better editing but the core concept of Google Calendar is not storing the events or thinking about you know how you're going to get participants here. The the core problem is the records. If you can describe that and if you can break that. Into something like, you know, the relationship between objects and classes that really helps. You thought of a blueprint so that is one level higher. Also, when you're you know coming up with trade-offs, there are certain design trade-offs that we made here.
+
+We went for option number three, all of us agreed that option number three is the best but being able to iterate or articulate why you're going for that is again going to help. Then there are some API design decisions that we might end up making here. The API design is very flimsy. I did not dive into it, but there are ways in which you can describe. Why is this parameter needed? What exactly am I intending to do with either passing an idea or not passing an ID?
+
+Is a metadata or the start time and time, you know, how are you going to send that? These are considerations that you want to look into? that you want to You know deep dive into. and finally, of course, if you know certain design patterns it helps the logic is Hard to get but if you are able to break down the problem and then certain parts of logic become obvious. So if you already know about the relationships between the objects and classes and you're able to extend that if you're able to use certain design patterns to make your life easier. Go ahead do it.
+
+That was a lot of you know Gan over here, but it actually helps if you try to do it without design patterns you will. Take a lot longer and you'll make many more mistakes than you would with design patterns. Because I have tried it. So I know it without design patterns it gets messed up. Okay. Okay, folks.
+
+Let's then catch up next time. It was awesome speaking to you about. A rather complex problem of Google Calendar, and it's good to have you all, you know here discussing and you came up with some points that I didn't think of. So, thank you for that. Thanks. Again.
+
+Thanks nishik. Thanks man. God of And Suraj you all were very participative. So, thank you. Have a great day. Take care.
+
+Bye. You right. Thank you. you awesome
+
