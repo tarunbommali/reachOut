@@ -1,0 +1,17 @@
+{
+  "name": "@reachout/fixtures",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@reachout/domain": "*",
+    "@reachout/contracts": "*"
+  },
+  "devDependencies": {}
+}

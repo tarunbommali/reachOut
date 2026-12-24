@@ -1,0 +1,23 @@
+{
+  "name": "@reachout/db",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@reachout/domain": "*",
+    "pg": "^8.16.0",
+    "kysely": "^0.28.8",
+    "@reachout/config": "*",
+    "@reachout/contracts": "*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.local-stops/
+.local-employees/
+.local-employees-init-*/
+.local-stops-drill-*/
+*.log
+.DS_Store

@@ -1,0 +1,19 @@
+name: reachout-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: reachout_local
+      POSTGRES_USER: reachout
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reachout -d reachout_local"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:
