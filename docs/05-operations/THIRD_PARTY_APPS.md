@@ -18,7 +18,7 @@
 | [1 · Hosting and recovery](#phase-1) | [AWS Lightsail](https://aws.amazon.com/lightsail/pricing/) Mumbai, encrypted managed PostgreSQL, Secrets Manager, CloudWatch, GitHub Actions and encrypted Amazon SQS with a dead-letter queue. Use Docker Compose and Caddy. | Consider EC2 and RDS when capacity or availability justifies moving. Keep independent stop evidence. [SQS delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) may repeat. |
 | [2 · AI employee management](#phase-2) | ReachOut and PostgreSQL | Save business drafts without a phone line, AI key or paid plan. |
 | [3 · LLM and text chat](#phase-3) | Approved text LLM via a provider adapter | Test streaming, language support, privacy, timeouts, tokens and cost before adding speech. |
-| [4 · Knowledge base and RAG](#phase-4) | Private document storage and PostgreSQL search | Measure search quality first. Evaluate embeddings and pgvector when needed. Require citations, expiry and tenant filters. |
+| [4 · Knowledge base and RAG](#phase-4) | Private S3-compatible storage and PostgreSQL search | Measure search quality first. Evaluate embeddings and pgvector when needed. Require citations, expiry and tenant filters. |
 | [5 · Tool calling and actions](#phase-5) | ReachOut backend tools | Allow named operations only. Check permissions, confirmation, retries and receipts. |
 | [6 · Connectors, plugins and MCP](#phase-6) | Google Calendar, one pilot CRM and reviewed MCP tools | Use isolated credentials, limited grants, field mappings, revocation and failure checks. No public marketplace. |
 | [7 · Agentic RAG and memory](#phase-7) | Existing model, approved retrieval and live tools | Bound context, calls, time and cost. Clear personal data on speaker change. |
@@ -77,7 +77,9 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 ### Phase 4
 
-**Knowledge.** Start with private files and PostgreSQL search. Restrict storage access to the indexing service. Approve the source, audience and retention before sending text to an embedding service. Budget for storage, parsing, indexing and changed documents. Only add a vector service after retrieval tests justify it.
+**Knowledge.** Use private local files for development and a private S3-compatible store for originals and snapshots in production. Give the worker only the required storage rights. Store extracted text, indexes and source permissions in PostgreSQL. Check authenticated access and retention before any external processing.
+
+**Optional processing.** Use approved OCR for scans. For embeddings, compare one managed multilingual model against the [text baseline](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment). Operations verifies a restricted service credential, supported region, retention and billing. Platform Admin approves the model revision. Verify pgvector support with the database host before enabling vectors. Keep Qdrant optional. Track storage, pages, input volume and retrieval costs under [F05E](../../PROGRESS.md#phase-4-rag-subtasks).
 
 ### Phase 5
 

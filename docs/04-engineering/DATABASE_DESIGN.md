@@ -13,7 +13,7 @@
 | [1 · Business foundation](../../PROGRESS.md#phase-1) | Email OTP, authenticator enrollment, MFA recovery, invitation and import limits, email delivery evidence, provider selections, staff reasons, lead sources and purposes, platform language catalog, business choices and default, business setup, memberships, sessions, staff recovery, suspension and audit history. Preserve scoped permission, refusals, stops, independent restoration reviews, task transfers, attempt expiry, customer corrections, privacy decisions, enquiry closure and import receipts. Keep one active enquiry per person and offer without losing earlier closed enquiries. CSV preview creates no leads. Index the scoped pipeline and timeline. Derive the dashboard from saved work. |
 | [2 · AI employee management](../../PROGRESS.md#phase-2) | [Employee identity](#saved-employee-configurations), business, creator, original hire, fixed mode, draft status, current configuration and numbered revisions. |
 | [3 · LLM and text chat](../../PROGRESS.md#phase-3) | Test conversation, employee revision, model version, ordered turns, language, time, token counts, internal cost and retention deadline. |
-| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Source, approval, content version, audience, language, effective dates, indexing job, chunk ID, heading, fingerprint and optional embedding model version. Store private files separately. |
+| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | [Business library](#phase-4-knowledge-storage), employee grants, private files, approved document versions, indexing jobs, searchable passages, optional vectors and citations. |
 | [5 · Tool calling and actions](../../PROGRESS.md#phase-5) | Tool schema, employee grant, proposed action, confirmation, idempotency key, staff coverage, receipt and unresolved result. |
 | [6 · Connectors, plugins and MCP](../../PROGRESS.md#phase-6) | Business connection, adapter version, secret reference, allowed operations, external record mapping, grant revocation and receipt. No credentials in drafts. |
 | [7 · Agentic RAG and memory](../../PROGRESS.md#phase-7) | Verified context scope, purpose, expiring summary, captured answer and action references. Never use a phone match alone as identity. |
@@ -446,6 +446,46 @@ For business tables use the [composite keys](#31-core-schema-by-workflow) throug
 
 **Existing records.** In a future migration map the local source accounts, Demo and Fees objectives and reason labels to stable choices in their original business. Keep original source keys, historical wording and receipt identities. Send ambiguous matches to review. Confirm old totals, restrictions, caller promises and billing records remain unchanged.
 
+## Phase 4 knowledge storage
+
+**F05E · Proposed PostgreSQL design.** [Current employee training](#saved-employee-configurations) stores entries within each employee draft. A PDF name or URL has no extracted content. Keep the existing migration history unchanged. The [target ER diagram](#101-core-er-diagram) and [business relationships](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) support one shared library per business for [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
+
+### Storage boundaries
+
+| Content | Store | Reason |
+|---|---|---|
+| Original PDF, Word or approved import file and web snapshot | Private S3-compatible objects in production. Use a private local file store for development. | Keep one immutable object per business and content hash. Save an opaque key and checksum in PostgreSQL. Never store public file links or provider secrets in passages. |
+| FAQ, note, approved page address, extracted text and page structure | PostgreSQL | Keep readable text, location, language, source and review history even when changing the search model. |
+| Search passages and vectors | PostgreSQL full-text search and, when evaluated, pgvector | One passage can be shared by several employees. A separate vector table permits a replacement model to be tested beside the current one. |
+| Prices, inventory, lead details, payment and booking state | Authoritative records and permission-checked tools | Refresh live values at the time of the request. Do not index a customer list or rely on a historical snapshot for a commitment. |
+
+### Target keys and indexes
+
+Use the existing business key type. Below, B means `business_id`. Each business table has an opaque ID, primary key (B, id) and timestamps. Every reference to another business record includes B. Add matching unique parent keys for the wider foreign keys below. Use `timestamptz` for times, checks for valid date ranges and nonnegative counters, and bounded enums for states. Index foreign keys in access order. The model catalog is platform-wide and contains no customer data.
+
+| Record | Required fields and links | Uniqueness and access paths |
+|---|---|---|
+| `knowledge_sources` | Owner membership FK, kind, title, language, audience, state, origin URL when applicable, allowed hosts, exclusions, page and depth limits, schedule, last successful refresh, retention policy | Index (B, state, kind), (B, owner_id) and active next refresh time. Keep crawl settings within platform limits. |
+| `knowledge_documents` | Source FK, stable file, entry or canonical page key, title, disabled time | Unique (B, source_id, document_key). A website groups pages under one source. |
+| `document_versions` | Document FK, revision, private object key if needed, checksum, extracted text, parser version, language, audience, effective interval, processing state, review decision, reviewer membership FK, decision time and withdrawal time | Unique (B, document_id, revision). Index (B, document_id, review_state, valid_from). Keep content immutable. Record review and withdrawal events in the audit history. |
+| `employee_knowledge_access` | Employee, employee release, source and approving membership FKs, allowed audience, grant and revocation times | Match (B, employee_id, release_id) to the same employee’s `knowledge_versions` row. One active grant per (B, employee_id, release_id, source_id). Index (B, source_id) for revocation. |
+| `release_documents` | Grant FK and pinned document version FK with source and document IDs | Match (B, grant_id, source_id), (B, source_id, document_id) and (B, document_id, version_id) to their respective parents. Unique (B, grant_id, document_id). Adding a new page or version requires a reviewed selection. |
+| `knowledge_chunks` | Document version FK, sequence, section, page or row, offsets, text, language, normalized input hash, chunking revision and `tsvector` | Unique (B, version_id, sequence). GIN index on search text. Index (B, version_id) and (B, input_hash). Preserve distinct locations even when wording repeats. |
+| `embedding_models` | Platform ID PK, provider, model name, revision, dimensions, distance metric and availability | Unique (provider, name, revision). Require positive dimensions. Keep credentials in the provider configuration. |
+| `knowledge_embeddings` | Chunk FK, model FK, input hash, pgvector value, generation time and measured tokens | Unique (B, chunk_id, model_id). Validate dimensions against the model. Store compatible dimensions together and search only the selected model revision. Start with exact search and add a compatible vector index only after measuring recall. |
+| `indexing_jobs` | Source FK, optional matching version FK, request key, step, state, attempts, next retry, error code, pages, bytes, tokens, cost and currency | Unique (B, request_key, step). Scope each request key to the intended refresh, source, page or version and model. Index (state, next_retry_at) for workers and (B, source_id, created_at) for history. |
+| `knowledge_citations` | Message FK, release selection FK, chunk FK, rank and retrieval score | Unique (B, message_id, chunk_id). Require the message’s pinned release to match the grant and the selected version to match the chunk. Index (B, chunk_id) for withdrawal review. |
+
+**Names in the ER diagram.** EMPLOYEE_VERSION is the employee-specific E17 release in `knowledge_versions`. DOCUMENT_VERSION is a revision of a single source document. They have different lifecycles. A release can authorize many document revisions through its grants. A model change must not silently switch the approved retriever for a release. Record the tested model and search settings with the evaluation.
+
+### Processing, access and deletion
+
+1. **Import.** Keep the source private. Validate files and pages before extraction. Snapshot originals outside public storage. For existing `employee_training_sources`, preserve employee, business, position and revision provenance. Reuse a source only after confirming ownership and access. Carry forward PDF names and links as unprocessed references. Require review before broader sharing.
+2. **Process.** Queue an idempotent job through the worker. Track Uploaded → Processing → Chunking → optional Embedding → Indexing → Review required → Ready. Keep job failures, source disablement and version approval separate. Obtain permission before sending text to an embedding provider. A processing success alone cannot authorize an answer.
+3. **Read.** Resolve the current membership or caller scope, business, employee, release, active grant, permitted audience, language and valid approved version before ranking text or vectors. Recheck when serving citations. Search neither stale caches nor withdrawn chunks. Keep exact source location and minimal redacted evidence.
+4. **Refresh.** Fetch only approved pages. Compare checksums. Reuse unchanged input only within the same business, model revision and preprocessing rules. Stage new chunks and embeddings separately, validate them and activate the approved selection atomically. A failed refresh may keep the last valid selection. Withdrawn, expired or missing pages must stop serving immediately.
+5. **Remove.** Revoke grants or disable sources first and invalidate cached answers and pending jobs. Restrict hard deletion while release or audit evidence is required. Retain only permitted redacted citation references. After retention review, purge dependent citations or detach their permitted audit evidence, remove selections and derived vectors and chunks, then remove version text and unreferenced objects. Never cascade an employee deletion into shared knowledge.
+
 ## 4.9 AI employee hiring
 
 ### Saved employee configurations
@@ -822,13 +862,13 @@ All API, worker, replay and administrative paths touching the same records use o
 |---|---|
 | 0 | businesses → users → platform_grants → memberships → limit_revisions → invitations → staff_reasons → lead_sources → languages → business_languages → provider accounts → verification applications → virtual lines → rentals → provisioning operations → route bindings → route_limit_revisions → callback_policies → speech_capabilities → gateway_accounts → gateway_customers |
 | 1 | phone_numbers |
-| 2 | contacts → contact_phones → enquiries → pilot assignments → offers → enquiry_purposes → ai_employees → knowledge_versions → release_languages → content_items → content_translations → capture_fields → route_languages → script_rehearsals → release_decisions → employee_assignments → source_events → campaigns → campaign_entries |
+| 2 | contacts → contact_phones → enquiries → pilot assignments → offers → enquiry_purposes → ai_employees → knowledge_versions → knowledge_sources → knowledge_documents → document_versions → employee_knowledge_access → release_documents → knowledge_chunks → knowledge_embeddings → release_languages → content_items → content_translations → capture_fields → route_languages → script_rehearsals → release_decisions → employee_assignments → source_events → campaigns → campaign_entries |
 | 3 | callbacks → callback revisions → objectives → resolution facts → lead_trigger_decisions |
 | 4 | calendar resources → slot_holds → appointments → calls → sessions → session_languages → captured_answers → verification evidence → confirmation_choices → booking_confirmations → confirmation_events |
 | 5 | permissions → suppressions → policy_decisions |
 | 6 | subscriptions → subscription_terms → subscription_changes → billing_agreements → usage reservations → usage_events → usage_ledger → supplier funding pools → supplier exposure allocations |
 | 7 | invoices → invoice_lines → payment_attempts → captured payments → payments → refunds → gateway_events |
-| 8 | jobs → dispatch_intents → phone occupancy → review_tasks |
+| 8 | jobs → indexing_jobs → dispatch_intents → phone occupancy → review_tasks |
 | 9 | action_receipts → audit_log → billing_audit → outbox |
 
 Use a single database helper to sort and deduplicate keys, acquire the strongest needed lock first, and reject a request for an earlier rank or lower key. Include implicit writes, foreign-key checks and triggers in lock reviews. Never use a join's query plan as a lock-order guarantee. Lock parent rows before inserting absent children. Constraints remain the final guard for concurrent inserts.
@@ -910,7 +950,8 @@ erDiagram
     BUSINESS ||--o{ CONSENT_OPT_OUT : enforces
     BUSINESS ||--o{ PHONE_NUMBER : leases
     BUSINESS ||--o{ CONNECTOR : configures
-    BUSINESS ||--o{ KNOWLEDGE_DOCUMENT : stores
+    BUSINESS ||--o{ KNOWLEDGE_SOURCE : owns
+    MEMBERSHIP ||--o{ KNOWLEDGE_SOURCE : manages
     BUSINESS ||--|| WALLET : has
 
     AI_EMPLOYEE ||--o{ EMPLOYEE_VERSION : tracks
@@ -918,8 +959,19 @@ erDiagram
     VOICE_CATALOG ||--o{ EMPLOYEE_VOICE_CONFIG : defines
 
     AI_EMPLOYEE ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : accesses
-    KNOWLEDGE_DOCUMENT ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : granted_to
-    KNOWLEDGE_DOCUMENT ||--o{ KNOWLEDGE_CHUNK : splits_into
+    KNOWLEDGE_SOURCE ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : granted_to
+    KNOWLEDGE_SOURCE ||--o{ KNOWLEDGE_DOCUMENT : groups
+    KNOWLEDGE_DOCUMENT ||--o{ DOCUMENT_VERSION : retains
+    EMPLOYEE_KNOWLEDGE_ACCESS ||--o{ RELEASE_DOCUMENT : selects
+    DOCUMENT_VERSION ||--o{ RELEASE_DOCUMENT : pins
+    DOCUMENT_VERSION ||--o{ KNOWLEDGE_CHUNK : splits_into
+    KNOWLEDGE_CHUNK ||--o{ KNOWLEDGE_EMBEDDING : represents
+    EMBEDDING_MODEL ||--o{ KNOWLEDGE_EMBEDDING : produces
+    KNOWLEDGE_SOURCE ||--o{ INDEXING_JOB : queues
+    DOCUMENT_VERSION |o--o{ INDEXING_JOB : processes
+    RELEASE_DOCUMENT ||--o{ KNOWLEDGE_CITATION : authorizes
+    KNOWLEDGE_CHUNK ||--o{ KNOWLEDGE_CITATION : supports
+    MESSAGE ||--o{ KNOWLEDGE_CITATION : cites
 
     AI_EMPLOYEE ||--o{ EMPLOYEE_TOOL_PERMISSION : allows
     CONNECTOR ||--o{ CONNECTOR_TOOL : exposes

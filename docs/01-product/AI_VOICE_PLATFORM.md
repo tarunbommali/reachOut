@@ -44,6 +44,8 @@ These seven steps cover the assistant within the [workspace flow](../../FEATURE_
 
 **First milestone.** Prove the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) in text with one saved version, one approved model, an FAQ and a dedicated calendar. Verify the booking and the lead outcome independently. Repeat the same conversation in browser speech before testing an approved staff line.
 
+**Phase 4.** The [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge) lets several employees use one approved guide. Assign access separately for each revision and audience. In chat, staff can check the source. In speech, give a short approved answer without reading private notes or links aloud.
+
 Choose one hiring mode per employee. In V1 assign **Inbound** to a number route, **Instant** to an approved lead source or **Bulk** to a reviewed campaign. A business can hire several employees in any mode. Approve requested callbacks separately. Keep the employee’s mode fixed across script edits. See the [employee relationships](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#516-ai-employee-hiring).
 
 **Example brief** · “Answer Weekend Excel questions in Telugu or Hindi. Help a learner choose a demo time. If they ask for a later call, agree on the purpose and time. Send special pricing questions to staff.”

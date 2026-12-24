@@ -182,6 +182,8 @@ Source Reference need not be a separate aggregate; manual entry may have no exte
 
 ### 5.4 Knowledge and conversation (CTX-04)
 
+See [business knowledge relationships](#business-knowledge-relationships) for shared documents, employee grants and citations.
+
 | ID / class | Concept; identity and scope | Essential facts; permitted decisions and invariant | Rules |
 |---|---|---|---|
 | E17 E | Knowledge Release — business content revision from draft through publication | Language facts, script/rehearsal review, applicable offer/terms, author/approver, state/effective interval. Active session pins initial version, current policy authorizes new commitments; withdrawn/unsafe content stops. | AI-001/003/004 |
@@ -368,6 +370,36 @@ Phase 2 keeps multiple employees per business, even in the same mode. Phases 3�
 See the [employee diagram](#g--ai-employee-and-call-history) and [database design](../04-engineering/DATABASE_DESIGN.md#49-ai-employee-hiring).
 
 The catalogue includes 98 concepts. E91–E98 describe the proposed hiring design. The six managed telephony additions are proposals. A concept can be embedded in its owner without a separate storage object. Keep simpler child values/facts embedded conceptually within their owner where independent identity is unnecessary. Human operations, eligibility and commitment cannot be collapsed merely to reduce the count.
+
+### Business knowledge relationships
+
+**Phase 4 · F05E · Proposed.** These are the parts of the E17 knowledge release used by E91 employees and E18 conversations. The [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) reuse those concepts. The [storage design](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) defines keys and indexes. A knowledge source is distinct from a lead acquisition source.
+
+```mermaid
+erDiagram
+    BUSINESS ||--o{ KNOWLEDGE_SOURCE : owns
+    MEMBERSHIP ||--o{ KNOWLEDGE_SOURCE : manages
+    KNOWLEDGE_SOURCE ||--o{ KNOWLEDGE_DOCUMENT : groups
+    KNOWLEDGE_DOCUMENT ||--o{ DOCUMENT_VERSION : retains
+    DOCUMENT_VERSION ||--o{ KNOWLEDGE_CHUNK : contains
+    KNOWLEDGE_CHUNK ||--o{ KNOWLEDGE_EMBEDDING : represents
+    EMBEDDING_MODEL ||--o{ KNOWLEDGE_EMBEDDING : produces
+    KNOWLEDGE_SOURCE ||--o{ INDEXING_JOB : queues
+    DOCUMENT_VERSION |o--o{ INDEXING_JOB : processes
+    AI_EMPLOYEE ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : receives
+    KNOWLEDGE_SOURCE ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : permits
+    KNOWLEDGE_RELEASE ||--o{ EMPLOYEE_KNOWLEDGE_ACCESS : scopes
+    EMPLOYEE_KNOWLEDGE_ACCESS ||--o{ RELEASE_DOCUMENT : selects
+    DOCUMENT_VERSION ||--o{ RELEASE_DOCUMENT : pins
+    RELEASE_DOCUMENT ||--o{ KNOWLEDGE_CITATION : authorizes
+    KNOWLEDGE_CHUNK ||--o{ KNOWLEDGE_CITATION : supports
+    MESSAGE ||--o{ KNOWLEDGE_CITATION : cites
+```
+
+- **One business, many sources.** Each has one responsible business member. A file or FAQ usually gives one document. A website can give many pages. A newly queued source may have none. Each update creates a new version only when content or relevant metadata changes.
+- **One source, many employees.** Sales and Support may use the same approved document through separate grants. A release selects the exact versions it may use. Removing one grant leaves the other intact. A replacement never expands an employee’s permissions automatically.
+- **One version, many passages.** A passage can be searched by text before embeddings exist. Each model revision can give it one vector. A crawl job may begin before a document exists. A citation connects one message to an authorized passage and release selection.
+- **Current authority wins.** Reject expired, withdrawn, disabled or out-of-scope material even in an older conversation. Historical citations preserve evidence subject to retention. They do not reopen private content. A policy can explain a fee rule. Current price, payment, availability and booking facts come from the relevant business service.
 
 ## 6. Value objects, policy definitions and derived views
 

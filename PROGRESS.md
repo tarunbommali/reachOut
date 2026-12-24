@@ -194,6 +194,43 @@ Use F11D for text model availability here. Recheck its action controls in Phase 
 
 **IDs in order** · F05E
 
+#### Phase 4 RAG subtasks
+
+**F05E · Planned.** The four chat tasks below contain 17 subtasks under the same feature ID. None has been signed off. [Training](apps/web/src/features/employees/Configuration.tsx) saves entries, URL references and PDF names. [Test chat](apps/web/src/features/employees/ChatTab.tsx) reads small text files into a note. The [current search](apps/api/src/routes/employees.ts) matches words and shows snippets. The shared library, indexing pipeline, model answers and vector search are still planned.
+
+**First test.** Give two employees access to one approved source. Use the first nine subtasks to establish text search, then verify citations and run the evaluation. Compare vectors and hybrid search on the same questions before enabling them. Keep speech, customer calls and billing separate.
+
+**Prepare the source**
+
+- [ ] **1. Business knowledge library.** Create one library per business. Start with a reviewed FAQ and a Weekend Excel course document. Record owner, language, audience and validity.
+- [ ] **2. Employee knowledge permissions.** Grant selected employee revisions access to the source and approved document versions. Deny other businesses and unassigned employees. Recheck before disclosure.
+- [ ] **3. Private file storage.** Keep originals and web snapshots in private S3-compatible storage, with a private local option for development. Store protected references, checksums and retention rules in PostgreSQL.
+- [ ] **4. FAQ and text ingestion.** Save each question with its answer. Validate notes, TXT, Markdown and approved CSV mappings. Report rejected or truncated input. Route changing prices and customer records to structured data.
+- [ ] **5. PDF and Word extraction.** Check type and size. Extract headings, tables, page or section locations and text. Use OCR for scans when approved. Flag missing or unreadable sections for review.
+- [ ] **6. Website crawling.** Start with one approved URL, then selected pages. Limit allowed sites, depth, page count and refresh frequency. Respect site permissions, skip excluded pages and strip menus and adverts.
+- [ ] **7. Document versioning.** Keep one document per file, entry or canonical page. Save immutable revisions, approval, effective dates and withdrawal. Preserve the previous valid version during review.
+
+**Build the index**
+
+- [ ] **8. Chunking and metadata.** Keep each FAQ intact. Split documents by heading or clause and catalogs by product. Preserve table headings, source position and language. Test overlap only when facts span boundaries.
+- [ ] **9. PostgreSQL full-text search.** Index passage text. Apply business, revision, audience, language, approval and validity checks before ranking. Record an exact-term baseline using course names, codes and policy terms.
+
+**Search and answer**
+
+- [ ] **10. Embedding generation.** Test one approved multilingual model. Record model revision, dimensions, input hash, usage and cost. Reuse compatible unchanged input within the business.
+- [ ] **11. pgvector integration.** Store vectors with their passages in PostgreSQL using pgvector. Enforce compatible dimensions and model versions. Verify a full rebuild and restore before switching indexes.
+- [ ] **12. Semantic retrieval.** Encode the question with a compatible model. Retrieve only allowed passages. Compare paraphrases and English, Telugu, Hindi and mixed-language cases against text search.
+- [ ] **13. Hybrid search and RRF.** Compare exact-term and semantic results. Evaluate BM25 where supported and merge the two ranked lists by passage ID using reciprocal rank fusion (RRF). Remove duplicates and limit context.
+- [ ] **14. Source citations.** Return a short supporting passage, title, version and location to an authorized tester. Check the grant again before showing it. Do not expose private files or unsupported claims.
+
+**Measure retrieval and maintain the library**
+
+- [ ] **15. Incremental indexing.** Detect changes by checksum. Refresh changed pages or passages, reuse compatible vectors and remove stale results. Test withdrawal, deletion, retry and a failed refresh.
+- [ ] **16. Knowledge evaluation.** Run the same questions against text, semantic and combined search. Compare supporting passages, citations, refusals, language accuracy, access denials, delay and cost. Record the chosen approach.
+- [ ] **17. Processing and cost monitoring.** Track queue age, extraction, OCR, embedding usage, storage, retries, failures and search time by business and source version. Enforce limits and keep test spend separate.
+
+[Feature details](FEATURE_LIST.md#72-business-knowledge) · [Entity relationships](docs/02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) · [Database design](docs/04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) · [Acceptance checks](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) · [Transcript references](docs/04-engineering/SYSTEM_DESIGN.md#transcript-guide)
+
 **Pass check.** Compare answers with known facts and citations. Withdraw, replace and expire a source. Test conflicting prices, unsupported questions and another business’s documents. Missing evidence must lead to clarification or staff help.
 
 ## Phase 5
@@ -420,7 +457,7 @@ Business Admin groups the owner and manager of one business. Check each column i
 | [1 · Business foundation](#phase-1) | Onboard and restrict businesses (F04D, F04E). Review service and audit (F11, F04L). Set languages and limits (F11A, F11B, F11C). Select and change providers (F11M, F11N). | Manage staff, delegation, removal and access reasons (F04C, F04H, F04N). Protect the last owner. | Set profile, languages, checklist, reasons, sources and purposes (F04I, F04M, F04J, F04N, F02D, F02E). Manage leads (F02, F02A, F02B, F02C), imports (F03, F03A) and assignments (F01, F01A). Staff changes require delegation and exclude owners. |
 | [2 · AI employee management](#phase-2) | Set platform limits and available languages. | Use local draft access. Production editing needs an explicit grant. | Hire, scope, archive and restore drafts. |
 | [3 · LLM and text chat](#phase-3) | Approve models, limits and disclosures. | Review permitted spend. No private chats by default. | Set the job and test the selected model. |
-| [4 · Knowledge base and RAG](#phase-4) | Set file, storage and search limits. | Delegate source management only within the business. | Submit sources, set audiences and request approval. |
+| [4 · Knowledge base and RAG](#phase-4) | Approve storage, embedding models and search, crawl and spend limits. | Delegate library access within the business. | Submit sources, set audiences, assign eligible employees and request approval. |
 | [5 · Tool calling and actions](#phase-5) | Approve tool types, timeouts and escalation limits. | Authorize business access within delegated scope. | Choose tools, confirmations and staffed fallback. |
 | [6 · Connectors, plugins and MCP](#phase-6) | Approve adapters, tool versions and allowed scopes. | Authorize or revoke business connections with a grant. | Map permitted fields and assign approved tools. |
 | [7 · Agentic RAG and memory](#phase-7) | Set retention and agent limits. | Manage permitted retention policy only. | Select permitted context and qualification rules. |
@@ -579,7 +616,7 @@ Owners and managers can create, edit and reopen employee drafts in their own bus
 |---|---|---|---|---|---|
 | F11D | `admin` · Voice and action availability | **Platform Admin** · Choose a verified provider, model, recognition and voice by language and environment. Apply supported actions and required disclosures. Leave unverified choices blocked. | [18.10](FEATURE_LIST.md#1810-voice-and-action-availability) | Planned | [3](#phase-3) |
 | F05B | `assistant` · Assistant setup | Create and list multiple employees for one offer. Save each employee’s mode, brief, language and Natural spoken setting. Allow multiple employees of the same mode. Keep its identity across revisions. Show the responsible manager, supported languages and missing setup steps. Start from the admissions template or a short brief. Set limits and success criteria before publication. | [7.1](FEATURE_LIST.md#71-assistant-profile) | Partial · local hire and storage | [2](#phase-2) |
-| F05E | `knowledge` · Facts and rules | Record approved sources, visibility and expiry. Separate facts from instructions. Route missing, private or withdrawn answers to staff. | [7.2](FEATURE_LIST.md#72-business-knowledge) | Partial · references saved | [4](#phase-4) |
+| F05E | `knowledge` · Facts and rules | Follow the [17 RAG subtasks](#phase-4-rag-subtasks). Record approved sources, visibility and expiry. Separate facts from instructions. Route missing, private or withdrawn answers to staff. | [7.2](FEATURE_LIST.md#72-business-knowledge) | Partial · references saved | [4](#phase-4) |
 | F05F | `scripts` · Conversation scripts | Edit openings, ordered steps, branches and variables. Flag hardcoded prices. Block missing or private values. Set separate AI disclosures for incoming and requested calls. Allow reordering and undo. Keep stop and staff-help paths open throughout. | [7.3](FEATURE_LIST.md#73-conversation-scripts) | Partial · editor built | [3](#phase-3) |
 | F05K | `scripts` · Reusable values | Insert approved names, fees and dates. Show the source, permitted use and fallback. Block private or unresolved values in every selected language. | [7.4](FEATURE_LIST.md#74-reusable-values) | Planned | [3](#phase-3) |
 | F05G | `actions` · Actions and outcomes | Map the business’s purposes to platform-approved actions. Define required fields and proof for each action. Refuse prohibited claims. Validate identity, role, consent and current state before acting. Define allowed answers, mark missing answers and keep prefilled facts separate from caller responses. | [7.5](FEATURE_LIST.md#75-actions-and-captured-answers) | Partial · settings saved | [5](#phase-5) |
@@ -828,7 +865,7 @@ No personal pass has been recorded. Use the [manual guide](docs/06-planning/MANU
 | F01B · Today’s work | Verify current work against the corrected pipeline and timeline. | Pending verification |
 | F11D · Voice and action availability | Planned | Awaiting build |
 | F05B · Assistant setup | Multiple paused employees, directory, modes, archive, restart and business access passed local checks. Manager assignment, readiness and production validation remain open. | Pending |
-| F05E · Facts and rules | Training entries are saved. Upload, retrieval, review and expiry are pending. | Pending |
+| F05E · Facts and rules | Training entries and local text notes are saved. Keyword snippets exist. Shared sources, extraction, indexed retrieval, approval and expiry remain pending. | Pending |
 | F05F · Conversation scripts | Script sections save locally. Language review, reusable values and safe publishing checks are pending. | Pending |
 | F05K · Reusable values | Planned | Awaiting build |
 | F05G · Actions and outcomes | Selected actions, captured fields, and curated draft connectors (`google_calendar`, `gmail`, `zoho_crm`, `hubspot`, `custom_webhook` with SSRF URL validation) persist. No live external integration ran. | Pending |

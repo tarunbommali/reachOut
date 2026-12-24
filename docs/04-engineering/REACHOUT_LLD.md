@@ -8,6 +8,8 @@
 
 **First text turn.** Resolve the allowed employee revision and conversation. Ask the model to answer or request a named tool. Validate and execute through the backend, then supply the observed result to the next turn. Stop for confirmation, a final answer, handoff or a configured limit. Use one calendar request per confirmed choice. Follow the [transcript guide](SYSTEM_DESIGN.md#transcript-guide) for retrieval and loop decisions.
 
+**F05E processing.** Validate and snapshot the source. A worker extracts and chunks each changed version, prepares search data and reports failures. A separate review makes content eligible for authorized use. Resolve the employee release, active grants and audience before each query. Check them again when opening a citation. Reuse the same [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage) for chat and voice.
+
 For example, when Ravi opts out, stop pending sales calls to the shared business phone immediately. Keep Kavya’s appointment and her private history intact. Reporting can catch up later.
 
 ## Target design by phase

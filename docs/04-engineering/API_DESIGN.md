@@ -233,6 +233,8 @@ Test disabled and declined choices, shared phone, stale booking revision, late s
 
 **Current gap and first contract.** The [client](../../apps/web/src/features/employees/ChatTab.tsx) supplies up to ten earlier messages. The [handler](../../apps/api/src/routes/employees.ts) matches only the latest message. For the [chat tasks](../../PROGRESS.md#chat-readiness), load authorized conversation history and reject stale versions. A prior message cannot prove identity or tool success. Distinguish a proposed action, awaiting confirmation, pending verification, verified completion and failure. Preserve the same booking reference when retrying only the lead update.
 
+**F05E proposed operations.** A permitted member adds a source, requests a refresh, reviews a version or changes an employee grant. Return job status separately from approval and search eligibility. Repeated refresh requests must not duplicate work. For a query, resolve the business, employee revision and audience on the server. Return approved passage text to the model and a permission-checked citation to the tester. Recheck access on citation open. Disablement takes effect before physical cleanup. See the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
+
 ### Tool permissions
 
 These are proposed operations in Phases 4–7. Start with reads. The server checks the business, employee revision, tool grant, record, permitted fields and purpose on each attempt. An authorized manager can select tools within a business grant. A text prompt cannot extend that grant.

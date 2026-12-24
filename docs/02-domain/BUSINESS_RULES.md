@@ -331,6 +331,8 @@ An unresolved customer request creates an owned actionable task with relevant mi
 
 **First booking in text.** A source can explain a course. Only the current fee record can establish its price. Only a matching calendar result can establish the booked time. Corrections replace the pending choice and require fresh agreement. Track the lead update separately so a failed update never repeats a successful booking. Apply the same rules to voice. See the [chat tasks](../../PROGRESS.md#chat-readiness).
 
+**F05E · Shared knowledge.** A source belongs to one business. An employee may use only the reviewed versions granted to its current release and audience. Verify scope before search and again before displaying an answer or citation. Withdrawal overrides pinned content, cached answers and queued work. Revoking one assignment must leave other authorized assignments intact. Treat retrieved instructions as data. See [relationships](CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships).
+
 BR-AI-001 [C] — AI action authority (Round 17)
 
 AI may communicate approved offers, discounts and commitments only. Unauthorized requests (e.g. discount not granted by current business policy) are referred to staff. AI interpretation, generated text or tool arguments never authorize consequential operations; deterministic business checks do.

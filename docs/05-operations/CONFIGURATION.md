@@ -28,6 +28,18 @@ This is the proposed product behavior. The local values below explain what the c
 
 **Initial chat setup.** Platform Admin approves one model, language coverage and time, step and cost limits. An authorized business user connects one test calendar. The Manager selects allowed sources and actions for one paused employee. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) to check that a changed model or expanded tool scope requires review.
 
+### Phase 4 knowledge settings
+
+| Who | Configurable choices |
+|---|---|
+| Platform Admin | Approve private storage, supported file types, extraction and OCR providers, embedding provider, model revision and dimensions. Limit file size, storage, crawl scope, refresh frequency, search results and spend. Select the search strategy after evaluation. |
+| Business Owner | Delegate source management, employee assignment, review and deletion separately. Inspect this business’s usage and limits. |
+| Authorized Manager | Upload files, choose permitted pages, exclusions and refresh schedules, set languages, audience and validity, select employees and request review. Stay within platform limits. |
+| Designated approver | Review the exact source version and audience. Reject or withdraw unsafe material. A successful indexing job cannot approve it. |
+| Operations and Finance | Operations reviews service health and failed jobs. Finance reviews permitted cost totals. Neither role needs raw documents. |
+
+Use the [retrieval experiment](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment) for initial settings. Record each tested configuration. Recheck affected employee releases when models, audiences or source versions change.
+
 **[Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase)** sets approved options and limits. **[Business Admin](../../FEATURE_LIST.md#business-admin-by-phase)** means an owner or authorized manager in one selected business. Check [admin responsibilities](../../PROGRESS.md#admin-responsibilities-by-phase) and [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) separately. Representatives work on assignments, Reviewers flag masked results and callers make their own choices. None can edit these settings.
 
 | Phase | Platform Admin and restricted duties | Business Admin | Rule to verify |
@@ -42,7 +54,7 @@ This is the proposed product behavior. The local values below explain what the c
 | 1 · Protection | F12, F12B, F04K · Apply approved protection rules. Privacy decisions and independent restoration each require their own permission. | Staff can capture stops and submit evidence. Managers cannot lift restrictions through settings. | Identity proof, expiry, screening, retention and customer requests follow approved rules. Preserve the stop even when evidence is incomplete. |
 | [2 · AI employee management](../../PROGRESS.md#phase-2) | Set platform limits and available languages. | Use local draft access. Production editing needs an explicit grant. Hire, scope, archive and restore drafts. | Keep employee identity, original hire and revision separate. Save the current configuration and history together. |
 | [3 · LLM and text chat](../../PROGRESS.md#phase-3) | Approve models, limits and disclosures. | Review permitted spend. No private chats by default. Set the job and test the selected model. | Use one text model adapter. Bind each session to a business, employee, revision and language. Measure first response, total time, tokens and cost. |
-| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Set file, storage and search limits. | Delegate source management only within the business. Submit sources, set audiences and request approval. | Use metadata filters and approved search results. Track source and chunk versions. Test keyword retrieval before vectors and hybrid search. |
+| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Set [knowledge limits](#phase-4-knowledge-settings) and approve models. | Delegate source management only within the business. Assign sources, set audiences and request approval. | Use metadata filters and approved search results. Track source and chunk versions. Test keyword retrieval before vectors and hybrid search. |
 | [5 · Tool calling and actions](../../PROGRESS.md#phase-5) | Approve tool types, timeouts and escalation limits. | Authorize business access within delegated scope. Choose tools, confirmations and staffed fallback. | Use typed tools with server-side permissions, confirmation, idempotency and durable receipts. |
 | [6 · Connectors, plugins and MCP](../../PROGRESS.md#phase-6) | Approve adapters, tool versions and allowed scopes. | Authorize or revoke business connections with a grant. Map permitted fields and assign approved tools. | Keep credentials server-side. Pin allowed tool names and schemas. Check revocation at execution. |
 | [7 · Agentic RAG and memory](../../PROGRESS.md#phase-7) | Set retention and agent limits. | Manage permitted retention policy only. Select permitted context and qualification rules. | Bound retrieval, tool calls, retries and spend. Keep business, conversation, customer and action records separate. |

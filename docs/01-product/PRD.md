@@ -290,6 +290,8 @@ A manager or owner chooses **AI employees → Hire an employee**. Start with the
 
 **First complete enquiry.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking. A failed lead update must be visible without creating a second event.
 
+**F05E acceptance.** Follow the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks). A business can add one course guide, restrict it by audience and authorize two employees. Revoking the first grant must leave the second intact. Withdrawing the guide must exclude it for both, even in ongoing conversations. Require a matching citation for supported claims and staff help for disputed answers.
+
 [Hire an employee](../../FEATURE_LIST.md#create-and-assign-an-ai-employee) creates one identity with one mode. V1 supports Inbound, Instant and Bulk employees together. Match each to an approved number route, lead source or campaign respectively. A requested callback remains a separately authorized follow-up. Edits create revisions under the same employee. Keep past calls linked to the version used.
 
 | Decision | Acceptance example |

@@ -264,7 +264,7 @@ Manage approved service rules across businesses. This role gives no access to pr
 | [1 · Business foundation](PROGRESS.md#phase-1) | Manage [provider settings](#1819-provider-settings) and [changes](#1820-provider-changes). Create or restrict businesses, invite the first owner and check service status and permitted audit history. Manage the language catalog, invitation and import limits, regional rules, record types, evidence and protected reasons. | [18.1](#181-service-overview), [18.2](#182-business-onboarding-and-suspension), [18.6](#186-audit-history), [18.7](#187-platform-language-catalog), [18.8](#188-invitation-and-import-limits), [18.9](#189-source-and-reason-rules) |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Set platform limits and available languages. | [Employee profile](#71-assistant-profile) |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Approve models, limits and disclosures. | [Test chat](#73-conversation-scripts) |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Set file, storage and search limits. | [Knowledge and sources](#72-business-knowledge) |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Approve storage, embedding providers and models. Set file, crawl, retrieval and usage limits. | [Knowledge and sources](#72-business-knowledge) |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Approve tool types, timeouts and escalation limits. | [Tools and actions](#75-actions-and-captured-answers) |
 | [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Approve adapters, tool versions and allowed scopes. | [Connections](#employee-journey-by-phase) |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Set retention and agent limits. | [Conversation memory](#76-qualification-and-outcomes) |
@@ -316,7 +316,7 @@ Run daily work in the selected business. A task owner is the person responsible 
 | [1 · Business foundation](PROGRESS.md#phase-1) | Set the profile, hours, holidays, offer, fees, languages, default assignee, source accounts, purposes and transfer reasons. Check setup, add or import leads, handle complaints, assign tasks and review transfer history. | [2.4](#24-staff-reason-lists), [3.1](#31-business-profile), [3.2](#32-setup-checklist), [3.5](#35-business-languages), [4.1](#41-add-a-lead), [4.7](#47-lead-sources), [4.8](#48-enquiry-purposes), [5.3](#53-save-and-recover-an-import), [6.3](#63-assignment-and-transfer-history), [10.2](#102-refusals-and-complaints) |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Hire, scope, archive and restore drafts. | [Employee profile](#71-assistant-profile) |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Set the job and test the selected model. | [Test chat](#73-conversation-scripts) |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Submit sources, set audiences and request approval. | [Knowledge and sources](#72-business-knowledge) |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Submit sources, set audiences, assign eligible employees and request approval. | [Knowledge and sources](#72-business-knowledge) |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Choose tools, confirmations and staffed fallback. | [Tools and actions](#75-actions-and-captured-answers) |
 | [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Map permitted fields and assign approved tools. | [Connections](#employee-journey-by-phase) |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Select permitted context and qualification rules. | [Conversation memory](#76-qualification-and-outcomes) |
@@ -717,12 +717,34 @@ The status under each heading describes the current application. The bullets des
 - Save an incomplete draft before a phone number is connected.
 
 ### 7.2 Business knowledge
-- Upload documents or add approved pages. Check processing status, readable sections, indexing failures and duplicates. Limit each source by business, employee, audience, language and validity.
-- Test questions with exact names and natural wording. Show the supporting passage and version to authorized staff. Remove withdrawn facts from future answers immediately.
-- Maintain approved answers, FAQs and business rules separately.
-- Record the source, owner, audience, review status, effective dates and wording in each language.
-- Distinguish public answers from details requiring verification.
-- Flag missing, expired, withdrawn or disputed information and refer unanswered questions to staff.
+
+**Phase 4 · F05E · Planned.** The current editor saves training entries. Test chat imports short text notes and shows keyword matches. PDF names and links remain references. The following [17 subtasks](PROGRESS.md#phase-4-rag-subtasks) describe how the shared library will work.
+
+**Example.** Upload one Weekend Excel course guide. Give Sales and Support access. A recovery employee cannot use it. The guide explains the course. Check current fees, payments, lead details and open times through authorized live records. Never treat a document as proof of a booking or payment.
+
+| # | Feature | What a user can do or check |
+|---:|---|---|
+| 1 | Business knowledge library | Add a source once and reuse it across eligible employees. Find it by title, type, owner, language or status. |
+| 2 | Employee knowledge permissions | Assign a source to Sales and Support. Remove Sales access and check that Support still has it. A new revision needs review. |
+| 3 | Private file storage | Keep the original private. Only authorized staff can inspect it. Removing an employee assignment keeps the shared file available to other permitted staff. |
+| 4 | FAQ and text ingestion | Add an FAQ or note and preview the complete text. For a spreadsheet, select approved descriptive fields. Never turn an entire customer list into shared answers. |
+| 5 | PDF and Word extraction | Upload a PDF or Word file. Check extracted sections and tables. Correct missing text or replace a scan before approving it. |
+| 6 | Website crawling | Choose individual pages or a bounded crawl of an approved site. Preview included and excluded pages, refresh now or schedule an update, and see the last result. |
+| 7 | Document versioning | Compare a proposed change with the approved version. Review it before replacement. Withdrawal or expiry must stop answers immediately. |
+| 8 | Chunking and metadata | Check that an answer stays with its question and related conditions. Open the page, section or table from which a passage came. |
+| 9 | PostgreSQL full-text search | Find exact names and terms in authorized material. Ask for clarification if the approved passages are incomplete or contradictory. |
+| 10 | Embedding generation | Use an approved model to represent the meaning of reviewed passages. Show processing failures and allow a retry without uploading again. |
+| 11 | pgvector integration | Keep each searchable passage linked to its exact source version. Rebuilding search must preserve current permissions and the last valid results. |
+| 12 | Semantic retrieval | Ask the same question using different words or a supported language. Check that the answer has the same meaning and supporting facts. |
+| 13 | Hybrid search and RRF | Combine exact matches and related meanings when that improves answers. Avoid repeated passages and preserve exact course codes. |
+| 14 | Source citations | Inspect why the employee answered that way. Open the supporting passage when permitted. A caller hears the approved answer without internal notes or private links. |
+| 15 | Incremental indexing | Refresh one changed page without uploading the entire library again. See what changed, what failed and which version is available. |
+| 16 | Knowledge evaluation | Compare expected and actual answers. Flag wrong sources, unsupported answers or missed questions. Retest changes before approving the employee. |
+| 17 | Processing and cost monitoring | See processing status, errors, last successful refresh, usage and cost. Retry a failed step within permissions and budget. |
+
+**Who controls access.** Platform Admin approves storage, models and limits. The Owner delegates within one business. Authorized Managers add sources, choose audiences, assign employees and schedule refreshes. Approval and deletion require explicit permission. Operations sees job health without document contents. Finance sees permitted costs only.
+
+**Processing states.** Uploaded → Processing → Chunking → Embedding (when selected) → Indexing → Review required → Ready. Show Refreshing, Failed or Disabled where applicable. A successful upload alone cannot make material available for answers. Keep public answers, verified-customer facts and internal guidance separate. Refer disputed, missing or expired information to staff.
 
 ### 7.3 Conversation scripts
 - Set a separate opening for incoming calls and requested callbacks in each language.
