@@ -16,7 +16,10 @@ for (const width of [1440, 360]) {
     const tabs = page.getByRole("navigation", {
       name: "Employee configuration",
     });
-    await expect(tabs.getByRole("link")).toHaveCount(8);
+    await expect(tabs.getByRole("link")).toHaveText([
+      "Overview", "Instant", "Call script", "Training", "Test chat", "Connectors",
+      "Actions", "Outcomes", "Voice", "Settings",
+    ]);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: info.outputPath("overview.png"),
@@ -100,7 +103,9 @@ test("employee deep links require an authorized workspace and known employee", a
   page,
 }) => {
   await page.goto(root + "/voice");
+  const directory = page.waitForResponse("**/v1/employees");
   await page.getByRole("button", { name: /Anil Kumar/ }).click();
+  expect((await directory).status()).toBe(200);
   await expect(page.getByLabel("Primary language")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Primary language")).toBeVisible();

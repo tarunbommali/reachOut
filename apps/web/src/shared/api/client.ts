@@ -158,7 +158,7 @@ async function fetchWithTimeout(
   }
 }
 
-async function request(
+export async function request(
   path: string,
   token?: string,
   body?: unknown,
@@ -254,13 +254,13 @@ export const api = {
     PipelinePage.parse(
       await request("demo/pipeline", token, query, "POST", undefined, signal),
     ),
-  directory: async (token: string, id?: string, page = 0) =>
+  directory: async (token: string, id?: string, page = 0, signal?: AbortSignal) =>
     Workspace.parse(
       await request(
         id
           ? `demo/pipeline/enquiries/${encodeURIComponent(id)}?page=${page}`
           : "demo/pipeline/context",
-        token,
+        token, undefined, "GET", undefined, signal,
       ),
     ),
   stopStatus: async (

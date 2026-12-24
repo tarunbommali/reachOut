@@ -36,6 +36,7 @@ jobs:
         run: npm run check
       - name: Verify migration and concurrent replay
         env:
+          NODE_ENV: test
           DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
           REACHOUT_DISPOSABLE_DB: "true"
         run: |
@@ -44,7 +45,9 @@ jobs:
           node tests/postgres.integration.mjs
       - name: Rehearse durable stops with the cached PostgreSQL 17 image
         env:
+          NODE_ENV: test
           REACHOUT_DISPOSABLE_DB: "true"
         run: node tests/records.postgres.mjs
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # npm run check has already built the production application.
+      - run: npx playwright test

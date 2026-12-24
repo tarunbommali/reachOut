@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import pg from "pg";
 import { parseSettings } from "@reachout/config";
-import { openStore } from "@reachout/db";
+import { migrations, openStore } from "@reachout/db";
 import { service } from "@reachout/domain";
 import { seeds, members, invitees, fixturePhones } from "@reachout/fixtures";
 import { simulatedCalendar } from "@reachout/providers";
@@ -208,7 +208,8 @@ async function upgrade(archive = false) {
       [before.states.find((s) => s.company.id === "sahaja")],
     );
     migrate();
-    assert.equal((await query("select * from reachout_migrations")).length, 3);
+    const applied = await query("select name from reachout_migrations order by name");
+    assert.deepEqual(applied.map(({ name }) => name), [...migrations].sort());
     assert.equal(
       (
         await query(

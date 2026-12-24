@@ -3,7 +3,7 @@ import { EmployeeRecord, type Hire } from "@reachout/contracts";
 import { api, RequestError } from "../../shared/api/client";
 import type { Employee, Changes } from "./employee";
 
-export function useEmployees(sessionKey: string | null) {
+export function useEmployees(sessionKey: string | null, token?: string) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(Boolean(sessionKey));
   const [loadError, setLoadError] = useState(false);
@@ -24,7 +24,7 @@ export function useEmployees(sessionKey: string | null) {
     setLoading(true);
     setLoadError(false);
     api
-      .employees()
+      .employees(token)
       .then((list) => {
         if (!active) return;
         drafts.current = new Map(list.map((e) => [e.id, e]));
@@ -55,7 +55,7 @@ export function useEmployees(sessionKey: string | null) {
     if (!sessionKey) throw new Error("Sign in to create an employee.");
     setCreating(true);
     try {
-      const employee = await api.hire(undefined, id, hire);
+      const employee = await api.hire(token, id, hire);
       drafts.current = new Map([[employee.id, employee], ...drafts.current]);
       publish();
       return employee;
@@ -81,7 +81,7 @@ export function useEmployees(sessionKey: string | null) {
           break;
         }
         try {
-          const saved = await api.saveEmployee(undefined, draft);
+          const saved = await api.saveEmployee(token, draft);
           const latest = drafts.current.get(id)!;
           if (latest === draft) pending.current.delete(id);
           drafts.current.set(

@@ -24,6 +24,7 @@ try {
     method: "POST",
     payload: { accountId: "meera" },
   });
+  assert.equal(session.statusCode, 200, "Test session setup failed. Run with NODE_ENV=test.");
   const headers = { authorization: "Bearer " + session.json().token };
   async function read() {
     const response = await app.inject({ url: "/v1/workspace", headers });

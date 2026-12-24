@@ -38,7 +38,7 @@ async function owner(page: Page) {
   await button(page, /Anil Kumar/).click();
   if (page.viewportSize()!.width <= 780) await button(page, "More").click();
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("link", { name: "Team" }).click();
+  await page.getByRole("link", { name: "Team", exact: true }).click();
   await expect(page.getByText("Owner · You")).toBeVisible();
 }
 async function revoke(page: Page, name: string) {
