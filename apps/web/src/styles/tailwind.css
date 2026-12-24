@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@keyframes voiceWave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes softFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-voice-wave {
+  animation: voiceWave 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-soft-float {
+  animation: softFloat 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-voice-wave,
+  .animate-soft-float {
+    animation: none;
+  }
+}

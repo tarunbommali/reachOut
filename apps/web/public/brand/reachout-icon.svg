@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 12 120 84" width="120" height="84" role="img" aria-label="reachOut icon">
+  <title>reachOut</title>
+
+  <g fill="none">
+    
+    <path d="M 86 70
+         A 34 34 0 0 1 41 84.5
+         L 21 88
+         L 28.5 74
+         A 34 34 0 1 1 86 38" stroke="#3730A3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    
+    <path d="M 46 69
+         Q 58 46 86 48
+         L 84 39
+         L 106 53
+         L 84 67
+         L 86 58
+         Q 62 56 46 69 Z" fill="#D97706" />
+
+    
+    <path d="M 111 43 A 16 16 0 0 1 111 63" stroke="#D97706" stroke-width="4.5" stroke-linecap="round" />
+    <path d="M 119 36 A 26 26 0 0 1 119 70" stroke="#D97706" stroke-width="4.5" stroke-linecap="round" />
+  </g>
+</svg>

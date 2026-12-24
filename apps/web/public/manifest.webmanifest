@@ -1,0 +1,17 @@
+{
+  "name": "reachOut · Sales workspace",
+  "short_name": "reachOut",
+  "start_url": "/sign-in",
+  "display": "standalone",
+  "theme_color": "#fffdf8",
+  "background_color": "#fffdf8",
+  "icons": [
+    { "src": "/brand/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    {
+      "src": "/brand/favicon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    { "src": "/brand/favicon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
