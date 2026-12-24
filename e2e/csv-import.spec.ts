@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, privateFetch, type Page } from "./stop-fixture";
 
 // Import requests contain source files. Do not retain browser network traces.
 test.use({ trace: "off" });
@@ -112,14 +112,14 @@ for (const width of [1440, 360]) {
       if (++attempts === 1) {
         key = requestKey;
         body = payload;
-        const saved = await route.fetch();
+        const saved = await privateFetch(route);
         expect(saved.status()).toBe(201);
         return route.abort("failed");
       }
       expect(!!key && key === requestKey && !!body && body === payload).toBe(
         true,
       );
-      return route.continue();
+      return route.fallback();
     });
     await button(page, "Save 8 leads").click();
     await button(page, "Retry import").click();

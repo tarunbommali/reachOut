@@ -3,7 +3,7 @@ process.env.NODE_ENV = "test";
 process.env.REACHOUT_TEST_WEB_PORT = "5317";
 export default defineConfig({
   testDir: "./e2e",
-  workers: 1,
+  workers: process.env.CI ? 2 : 1,
   timeout: 45000,
   outputDir: "test-results/playwright",
   reporter: "list",

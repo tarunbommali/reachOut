@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, privateFetch } from "./stop-fixture";
 import { readFileSync } from "node:fs";
 import { encodeRows, mapCsv, parseCsv } from "@reachout/contracts";
 
@@ -65,10 +65,10 @@ for (const width of [1440, 360, 390, 430]) {
       await page.route("**/imports/*/commit", async (route) => {
         keys.push(route.request().headers()["idempotency-key"]!);
         if (keys.length === 1) {
-          const response = await route.fetch();
+          const response = await privateFetch(route);
           expect(response.status()).toBe(201);
           await route.abort();
-        } else await route.continue();
+        } else await route.fallback();
       });
       await button("Save 1 lead").click();
       await button("Retry import").click();

@@ -103,7 +103,9 @@ test("employee deep links require an authorized workspace and known employee", a
   page,
 }) => {
   await page.goto(root + "/voice");
+  const directory = page.waitForResponse("**/v1/employees");
   await page.getByRole("button", { name: /Anil Kumar/ }).click();
+  expect((await directory).status()).toBe(200);
   await expect(page.getByLabel("Primary language")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Primary language")).toBeVisible();
