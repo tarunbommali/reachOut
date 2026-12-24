@@ -373,7 +373,7 @@ The catalogue includes 98 concepts. E91–E98 describe the proposed hiring desig
 
 ### Business knowledge relationships
 
-**Phase 4 · F05E · Proposed.** These are the parts of the E17 knowledge release used by E91 employees and E18 conversations. The [17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) reuse those concepts. The [storage design](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) defines keys and indexes. A knowledge source is distinct from a lead acquisition source.
+**Phase 4 · F05E · Proposed.** These are the parts of the E17 knowledge release used by E91 employees and E18 conversations. The [seven stages](../../PROGRESS.md#phase-4-rag-subtasks) reuse those concepts. Stage 1 separates source versions from employee revisions. Stages 2 and 3 link passages to citations. Stage 4 tracks changed imports and Stage 5 links compatible embeddings. Stage 6 combines results by passage ID. Measure quality and cost throughout for Stage 7. The [storage design](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) defines keys and indexes. A knowledge source is distinct from a lead acquisition source.
 
 ```mermaid
 erDiagram

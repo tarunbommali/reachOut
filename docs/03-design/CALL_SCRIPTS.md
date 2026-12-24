@@ -114,7 +114,7 @@ For the 23 December 2026, 5 pm IST fixture, wait for a clear yes. Read back any 
 
 **Text rehearsal first.** Use the [Weekend Excel example](../../FEATURE_LIST.md#example-conversation-to-verify). Repeat the corrected time and wait for agreement. If the calendar result is unclear, say “I’m still checking whether that time was booked.” Only announce a booking after a matching result. Repeat with a spoken interruption in Phase 9.
 
-**Source rehearsal.** Ask about the same course by name and in natural language. Check the cited passage in the tester view. Withdraw it and repeat. If no approved answer remains, offer staff help. Never speak private staff notes, storage links or unverified prices. See the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks).
+**Source rehearsal.** In [Phase 4](../../PROGRESS.md#phase-4-rag-subtasks), try the exact course name in Stage 3. Repeat with natural wording and supported languages in Stages 5 and 6. Check the cited passage in the tester view. Withdraw it and repeat. If no approved answer remains, offer staff help. Never speak private staff notes, storage links or unverified prices. See the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks).
 
 **Optional booking confirmation.** Complete the booking and read-back first. Only if the business has enabled the approved language template and the caller is verified, ask once.
 

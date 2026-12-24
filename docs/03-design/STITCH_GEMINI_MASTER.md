@@ -153,7 +153,7 @@ Settings selected, Scripts tab. Show the selected employee, mode and revision. S
 
 For the planned text review, show an employee answering a follow-up with a source, then asking the tester to confirm a corrected appointment time. Keep pending and confirmed results distinct. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for separate examples. Keep voice and calling unavailable until their own checks pass.
 
-D12 uses one [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge). Show a selected course guide, its review state and separate employee assignments. D13 lets the tester inspect the supporting section. Include a withdrawn-source example where the employee asks for help.
+D12 uses one [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge). Show a selected course guide, its review state and separate employee assignments. D13 lets the tester inspect a supporting FAQ in Stage 3 and a document section in Stage 4 of the [knowledge plan](../../PROGRESS.md#phase-4-rag-subtasks). Include a withdrawn-source example where the employee asks for help.
 
 Copy · S9 S7 S1 S8
 

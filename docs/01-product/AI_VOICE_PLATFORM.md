@@ -40,7 +40,7 @@ These seven steps cover the assistant within the [workspace flow](../../FEATURE_
 
 ## 2. AI employee setup
 
-**Available locally.** [Employee drafts](../../PROGRESS.md#phase-2-build) support multiple employees, a single mode per employee, a saved script, training references, voice settings, outcomes and selected actions. Rehearse displays the draft. Test chat finds matching training text and shows citations. Connector choices save without granting external access. Check [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) before enabling an action. The workflow below still requires real speech, call routing, provider evidence and approval.
+**Available locally.** [Employee drafts](../../PROGRESS.md#phase-2-build) support multiple employees, a single mode per employee, a saved script, training references, voice settings, outcomes and selected actions. Rehearse displays the draft. Test chat finds matching training text and shows source labels. Verify supporting passages in [Phase 4, Stage 3](../../PROGRESS.md#phase-4-rag-subtasks) before reusing answers in speech. Connector choices save without granting external access. Check [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) before enabling an action. The workflow below still requires real speech, call routing, provider evidence and approval.
 
 **First milestone.** Prove the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) in text with one saved version, one approved model, an FAQ and a dedicated calendar. Verify the booking and the lead outcome independently. Repeat the same conversation in browser speech before testing an approved staff line.
 

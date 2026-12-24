@@ -9,7 +9,7 @@
 - **Staff management** covers invitations, role changes and revocation.
 - **Privacy** keeps restricted fields out of the response and off the screen.
 
-[Chat readiness](#chat-readiness) · [17 RAG subtasks](#phase-4-rag-subtasks) · [Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
+[Chat readiness](#chat-readiness) · [7 stages and 17 RAG subtasks](#phase-4-rag-subtasks) · [Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
 
 ## Phases
 
@@ -22,7 +22,7 @@ Follow the numbered phases below. Each ID has one primary phase. The [feature re
 | [1 · Business foundation](#phase-1) | 42 | Protect staff and lead records. | Partial local build · F04 retest blocked |
 | [2 · AI employee management](#phase-2) | 1 | Hire and manage independent employees. | Partial local build |
 | [3 · LLM and text chat](#phase-3) | 3 | Talk to one saved employee in text. | Planned · local rule-based chat exists |
-| [4 · Knowledge base and RAG](#phase-4) | 1 | Answer from approved business knowledge. | Planned · local text uploads available |
+| [4 · Knowledge base and RAG](#phase-4) | 1 | Answer from approved business knowledge. | Planned · [7 partial, 10 missing](#phase-4-rag-subtasks) |
 | [5 · Tool calling and actions](#phase-5) | 3 | Read live records and safely request changes. | Planned · action choices saved |
 | [6 · Connectors, plugins and MCP](#phase-6) | 2 | Connect approved services to selected employees. | Planned · draft settings saved |
 | [7 · Agentic RAG and memory](#phase-7) | 2 | Choose the right source and remember only permitted context. | Planned · outcome settings saved |
@@ -86,7 +86,7 @@ These 36 items include earlier work. In Phase 1, items 5–14 describe earlier l
 | 35 | Test chat | F05I | Built locally |
 | 36 | Connectors | F05G | Settings saved |
 
-**Phases 3–12 remain open.** Local Test chat uses saved training text and returns citations. Detecting a stop phrase in a test is different from recording a real opt-out. Saved connector settings do not prove account authorization or execution. No live model, retrieval service, speech, customer call or payment has been verified.
+**Phases 3–12 remain open.** Local Test chat matches saved training text and shows source labels. Detecting a stop phrase in a test is different from recording a real opt-out. Saved connector settings do not prove account authorization or execution. No live model, retrieval service, speech, customer call or payment has been verified.
 
 ## Delivery sequence
 
@@ -96,7 +96,7 @@ Use the [employee journey](FEATURE_LIST.md#employee-journey-by-phase) for the us
 
 **Next AI employee milestone · Planned.** Prove one complete conversation in Test chat before adding speech. Keep development paused and F04 as the first pending retest. These tasks group work under existing IDs. They do not grant approval or change delivery order.
 
-**Today** the [chat screen](apps/web/src/features/employees/ChatTab.tsx) sends up to ten prior messages. The [local handler](apps/api/src/routes/employees.ts) ignores them, matches keywords and returns saved text or a script. Citations and a stop flag are visible. No model conversation, verified opt-out or calendar booking has been demonstrated.
+**Today** the [chat screen](apps/web/src/features/employees/ChatTab.tsx) sends up to ten prior messages. The [local handler](apps/api/src/routes/employees.ts) ignores them, matches keywords and returns saved text or a script. Source labels and a stop flag are visible. No model conversation, verified opt-out or calendar booking has been demonstrated.
 
 | Checkpoint | Tasks | Evidence needed |
 |---|---|---|
@@ -190,44 +190,71 @@ Use F11D for text model availability here. Recheck its action controls in Phase 
 
 ### Knowledge base and RAG
 
-**Planned · local text uploads available.** Ingest FAQs, notes, PDFs, Word files, approved web pages and internal documents. Extract and review text, split by heading, deduplicate, index and track owner, language, audience, employee access, version and expiry. Retrieve only permitted passages and show sources.
+**Planned · local text notes available.** Ingest FAQs, notes, PDFs, Word files, approved web pages and internal documents. Extract and review text, split by heading, deduplicate, index and track owner, language, audience, employee access, version and expiry. Retrieve only permitted passages and show sources.
 
 **IDs in order** · F05E
 
 #### Phase 4 RAG subtasks
 
-**F05E · Planned.** The four chat tasks below contain 17 subtasks under the same feature ID. None has been signed off. [Training](apps/web/src/features/employees/Configuration.tsx) saves entries, URL references and PDF names. [Test chat](apps/web/src/features/employees/ChatTab.tsx) reads small text files into a note. The [current search](apps/api/src/routes/employees.ts) matches words and shows snippets. The shared library, indexing pipeline, model answers and vector search are still planned.
+**F05E · Planned · 0 complete · 7 partial · 10 missing.** Partial means some code can be reused. Missing means the capability is absent, even where a placeholder exists. All 17 checks remain open. These seven stages sit inside Phase 4. Subtask numbers match the [manual checks](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) and stay the same in build order.
 
-**First test.** Give two employees access to one approved source. Use the first nine subtasks to establish text search, then verify citations and run the evaluation. Compare vectors and hybrid search on the same questions before enabling them. Keep speech, customer calls and billing separate.
+**Current build.** [Training](apps/web/src/features/employees/Configuration.tsx) saves employee-specific entries and references. [Test chat](apps/web/src/features/employees/ChatTab.tsx) reads TXT, Markdown and CSV up to 64 KiB into a note. The [chat handler](apps/api/src/routes/employees.ts) ignores history, ranks up to three keyword matches and replies with the first entry or a script. A link or filename can match without providing evidence. [Draft storage](packages/db/src/employees.ts) and [access tests](tests/employees-auth.test.ts) provide a starting point.
 
-**Prepare the source**
+**First usable chat target.** Stage 3 needs the [Phase 3 model](#phase-3). Start with a fictional Weekend Excel FAQ. Ask for a course code, check its citation, then withdraw it and repeat in the same chat. Use approved live records for changing fees and bookings. Keep speech, calls and billing separate.
 
-- [ ] **1. Business knowledge library.** Create one library per business. Start with a reviewed FAQ and a Weekend Excel course document. Record owner, language, audience and validity.
-- [ ] **2. Employee knowledge permissions.** Grant selected employee revisions access to the source and approved document versions. Deny other businesses and unassigned employees. Recheck before disclosure.
-- [ ] **3. Private file storage.** Keep originals and web snapshots in private S3-compatible storage, with a private local option for development. Store protected references, checksums and retention rules in PostgreSQL.
-- [ ] **4. FAQ and text ingestion.** Save each question with its answer. Validate notes, TXT, Markdown and approved CSV mappings. Report rejected or truncated input. Route changing prices and customer records to structured data.
-- [ ] **5. PDF and Word extraction.** Check type and size. Extract headings, tables, page or section locations and text. Use OCR for scans when approved. Flag missing or unreadable sections for review.
-- [ ] **6. Website crawling.** Start with one approved URL, then selected pages. Limit allowed sites, depth, page count and refresh frequency. Respect site permissions, skip excluded pages and strip menus and adverts.
-- [ ] **7. Document versioning.** Keep one document per file, entry or canonical page. Save immutable revisions, approval, effective dates and withdrawal. Preserve the previous valid version during review.
+**Throughout all seven stages.** Start evaluation and cost monitoring (16 and 17) in Stage 1. Repeat the relevant checks after each change. Enable semantic or hybrid search only when measured results justify it. Stage 7 records the final decision.
 
-**Build the index**
+##### Stage 1 · Knowledge foundation
 
-- [ ] **8. Chunking and metadata.** Keep each FAQ intact. Split documents by heading or clause and catalogs by product. Preserve table headings, source position and language. Test overlap only when facts span boundaries.
-- [ ] **9. PostgreSQL full-text search.** Index passage text. Apply business, revision, audience, language, approval and validity checks before ranking. Record an exact-term baseline using course names, codes and policy terms.
+- [ ] **1. Business knowledge library.** **Partial.** Training entries belong to a single employee. Create one library per business. Start with a reviewed Weekend Excel FAQ. Add the course file when imports are ready. Record owner, language, audience and validity.
+- [ ] **7. Document versioning.** **Partial.** Draft history covers the whole employee. Sources have no independent revisions. Keep one document per file, entry or canonical page. Save immutable revisions, approval, effective dates and withdrawal. Preserve the previous valid version during review.
+- [ ] **2. Employee knowledge permissions.** **Partial.** Business and employee role checks exist. Individual sources have no grants. Grant selected employee revisions access to the source and approved document versions. Deny other businesses and unassigned employees. Recheck before disclosure.
+- [ ] **3. Private file storage.** **Missing.** Original files and page snapshots are never stored. Keep originals and web snapshots in private S3-compatible storage, with a private local option for development. Store protected references, checksums and retention rules in PostgreSQL.
 
-**Search and answer**
+**Check.** Share one approved source with Sales and Support. Revoke Sales access. Support keeps access and other businesses stay excluded.
 
-- [ ] **10. Embedding generation.** Test one approved multilingual model. Record model revision, dimensions, input hash, usage and cost. Reuse compatible unchanged input within the business.
-- [ ] **11. pgvector integration.** Store vectors with their passages in PostgreSQL using pgvector. Enforce compatible dimensions and model versions. Verify a full rebuild and restore before switching indexes.
-- [ ] **12. Semantic retrieval.** Encode the question with a compatible model. Retrieve only allowed passages. Compare paraphrases and English, Telugu, Hindi and mixed-language cases against text search.
-- [ ] **13. Hybrid search and RRF.** Compare exact-term and semantic results. Evaluate BM25 where supported and merge the two ranked lists by passage ID using reciprocal rank fusion (RRF). Remove duplicates and limit context.
-- [ ] **14. Source citations.** Return a short supporting passage, title, version and location to an authorized tester. Check the grant again before showing it. Do not expose private files or unsupported claims.
+##### Stage 2 · Text ingestion
 
-**Measure retrieval and maintain the library**
+- [ ] **4. FAQ and text ingestion.** **Partial.** FAQs and notes work. Text imports silently stop at 4,000 characters. CSV is read as plain text. Save each question with its answer. Validate notes, TXT, Markdown and approved CSV mappings. Report rejected or truncated input. Route changing prices and customer records to structured data.
+- [ ] **8. Chunking and metadata.** **Missing.** Saved entries have no searchable passages or source positions. Keep each FAQ intact. Split documents by heading or clause and catalogs by product. Preserve table headings, source position and language. Test overlap only when facts span boundaries.
 
-- [ ] **15. Incremental indexing.** Detect changes by checksum. Refresh changed pages or passages, reuse compatible vectors and remove stale results. Test withdrawal, deletion, retry and a failed refresh.
-- [ ] **16. Knowledge evaluation.** Run the same questions against text, semantic and combined search. Compare supporting passages, citations, refusals, language accuracy, access denials, delay and cost. Record the chosen approach.
-- [ ] **17. Processing and cost monitoring.** Track queue age, extraction, OCR, embedding usage, storage, retries, failures and search time by business and source version. Enforce limits and keep test spend separate.
+**Check.** Preview complete FAQ pairs and text passages with their locations. Report skipped rows or lost text.
+
+##### Stage 3 · Basic retrieval
+
+- [ ] **9. PostgreSQL full-text search.** **Missing.** The server matches substrings in saved titles and content. Index passage text. Apply business, revision, audience, language, approval and validity checks before ranking. Record an exact-term baseline using course names, codes and policy terms.
+- [ ] **14. Source citations.** **Partial.** Chat shows title and type. The server returns the start of the entry, which may omit the match. Return a short supporting passage, title, version and location to an authorized tester. Check the grant again before showing it. Do not expose private files or unsupported claims.
+
+**Check.** Use the Phase 3 text model to answer from an approved passage, cite it and ask for help when evidence is missing.
+
+##### Stage 4 · Document processing
+
+- [ ] **15. Incremental indexing.** **Missing.** There is no knowledge refresh or indexing job. Detect changes by checksum. Refresh changed pages or passages, reuse compatible vectors and remove stale results. Test withdrawal, deletion, retry and a failed refresh.
+- [ ] **5. PDF and Word extraction.** **Missing.** Training saves a PDF name only. Word import is unavailable. Check type and size. Extract headings, tables, page or section locations and text. Use OCR for scans when approved. Flag missing or unreadable sections for review.
+- [ ] **6. Website crawling.** **Missing.** Training saves a link without reading the page. Start with one approved URL, then selected pages. Limit allowed sites, depth, page count and refresh frequency. Respect site permissions, skip excluded pages and strip menus and adverts.
+
+**Check.** Refresh a PDF, Word file and approved page. Recover from a failed import and exclude withdrawn content immediately.
+
+##### Stage 5 · Vector search
+
+- [ ] **10. Embedding generation.** **Missing.** No model converts passages to vectors. Test one approved multilingual model. Record model revision, dimensions, input hash, usage and cost. Reuse compatible unchanged input within the business.
+- [ ] **11. pgvector integration.** **Missing.** No vector columns, model catalog or vector index exist. Store vectors with their passages in PostgreSQL using pgvector. Enforce compatible dimensions and model versions. Verify a full rebuild and restore before switching indexes.
+- [ ] **12. Semantic retrieval.** **Missing.** The server cannot search by meaning. Encode the question with a compatible model. Retrieve only allowed passages. Compare paraphrases and English, Telugu, Hindi and mixed-language cases against text search.
+
+**Check.** Compare multilingual paraphrases with the text baseline. Reuse unchanged embeddings and verify a rebuild.
+
+##### Stage 6 · Hybrid retrieval
+
+- [ ] **13. Hybrid search and RRF.** **Missing.** There are no ranked text and vector lists to merge. Compare exact-term and semantic results. Evaluate BM25 where supported and merge the two ranked lists by passage ID using reciprocal rank fusion (RRF). Remove duplicates and limit context.
+
+**Check.** Compare combined rankings with each search method alone. Keep exact codes and remove duplicate passages.
+
+##### Stage 7 · Final evaluation
+
+- [ ] **16. Knowledge evaluation.** **Partial.** Tests check a citation title and employee access. Retrieval quality is unmeasured. Run the same questions against text, semantic and combined search. Compare supporting passages, citations, refusals, language accuracy, access denials, delay and cost. Record the chosen approach.
+- [ ] **17. Processing and cost monitoring.** **Partial.** Test chat shows total response time only. Track queue age, extraction, OCR, embedding usage, storage, retries, failures and search time by business and source version. Enforce limits and keep test spend separate.
+
+**Check.** Record accuracy, access denials, response time and cost for the same questions. Keep the simplest method that passes.
 
 [Feature details](FEATURE_LIST.md#72-business-knowledge) · [Entity relationships](docs/02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) · [Database design](docs/04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) · [Acceptance checks](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) · [Transcript references](docs/04-engineering/SYSTEM_DESIGN.md#transcript-guide)
 
@@ -865,13 +892,13 @@ No personal pass has been recorded. Use the [manual guide](docs/06-planning/MANU
 | F01B · Today’s work | Verify current work against the corrected pipeline and timeline. | Pending verification |
 | F11D · Voice and action availability | Planned | Awaiting build |
 | F05B · Assistant setup | Multiple paused employees, directory, modes, archive, restart and business access passed local checks. Manager assignment, readiness and production validation remain open. | Pending |
-| F05E · Facts and rules | Training entries and local text notes are saved. Keyword snippets exist. Shared sources, extraction, indexed retrieval, approval and expiry remain pending. | Pending |
+| F05E · Facts and rules | Training entries and local text notes are saved. Chat shows source labels. The API supplies a short preview. Shared sources, extraction, indexed retrieval, approval and expiry remain pending. | Pending |
 | F05F · Conversation scripts | Script sections save locally. Language review, reusable values and safe publishing checks are pending. | Pending |
 | F05K · Reusable values | Planned | Awaiting build |
 | F05G · Actions and outcomes | Selected actions, captured fields, and curated draft connectors (`google_calendar`, `gmail`, `zoho_crm`, `hubspot`, `custom_webhook` with SSRF URL validation) persist. No live external integration ran. | Pending |
 | F05L · Qualification and outcomes | Labels and a hot-lead rule persist. Evidence-based classification is unverified. | Pending |
 | F05H · Voice and language | Sample voice, background and language choices persist. Approved speech and pronunciation tests are pending. | Pending |
-| F05I · Conversation tests | Interactive Test chat (`POST /v1/employees/:id/chat`) grounds replies in saved Training knowledge (with citations), script, outcomes, and stop-request detection, with `.txt`/`.md`/`.csv` context upload. Live LLM/speech and staff call receipts remain pending. | Pending |
+| F05I · Conversation tests | Interactive Test chat (`POST /v1/employees/:id/chat`) matches keywords against saved entries or returns script text. It shows source labels and a stop flag and supports local TXT, Markdown and CSV notes. Live LLM/speech and staff call receipts remain pending. | Pending |
 | F05M · Draft review and approval | Autosave, stored revisions and rejection of stale writes passed local checks. Comparison and approval are pending. | Pending |
 | F11E · Transfer and escalation limits | Planned | Awaiting build |
 | F08C · Staff escalation | Planned | Awaiting build |

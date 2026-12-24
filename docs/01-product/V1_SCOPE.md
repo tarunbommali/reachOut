@@ -24,7 +24,7 @@ The [workspace flow](../../FEATURE_LIST.md#required-workspace-flow) includes **I
 
 **First demonstration.** Limit the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) to an isolated enquiry and one calendar. Test the CRM and reviewed MCP tools separately after the booking works. All three employee modes remain in V1. Passing chat authorizes the next speech test only.
 
-**Knowledge scope.** The [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) start with an approved FAQ and course document. Prove permission filtering, exact lookup, citations and withdrawal in chat. Measure the benefit of semantic and hybrid search before enabling either. A dedicated vector service is optional. Speech uses the same approved library.
+**Knowledge scope.** The [seven stages of Phase 4](../../PROGRESS.md#phase-4-rag-subtasks) start with shared permissions and an approved FAQ. Aim for a cited answer in Stage 3, then import course documents in Stage 4. Prove permission filtering, exact lookup, citations and withdrawal in chat. Measure the benefit of semantic and hybrid search before enabling either. A dedicated vector service is optional. Speech uses the same approved library.
 
 ## Pilot choices
 

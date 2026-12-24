@@ -1,6 +1,6 @@
 # ReachOut – Feature List
 
-[Chat-ready employee](#chat-ready-employee) · [17 knowledge features](#72-business-knowledge) · [Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
+[Chat-ready employee](#chat-ready-employee) · [7 stages and 17 knowledge subtasks](#72-business-knowledge) · [Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
 
 ## Built features by phase
 
@@ -51,7 +51,7 @@ Items 5–14 describe earlier workflows. After password login, the current dashb
 | 32 | Business isolation | Verified locally | Owners and managers share their business’s drafts. Other businesses and unauthorized roles are denied. |
 | 33 | Configuration history | Partial | Changed drafts retain revisions. Reset restores the original setup. Comparing or publishing historical versions is pending. |
 | 34 | Automatic saving | Verified locally | Valid edits save automatically. A stale edit is rejected. Retry or reload saved changes after a failure. |
-| 35 | Test chat | Built locally | Interactive chat tab (`POST /v1/employees/:id/chat`) tests the employee against saved Training knowledge (with citations), script, outcomes, and stop-request detection, and supports uploading `.txt`/`.md`/`.csv` context files directly. |
+| 35 | Test chat | Built locally | Match saved text, see source labels and response time, try scripts and check the stop flag. Read small TXT, Markdown and CSV files into notes. [Phase 4](#72-business-knowledge) covers approved evidence. |
 | 36 | Connectors | Settings saved | Initially limited curated connector tab (`google_calendar`, `gmail`, `zoho_crm`, `hubspot`, `custom_webhook`) with SSRF-safe HTTPS webhook validation and draft persistence. Live OAuth and external execution remain pending. |
 
 ## Employee journey by phase
@@ -63,7 +63,7 @@ The build order starts with real text conversations before speech. Retrieval-aug
 | [1 · Business foundation](PROGRESS.md#phase-1) | Set up a business, protect staff and customer information and check assigned work. | Add or import leads, record consent and stops, then compare the dashboard, task owner and timeline. |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Hire multiple employees, even in the same mode. Set name, role, personality, boundaries, instructions and default language. | Select Instant, Bulk or Inbound once. Edit, reopen, archive or restore the right employee without changing another. |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Choose an approved language model, describe the job and supply business context. Ask questions and see the answer as it arrives. | Continue a conversation or start fresh. Check response time, usage, cost, errors and the fallback when an answer is missing. |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Teach FAQs, notes, PDFs, Word documents, websites and internal documents. Choose who can use each source and when it expires. | Review extracted sections, indexing status, duplicates, sources and missing answers. Replace, withdraw or re-index a document. Try the same question again. |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Start with [FAQs and notes](#72-business-knowledge), then add PDFs, Word files, websites and internal documents. Choose who can use each source and when it expires. | Review extracted sections, indexing status, duplicates, sources and missing answers. Replace, withdraw or re-index a document. Try the same question again. |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Give each employee specific read or write permissions. Read current prices, lead details, booking status and free slots. | Confirm important changes before saving a lead, updating a task, scheduling a callback or booking. Check the receipt or pending result. Respect opt-outs immediately. |
 | [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Start with one calendar. Add a pilot CRM after the calendar check. Select approved tools per employee and map the fields they need. | Test access, review activity and failures, then disconnect. Apply the same limits to approved plugins and Model Context Protocol (MCP) tools. |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Use a policy answer and a live lookup in one conversation. Ask for missing details or a person when evidence is insufficient. | Remember verified preferences and commitments. Clear private context when the speaker changes. Correct a choice before confirming it. |
@@ -718,29 +718,41 @@ The status under each heading describes the current application. The bullets des
 
 ### 7.2 Business knowledge
 
-**Phase 4 · F05E · Planned.** The current editor saves training entries. Test chat imports short text notes and shows keyword matches. PDF names and links remain references. The following [17 subtasks](PROGRESS.md#phase-4-rag-subtasks) describe how the shared library will work.
+**Phase 4 · F05E · Planned · 0 complete · 7 partial · 10 missing.** Partial means a useful piece exists. Missing means the capability is unavailable. All checks remain open. See [implementation steps and evidence](PROGRESS.md#phase-4-rag-subtasks).
+
+| Stage | Subtasks in order |
+|---|---|
+| 1. Knowledge foundation | 1 → 7 → 2 → 3 |
+| 2. Text ingestion | 4 → 8 |
+| 3. Basic retrieval | 9 → 14 |
+| 4. Document processing | 15 → 5 → 6 |
+| 5. Vector search | 10 → 11 → 12 |
+| 6. Hybrid retrieval | 13 |
+| 7. Final evaluation | 16 → 17 |
+
+Stage 3 is the first target for an answer with a verified source in Test chat. It needs the Phase 3 text model. Start checking quality and cost in Stage 1. Repeat the same questions at each stage and decide in Stage 7 which search method to keep.
 
 **Example.** Upload one Weekend Excel course guide. Give Sales and Support access. A recovery employee cannot use it. The guide explains the course. Check current fees, payments, lead details and open times through authorized live records. Never treat a document as proof of a booking or payment.
 
-| # | Feature | What a user can do or check |
-|---:|---|---|
-| 1 | Business knowledge library | Add a source once and reuse it across eligible employees. Find it by title, type, owner, language or status. |
-| 2 | Employee knowledge permissions | Assign a source to Sales and Support. Remove Sales access and check that Support still has it. A new revision needs review. |
-| 3 | Private file storage | Keep the original private. Only authorized staff can inspect it. Removing an employee assignment keeps the shared file available to other permitted staff. |
-| 4 | FAQ and text ingestion | Add an FAQ or note and preview the complete text. For a spreadsheet, select approved descriptive fields. Never turn an entire customer list into shared answers. |
-| 5 | PDF and Word extraction | Upload a PDF or Word file. Check extracted sections and tables. Correct missing text or replace a scan before approving it. |
-| 6 | Website crawling | Choose individual pages or a bounded crawl of an approved site. Preview included and excluded pages, refresh now or schedule an update, and see the last result. |
-| 7 | Document versioning | Compare a proposed change with the approved version. Review it before replacement. Withdrawal or expiry must stop answers immediately. |
-| 8 | Chunking and metadata | Check that an answer stays with its question and related conditions. Open the page, section or table from which a passage came. |
-| 9 | PostgreSQL full-text search | Find exact names and terms in authorized material. Ask for clarification if the approved passages are incomplete or contradictory. |
-| 10 | Embedding generation | Use an approved model to represent the meaning of reviewed passages. Show processing failures and allow a retry without uploading again. |
-| 11 | pgvector integration | Keep each searchable passage linked to its exact source version. Rebuilding search must preserve current permissions and the last valid results. |
-| 12 | Semantic retrieval | Ask the same question using different words or a supported language. Check that the answer has the same meaning and supporting facts. |
-| 13 | Hybrid search and RRF | Combine exact matches and related meanings when that improves answers. Avoid repeated passages and preserve exact course codes. |
-| 14 | Source citations | Inspect why the employee answered that way. Open the supporting passage when permitted. A caller hears the approved answer without internal notes or private links. |
-| 15 | Incremental indexing | Refresh one changed page without uploading the entire library again. See what changed, what failed and which version is available. |
-| 16 | Knowledge evaluation | Compare expected and actual answers. Flag wrong sources, unsupported answers or missed questions. Retest changes before approving the employee. |
-| 17 | Processing and cost monitoring | See processing status, errors, last successful refresh, usage and cost. Retry a failed step within permissions and budget. |
+| # | Feature | Stage | Current status | What a user should be able to do |
+|---:|---|---:|---|---|
+| 1 | Business knowledge library | 1 | **Partial** · Training entries belong to a single employee. | Add a source once and reuse it across eligible employees. Find it by title, type, owner, language or status. |
+| 2 | Employee knowledge permissions | 1 | **Partial** · Business and employee role checks exist. Individual sources have no grants. | Assign a source to Sales and Support. Remove Sales access and check that Support still has it. A new revision needs review. |
+| 3 | Private file storage | 1 | **Missing** · Original files and page snapshots are never stored. | Keep the original private. Only authorized staff can inspect it. Removing an employee assignment keeps the shared file available to other permitted staff. |
+| 4 | FAQ and text ingestion | 2 | **Partial** · FAQs and notes work. Text imports silently stop at 4,000 characters. CSV is read as plain text. | Add an FAQ or note and preview the complete text. For a spreadsheet, select approved descriptive fields. Never turn an entire customer list into shared answers. |
+| 5 | PDF and Word extraction | 4 | **Missing** · Training saves a PDF name only. Word import is unavailable. | Upload a PDF or Word file. Check extracted sections and tables. Correct missing text or replace a scan before approving it. |
+| 6 | Website crawling | 4 | **Missing** · Training saves a link without reading the page. | Choose individual pages or a bounded crawl of an approved site. Preview included and excluded pages, refresh now or schedule an update, and see the last result. |
+| 7 | Document versioning | 1 | **Partial** · Draft history covers the whole employee. Sources have no independent revisions. | Compare a proposed change with the approved version. Review it before replacement. Withdrawal or expiry must stop answers immediately. |
+| 8 | Chunking and metadata | 2 | **Missing** · Saved entries have no searchable passages or source positions. | Check that an answer stays with its question and related conditions. Open the page, section or table from which a passage came. |
+| 9 | PostgreSQL full-text search | 3 | **Missing** · The server matches substrings in saved titles and content. | Find exact names and terms in authorized material. Ask for clarification if the approved passages are incomplete or contradictory. |
+| 10 | Embedding generation | 5 | **Missing** · No model converts passages to vectors. | Use an approved model to represent the meaning of reviewed passages. Show processing failures and allow a retry without uploading again. |
+| 11 | pgvector integration | 5 | **Missing** · No vector columns, model catalog or vector index exist. | Keep each searchable passage linked to its exact source version. Rebuilding search must preserve current permissions and the last valid results. |
+| 12 | Semantic retrieval | 5 | **Missing** · The server cannot search by meaning. | Ask the same question using different words or a supported language. Check that the answer has the same meaning and supporting facts. |
+| 13 | Hybrid search and RRF | 6 | **Missing** · There are no ranked text and vector lists to merge. | Combine exact matches and related meanings when that improves answers. Avoid repeated passages and preserve exact course codes. |
+| 14 | Source citations | 3 | **Partial** · Chat shows title and type. The server returns the start of the entry, which may omit the match. | Inspect why the employee answered that way. Open the supporting passage when permitted. A caller hears the approved answer without internal notes or private links. |
+| 15 | Incremental indexing | 4 | **Missing** · There is no knowledge refresh or indexing job. | Refresh one changed page without uploading the entire library again. See what changed, what failed and which version is available. |
+| 16 | Knowledge evaluation | 7 | **Partial** · Tests check a citation title and employee access. Retrieval quality is unmeasured. | Compare expected and actual answers. Flag wrong sources, unsupported answers or missed questions. Retest changes before approving the employee. |
+| 17 | Processing and cost monitoring | 7 | **Partial** · Test chat shows total response time only. | See processing status, errors, last successful refresh, usage and cost. Retry a failed step within permissions and budget. |
 
 **Who controls access.** Platform Admin approves storage, models and limits. The Owner delegates within one business. Authorized Managers add sources, choose audiences, assign employees and schedule refreshes. Approval and deletion require explicit permission. Operations sees job health without document contents. Finance sees permitted costs only.
 
