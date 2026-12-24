@@ -4,6 +4,8 @@
 
 For [V1 AI employees](../../FEATURE_LIST.md#create-and-assign-an-ai-employee), verify independent publication and pause in Phase 10, exclusive Inbound routing first, then Instant and Bulk separately. Require evidence that a repeated request across modes leads to one initial attempt and one charge at most. Before approving speech integration, check [Phases 3–8](../06-planning/MANUAL_TESTING.md#employee-journey-checks) for source isolation, evidence, bounded tool calls and stale confirmations. Repeat with microphone and staff-line evidence in Phases 9–10.
 
+**First text decision.** Review the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) against a single revision. Inspect the approved passage, live fee, corrected slot, actual calendar reference and lead outcome. Refuse a pass for a scripted reply, duplicate event or unsupported success message. Text approval alone cannot publish an employee.
+
 **Current evidence.** Review the [36 tracked items](../../PROGRESS.md#built-features-by-phase) under their existing IDs. F04 privacy is first. Use [employee evidence](../06-planning/PROJECT_STATUS.md#employee-build-evidence) for draft persistence. Review local keyword matching and saved connector preferences separately from production access. Keep provider testing and release approval separate.
 
 Review the [password checks](../06-planning/MANUAL_TESTING.md#local-access-checks) separately from OTP and MFA. Require signed-in reassignment, privacy and access-loss evidence for F04. The earlier demo suite cannot close that review.

@@ -2,6 +2,8 @@
 
 **Recommendation.** Give the manager one path from a job description to a tested, multilingual assistant. Make it clear what the assistant knows, what it may promise and what was actually saved. Connect each result to the right enquiry and accountable person.
 
+**ReachOut delivery order.** Keep the customer journey, but demonstrate the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) before requiring a number or credits. Verify the corrected time against the actual test calendar. A competitor’s screen cannot establish our booking, consent or voice readiness.
+
 **Earlier local evidence.** [CSV intake passed F03](TEAM_ASSIGNMENTS.md#f03-review-decision), [staff access passed F04](TEAM_ASSIGNMENTS.md#f04-review-decision) and [durable records passed F05](TEAM_ASSIGNMENTS.md#f05-review-decision). The earlier build showed a last-import summary. The current password login opens a placeholder Leads page. See the [access review](../../PROGRESS.md#authentication-and-rbac) before treating earlier screens as current functionality. [Phase 1](../../PROGRESS.md#phase-1) separates saving the batch (F03A), filtering Leads (F05A) and reading the enquiry timeline (F05D). The observations below describe the original browser review. [Current phases](../../PROGRESS.md#phases) include corrections to F04, F05 and F01. F08B is planned in V1 Phase 10.
 
 ## Workspace walkthrough

@@ -286,7 +286,9 @@ A manager or owner chooses **AI employees → Hire an employee**. Start with the
 
 **Access acceptance.** Use [current and planned roles](../../FEATURE_LIST.md#current-access-and-planned-roles) for all twelve phases. Test the same request with a valid grant, the wrong business and a revoked grant. The local text matcher and saved connector preferences do not authorize live searches, external actions or publication.
 
-**Employee acceptance order.** Each version needs a recorded [text evaluation](../06-planning/MANUAL_TESTING.md#employee-journey-checks) with grounded answers and confirmed tool results. Repeat after material changes. Voice and phone behavior require separate evidence. Keep test usage out of paid customer totals.
+**Employee acceptance order.** Each version needs a recorded [text evaluation](../06-planning/MANUAL_TESTING.md#chat-acceptance) with grounded answers and confirmed tool results. Repeat after material changes. Voice and phone behavior require separate evidence. Keep test usage out of paid customer totals.
+
+**First complete enquiry.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking. A failed lead update must be visible without creating a second event.
 
 [Hire an employee](../../FEATURE_LIST.md#create-and-assign-an-ai-employee) creates one identity with one mode. V1 supports Inbound, Instant and Bulk employees together. Match each to an approved number route, lead source or campaign respectively. A requested callback remains a separately authorized follow-up. Edits create revisions under the same employee. Keep past calls linked to the version used.
 

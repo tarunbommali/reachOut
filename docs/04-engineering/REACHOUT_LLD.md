@@ -6,6 +6,8 @@
 
 **Design rule.** The browser or voice assistant asks for an action. The server checks who is asking and which changes are allowed. PostgreSQL records the decision. The worker handles follow-up work that can wait.
 
+**First text turn.** Resolve the allowed employee revision and conversation. Ask the model to answer or request a named tool. Validate and execute through the backend, then supply the observed result to the next turn. Stop for confirmation, a final answer, handoff or a configured limit. Use one calendar request per confirmed choice. Follow the [transcript guide](SYSTEM_DESIGN.md#transcript-guide) for retrieval and loop decisions.
+
 For example, when Ravi opts out, stop pending sales calls to the shared business phone immediately. Keep Kavya’s appointment and her private history intact. Reporting can catch up later.
 
 ## Target design by phase

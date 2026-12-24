@@ -26,6 +26,8 @@ The [local capacity drill](../../tests/stop-capacity.mjs) measures queue time, n
 
 This is the proposed product behavior. The local values below explain what the current build does. They are examples until approved for a specific use. See [Progress](../../PROGRESS.md#phases) for delivery status and the [policy register](#effective-policy-register--proposed) for units and missing values.
 
+**Initial chat setup.** Platform Admin approves one model, language coverage and time, step and cost limits. An authorized business user connects one test calendar. The Manager selects allowed sources and actions for one paused employee. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) to check that a changed model or expanded tool scope requires review.
+
 **[Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase)** sets approved options and limits. **[Business Admin](../../FEATURE_LIST.md#business-admin-by-phase)** means an owner or authorized manager in one selected business. Check [admin responsibilities](../../PROGRESS.md#admin-responsibilities-by-phase) and [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) separately. Representatives work on assignments, Reviewers flag masked results and callers make their own choices. None can edit these settings.
 
 | Phase | Platform Admin and restricted duties | Business Admin | Rule to verify |

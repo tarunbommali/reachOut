@@ -245,6 +245,8 @@ For [privileged roles](../../FEATURE_LIST.md#sign-in-by-role), label the next st
 
 Keep business connections, number inventory, wallet and billing in the workspace. The employee selects approved resources only. A draft can reach Test chat before number assignment. See [phase checks](../06-planning/MANUAL_TESTING.md#employee-journey-checks).
 
+**Test chat first.** Keep the current employee, revision and language visible. Let a tester start fresh, inspect the source passage and see a pending operation resolve. When the date changes, remove the old confirmation. Show a saved booking separately from a pending lead update. Distinguish an unavailable model from an unanswered question. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for the review screen.
+
 ## AI employees menu
 
 Place this group between Dashboard and Leads in the business sidebar. Use the same group under **More** on mobile. The shortcuts open the existing D12 setup views.

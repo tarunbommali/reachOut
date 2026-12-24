@@ -42,6 +42,8 @@ These seven steps cover the assistant within the [workspace flow](../../FEATURE_
 
 **Available locally.** [Employee drafts](../../PROGRESS.md#phase-2-build) support multiple employees, a single mode per employee, a saved script, training references, voice settings, outcomes and selected actions. Rehearse displays the draft. Test chat finds matching training text and shows citations. Connector choices save without granting external access. Check [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) before enabling an action. The workflow below still requires real speech, call routing, provider evidence and approval.
 
+**First milestone.** Prove the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) in text with one saved version, one approved model, an FAQ and a dedicated calendar. Verify the booking and the lead outcome independently. Repeat the same conversation in browser speech before testing an approved staff line.
+
 Choose one hiring mode per employee. In V1 assign **Inbound** to a number route, **Instant** to an approved lead source or **Bulk** to a reviewed campaign. A business can hire several employees in any mode. Approve requested callbacks separately. Keep the employee’s mode fixed across script edits. See the [employee relationships](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#516-ai-employee-hiring).
 
 **Example brief** · “Answer Weekend Excel questions in Telugu or Hindi. Help a learner choose a demo time. If they ask for a later call, agree on the purpose and time. Send special pricing questions to staff.”

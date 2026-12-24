@@ -4,6 +4,8 @@
 
 **Employee or campaign pause.** Hold new starts for the affected assignments. Preserve submitted calls, reservations and open customer promises. On resume recheck current authority, assignment, source or campaign state, permission and limits. Reconcile unknown attempts first. Never relaunch a cancelled campaign or replay a previously accepted Instant request.
 
+**Test chat outage.** If a source, model or tool is unavailable, stop the affected action and show what is still pending. Check the calendar before retrying any submitted booking. Preserve the event reference and retry only missing lead updates. Revoke a faulty connection and repeat the affected [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) before restoring it.
+
 **Local account restart.** Check which [account store](CONFIGURATION.md#local-setup-and-configuration) was used. Without PostgreSQL configuration, the API loses local accounts on restart. Persistent draft files alone cannot restore membership. For a recovery check, use the same dedicated PostgreSQL test database and verify the original membership and business access. Never attach drafts by matching names.
 
 **Production staff access recovery.** If Resend is unavailable, keep new logins pending or blocked. Check sender status and delivery failures using masked references. Never reveal or manually supply a code. After recovery request a fresh code. Do not send expired jobs. Continue to enforce role removal and session revocation.

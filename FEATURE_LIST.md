@@ -75,6 +75,44 @@ The build order starts with real text conversations before speech. Retrieval-aug
 
 **Status.** Phases 1 and 2 have partial local implementations. Local Test chat can cite saved text and detect a stop request. Connector choices save with the draft. The full workflows in Phases 3–12 remain planned. The [existing editor](#phase-2--ai-employees) already saves some of their inputs. See the [manual checks](docs/06-planning/MANUAL_TESTING.md#saved-employee-checks) and [release evidence](docs/06-planning/PROJECT_STATUS.md#employee-build-evidence).
 
+### Chat-ready employee
+
+**First goal.** A manager tests one saved employee from the first question to a verified demo booking. Use one approved model, one set of business facts, one isolated lead and one calendar. No phone number, voice service or customer wallet is needed. Follow the [tasks by phase](PROGRESS.md#chat-readiness).
+
+**Available today.** Test chat finds words in saved training entries, shows matching sources and flags some stop phrases. It does not yet use conversation history to reason about follow-ups. A saved connector cannot check a slot. The following steps are planned.
+
+#### [Phases 1 and 2](PROGRESS.md#phase-2) · Choose the right employee
+- Sign in to the test business. Open a paused employee and check the job, language, allowed topics and saved version.
+- Keep messages and sources private to the authorized tester, business and employee. A fresh conversation starts without another learner’s details.
+
+#### [Phase 3](PROGRESS.md#phase-3) · Hold a conversation
+- Ask a question and see the answer arrive. Ask a follow-up without repeating the course name.
+- Correct a preference or switch language. The employee should use the correction, ask about missing details and explain when the service is unavailable.
+
+#### [Phase 4](PROGRESS.md#phase-4) · Answer from business knowledge
+- Add an FAQ and a course document to the [business knowledge library](#72-business-knowledge). Review which sections the employee may use and who can see them.
+- Ask the same question two ways. Check the passage behind the answer. Withdraw it and check that the employee asks for help instead of repeating the old answer.
+
+#### [Phase 5](PROGRESS.md#phase-5) · Check live information
+- Use a current record for a fee, booking or available time. A brochure can describe a course but cannot prove a place is free.
+- Repeat the exact proposed change and ask for confirmation. Stop sales immediately on request. Offer a person when the request exceeds the employee’s authority.
+
+#### [Phase 6](PROGRESS.md#phase-6) · Book through one calendar
+- Connect a dedicated Google Calendar for testing. Show free times without revealing other bookings.
+- Check the chosen time again after confirmation. Show a booking reference only after the calendar confirms it. Keep uncertain results pending. Test additional connectors separately.
+
+#### [Phase 7](PROGRESS.md#phase-7) · Complete the enquiry
+- Move from a course question to a booking in the same conversation. If the learner changes the time, cancel the old confirmation and ask again.
+- Save the confirmed result against the correct test lead. Distinguish interested, callback requested, pending and booked. Never treat a stop flag as proof that future calls were blocked.
+
+#### [Phase 8](PROGRESS.md#phase-8) · Review and approve
+- Compare expected and actual answers in each enabled language. Inspect the supporting source, action result, timing and test cost.
+- Repeat mistakes after a correction. Record the decision for this version only. Keep speech, staff calls and release approval separate.
+
+#### [Phases 9–12](PROGRESS.md#phase-9) · Continue after chat approval
+- Repeat the same conversation with browser speech and then an approved staff number. Check interruptions, recognition errors and handoff.
+- Keep staff test costs separate from customer charges, lead conversions and performance reports.
+
 ### Employee workspace
 
 - **Phase 2** · Open Overview, the chosen mode and Settings. Keep numbers, funds and shared connections at business level. Assign only the permitted resources to each employee.

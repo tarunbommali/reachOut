@@ -28,6 +28,8 @@ A Reviewer can flag a masked answer. Someone with correction permission checks t
 
 **Try the local build.** Open **AI employees → Hire an employee**. Choose Instant, Bulk or Inbound, enter a brief or select a template, then continue and review the name and role. Select **Create employee**. The new employee opens paused. Edit the script and check for **Saved to this business**. Sign in again and reopen it from **All employees**. [See what is available](../../FEATURE_LIST.md#phase-2--ai-employees).
 
+**Planned chat check.** Meera asks about Weekend Excel, follows up with “How much is it?” and changes her preferred demo time. She checks the cited course document, current fee and the single event on the test calendar. She should see a pending result if the calendar cannot confirm it. Follow the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) before using a microphone.
+
 **Target workflow.** Live tests, connected numbers and publication below still need verification.
 
 Use the configured providers and saved business settings. If a provider is missing, Meera sees which check is blocked. There is no customer-facing simulation mode. Browse [features by module](../../FEATURE_LIST.md) and check [implementation progress](../../PROGRESS.md) for availability.

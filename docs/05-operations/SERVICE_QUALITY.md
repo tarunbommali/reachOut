@@ -4,6 +4,8 @@
 
 **Measurement boundary.** [Saved employee settings](../../PROGRESS.md#phase-2-build) establish configuration only. A text rehearsal, a selected voice or an empty results screen supplies no evidence for call quality, latency, qualification or cost.
 
+**Chat readiness.** Compare the same [reviewed questions](../06-planning/MANUAL_TESTING.md#chat-acceptance) by language and revision. Count supported answers, missed sources, correct tool choices, confirmed bookings and duplicate events. Record first text, total response time and cost. Report blocked cases separately. Any critical privacy failure, invented commitment or unauthorized write blocks approval.
+
 ## What to learn from other products
 
 The attachment suggested features to investigate. The links below describe published capabilities. They do not establish pricing, availability on a particular account, relative quality, legal compliance or an attendance improvement.

@@ -73,7 +73,7 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 ### Phase 3
 
-**Text model.** Platform Admin selects an approved provider and model. Operations verifies a restricted project key or managed identity, region, retention terms, rate and spend limits. Test multilingual streaming, structured tools, error handling and data isolation. Compare input and output token charges using the same cases. No model contract or unit price is assumed.
+**Text model.** Platform Admin selects an approved provider and model. Operations verifies a restricted project key or managed identity, region, retention terms, rate and spend limits. Test multilingual streaming, structured tools, error handling and data isolation. Compare input and output token charges using the same cases. No model contract or unit price is assumed. Start with one model for the [first text conversation](../../PROGRESS.md#chat-readiness). A customer number, speech provider and funded customer wallet are unnecessary for this test.
 
 ### Phase 4
 

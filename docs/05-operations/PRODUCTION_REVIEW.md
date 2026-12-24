@@ -8,6 +8,8 @@ This review covers the workspace, local build and isolated fault tests. It makes
 
 **Access evidence.** Attach [phase-specific allowed and denied cases](../06-planning/MANUAL_TESTING.md#employee-journey-checks) for the same build. Verify changed membership, revoked sources, connector scope and pending actions across chat and voice. Never treat the local password flow as proof of privileged MFA.
 
+**Text decision.** Require the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for the exact model, employee revision, sources and permissions. Check redacted evidence of a corrected booking, revocation and an uncertain provider result. Keep speech, calling and billing disabled until their separate checks pass.
+
 **Later evidence.** The [Phase 2 restart test](../06-planning/PROJECT_STATUS.md#employee-build-evidence) reopened an isolated embedded database. It gives no assurance about external PostgreSQL failover, backups or production readiness. The historical observations below retain their original scope. Review [text, knowledge and tool tests](../06-planning/MANUAL_TESTING.md#employee-journey-checks) separately from voice and telephony recovery.
 
 ## Follow-up

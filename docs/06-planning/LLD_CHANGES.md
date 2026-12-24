@@ -4,6 +4,8 @@
 
 **Employee implementation.** The [Phase 2 build](../../PROGRESS.md#phase-2-build) saves business-scoped revisions, enforces one mode per ID and rejects conflicting edits. Keep manager assignment, side-by-side revision review, publication authority and live assignment checks open. See [restart evidence](PROJECT_STATUS.md#employee-build-evidence).
 
+**Chat gap.** The client sends recent messages while the handler matches the latest text alone. Follow the [chat tasks](../../PROGRESS.md#chat-readiness) to add scoped history, retrieval, approved tool calls and verified results. Keep each acceptance decision under the existing feature ID. Test the [same enquiry](MANUAL_TESTING.md#chat-acceptance) again after speech is connected.
+
 ## Release order
 
 Use [Progress](../../PROGRESS.md#phase-1) for the current order and status. The four findings below retain their original review IDs. Recheck every affected feature on its reviewed build. A finding remains open until all affected checks pass.

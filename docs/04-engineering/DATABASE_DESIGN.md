@@ -28,6 +28,8 @@
 
 Scope foreign keys and indexes by business for tenant data. Test forward migration, existing records, rollback, competing writes and receipt replay per feature. Add supporting records earlier if needed for safety. Do not require campaign tables for lead import.
 
+**First chat evidence.** Link the isolated test turn to its employee revision, model, source versions and authorized tool attempts. Tie a booking request to the exact confirmed slot and store the destination receipt separately from the lead update. Check one event per confirmed request, including after retries. A new chat must not inherit another session’s private context. These are target records for the [chat tasks](../../PROGRESS.md#chat-readiness).
+
 **Local schema.** [001](../../packages/db/migrations/001_simulation.sql) created workspace snapshots, receipts and an outbox. [002](../../packages/db/migrations/002_records.sql) separates phone numbers, contacts, links, enquiries, callbacks, suppressions, stop audit and mock attempts. The earlier workspace retains demo business and access data. See [current staff sign-in storage](#staff-sign-in-records) for the account and membership schema in migration 004. See the [migration runner](../../packages/db/src/migrate.ts), [store](../../packages/db/src/index.ts) and [F05 QA evidence](../06-planning/F05-QA.md). The broader tables below are design targets. Use the migrations to identify actual relations.
 
 [Documentation home](../README.md) · [Product requirements](../01-product/PRD.md) · [Project status](../06-planning/PROJECT_STATUS.md)

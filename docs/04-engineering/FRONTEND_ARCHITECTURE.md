@@ -42,6 +42,8 @@ Keep [Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase) and [Busine
 
 Use the [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) to choose navigation and actions. Show representatives assigned records without private transfer details. A Reviewer can open masked results and flag a dispute. Keep approval and correction actions separate. Callers use the phone without a workspace account. Never carry a previous role’s records or controls into a new session or assignment.
 
+**First chat workflow.** Keep Test chat inside the employee detail route. The current screen sends ten recent messages at most. The planned agent must use authorized session history and clear it on a fresh chat, employee change or lost access. Show the verified calendar result separately from lead synchronization. Keep partial text from implying that a booking succeeded. Follow the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance).
+
 A group may serve several [features](../../FEATURE_LIST.md). Use the linked phase for each ID and its [manual check](../06-planning/MANUAL_TESTING.md). Reuse existing screens where the user can complete the task there.
 
 Follow the [workspace navigation map](../03-design/UX_DESIGN.md#workspace-journey). Keep AI employees separate from Team accounts. Reuse Leads for Pipeline and List, Calls for Conversations and Reports for Performance. Carry the selected business, enquiry, call and assistant version through authorized views. Restore filters on return and clear them on a business change. Check the V1 calling modes separately from later Developers controls by the [release checks](../../PROGRESS.md#workspace-flow-checks).

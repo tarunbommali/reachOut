@@ -344,6 +344,8 @@ A platform administrator makes a language selectable. A manager chooses it for a
 
 ### 5.16 AI employee hiring
 
+**Chat evidence.** For the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee), one isolated conversation belongs to one business and one employee revision. A turn can cite several approved passages or request a tool. A confirmed request can produce one booking and a separate lead update. Link both results to the original request. Keep test evidence separate from customer records and charges.
+
 A membership authorizes a person in one business. An employee version receives separate access to approved source versions and connector tools. A conversation records which version ran, its audience and whether it was a test. Each tool attempt links to that conversation and the decision to allow or deny it. Staff approval, caller verification and connector consent cannot substitute for each other. See [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions).
 
 The [implemented relationships](../04-engineering/DATABASE_DESIGN.md#saved-employee-configurations) cover employee identity, business ownership, current settings and revisions. Reset keeps the same identity. An archived employee can be restored. Published knowledge, active routes, live calls and charges below are separate lifecycle steps.

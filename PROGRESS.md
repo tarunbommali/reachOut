@@ -92,6 +92,23 @@ These 36 items include earlier work. In Phase 1, items 5–14 describe earlier l
 
 Use the [employee journey](FEATURE_LIST.md#employee-journey-by-phase) for the user-facing steps and [manual checks](docs/06-planning/MANUAL_TESTING.md#employee-journey-checks) for test evidence. One agent serves text and voice. A test chat requires neither a number nor a customer wallet. Collect internal costs from the first model request. Keep test records isolated from customers.
 
+### Chat readiness
+
+**Next AI employee milestone · Planned.** Prove one complete conversation in Test chat before adding speech. Keep development paused and F04 as the first pending retest. These tasks group work under existing IDs. They do not grant approval or change delivery order.
+
+**Today** the [chat screen](apps/web/src/features/employees/ChatTab.tsx) sends up to ten prior messages. The [local handler](apps/api/src/routes/employees.ts) ignores them, matches keywords and returns saved text or a script. Citations and a stop flag are visible. No model conversation, verified opt-out or calendar booking has been demonstrated.
+
+| Checkpoint | Tasks | Evidence needed |
+|---|---|---|
+| Access and draft | [1](#phase-1) · [2](#phase-2) | An authorized tester opens one paused employee with isolated records. |
+| First conversation | [3](#phase-3) · [4](#phase-4) | A real model understands a follow-up, cites an approved passage and declines unsupported claims. |
+| First action | [5](#phase-5) · [6](#phase-6) · [7](#phase-7) | The tester corrects a time and confirms once. The calendar has one event and the test lead has one matching outcome. |
+| Text approval | [8](#phase-8) | The [manual cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) pass for the recorded revision. The user approves text testing results. |
+| Reuse in voice | [9](#phase-9) · [10](#phase-10) | Repeat the same cases with browser speech, then on approved staff lines. Test interruptions, silence and handoff separately. |
+| Paid usage and reporting | [11](#phase-11) · [12](#phase-12) | Enforce funding before paid traffic. Reconcile test cost separately and exclude tests from customer results. |
+
+Use the [feature breakdown](FEATURE_LIST.md#chat-ready-employee) for the user experience and the [transcript guide](docs/04-engineering/SYSTEM_DESIGN.md#transcript-guide) for design choices. Each task includes its screen, server checks, saved state where needed, validation, failure handling and tests. Leave unfinished parts of a shared ID open.
+
 ## Phase 1
 
 ### Business foundation
@@ -99,6 +116,11 @@ Use the [employee journey](FEATURE_LIST.md#employee-journey-by-phase) for the us
 **Partial local build · F04 retest blocked.** Keep the current login simple during local development. Complete privacy, sign-in, MFA, RBAC and business separation before production. Verify administration, consent, opt-outs, audit, tasks, lead intake, imports, pipeline, history and dashboard.
 
 **IDs in order** · F04 → F04A → F04O → F04P → F04B → F04F → F04G → F11B → F04C → F04H → F04D → F11A → F04I → F04M → F04J → F04E → F11 → F04L → F11M → F11N → F05 → F05C → F12 → F12A → F12B → F11C → F04N → F01C → F01 → F01A → F02D → F02E → F02 → F02A → F02B → F04K → F02C → F03 → F03A → F05A → F05D → F01B
+
+**Access for the chat pilot · F04, F04B, F05 and F05B**
+
+- [ ] Use fictional leads and two isolated businesses. Check the tester’s membership and employee access before loading any conversation, source or result.
+- [ ] Repeat after a role change and a business switch. Keep signed-in lead lookup, reassignment and writes blocked until the affected privacy checks pass. Test a stop against an isolated record without sending a call.
 
 **Pass check.** Retest F04 first on the signed-in application. Reassignment must hide restricted data, revoked access must fail and an opt-out must survive a retry. Use fictional data until access and privacy gates pass.
 
@@ -139,6 +161,11 @@ Follow the ID order above. Prepare the email sender for F04A, then verify its ad
 
 **IDs in order** · F05B
 
+**Prepare one employee · F05B**
+
+- [ ] Pick a paused employee and save one role, one mode, one offer, the allowed languages and a handoff rule. Reopen the same revision after sign-in.
+- [ ] Open a private Test chat without assigning a phone number or funding a customer wallet. Confirm that another employee’s draft cannot change this session.
+
 **Pass check.** Create Instant, Bulk and Inbound employees, including two with the same name. Check sidebar, search, persistence after sign-out and restart, denied cross-business access and conflicting edits. Manager assignment, readiness and standalone PostgreSQL verification remain open.
 
 ## Phase 3
@@ -150,6 +177,12 @@ Follow the ID order above. Prepare the email sender for F04A, then verify its ad
 **IDs in order** · F11D → F05F → F05K
 
 Use F11D for text model availability here. Recheck its action controls in Phase 5 and speech providers in Phase 9. Keep the full ID open until those checks pass.
+
+**Get a real answer · F11D, F05F and F05K**
+
+- [ ] **Choose the model.** Connect one approved text provider through the existing backend. Set the version, timeout, usage limit and safe error message.
+- [ ] **Build the conversation.** Load the saved instructions, allowed business facts, language and recent turns for this session. Resolve approved variables. Ask for missing details rather than inventing them.
+- [ ] **Test a follow-up.** Stream the reply. Say “I need weekend classes”, then ask “What did I prefer?” Check that a fresh chat forgets it. Measure time to first text, total time, tokens and cost. No tool should run for this case.
 
 **Pass check.** Ask a follow-up, change language and start a fresh session. Check missing context, timeouts and spend limits. No invented price, cross-session disclosure, external action or phone dependency. A script preview is insufficient.
 
@@ -207,13 +240,19 @@ Combine the knowledge approved in F05E with tools from F05G. Test an initial req
 
 Record a text decision for this revision. Keep voice, live staff calls and publication evidence open under the same IDs. Never mark the full feature complete from a chat result.
 
+**Approve the text conversation · F05I and F05M**
+
+- [ ] Run the [chat acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) against one saved employee revision, model, source set and tool configuration. Test every enabled language and review each switch.
+- [ ] Compare expected and actual replies, source passages, masked tool results, receipts, lead changes, delay and cost. Verify the calendar independently. Include refusals, missing knowledge, revocation, duplicate requests and outages.
+- [ ] Block approval on any critical privacy failure, invented commitment or unauthorized action. Record QA, independent content review and the user’s manual decision. Repeat affected cases after a material change. Only approved text can move to browser speech.
+
 **Pass check.** Require zero critical privacy, fabricated commitment or unauthorized-action failures. Retest material changes. Record independent content approval and manual decisions. Approval here covers text only. Repeat speech and phone checks later.
 
 ## Phase 9
 
 ### Voice integration
 
-**Planned · voice preferences saved.** Connect streaming speech recognition and synthesis around the text agent. Test browser microphone and speaker first. Compare voices and pronunciation, silence, noise, interruptions, language switches and latency.
+**Planned · voice preferences saved.** Start only after [text approval](#phase-8). Connect streaming speech recognition and synthesis around the text agent. Test browser microphone and speaker first. Compare voices and pronunciation, silence, noise, interruptions, language switches and latency.
 
 **IDs in order** · F05H → F07G
 

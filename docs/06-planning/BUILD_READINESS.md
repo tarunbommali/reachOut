@@ -8,6 +8,8 @@ The [historical design checklist](#6-pre-development-enhancement-roadmap) preser
 
 **Current readiness.** [Phase 1](../../PROGRESS.md#phase-1-build) needs signed-in task and lead access before the F04 privacy retest. Test local password login separately from production readiness. [Phase 2](../../PROGRESS.md#phase-2-build) supports local draft checks. Verify the migration and restart on standalone PostgreSQL before claiming deployment readiness. No provider or paid phase has passed through these checks. Use [one text workflow](../../PROGRESS.md#phase-3) through Phase 8 before browser speech. Verify the Phase 6 connector owner, granted fields and revocation first.
 
+**First chat demonstration.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness) after the relevant access checks. Use one model and calendar, approved course facts and an isolated lead. Require a verified event and matching lead outcome. The [text decision](MANUAL_TESTING.md#chat-acceptance) allows browser speech testing only.
+
 ## 1. Decision register
 
 “Proposed” means the team can use the documented default with test data. “Open” needs a named owner and evidence by the indicated stage. Record actual decisions in the project log with date, owner, evidence reference and next review. Keep credentials and personal data out of this document.
