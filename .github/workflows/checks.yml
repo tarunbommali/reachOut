@@ -49,6 +49,5 @@ jobs:
           REACHOUT_DISPOSABLE_DB: "true"
         run: node tests/records.postgres.mjs
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-        env:
-          NODE_ENV: test
+      # npm run check has already built the production application.
+      - run: npx playwright test

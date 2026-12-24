@@ -16,7 +16,10 @@ for (const width of [1440, 360]) {
     const tabs = page.getByRole("navigation", {
       name: "Employee configuration",
     });
-    await expect(tabs.getByRole("link")).toHaveCount(8);
+    await expect(tabs.getByRole("link")).toHaveText([
+      "Overview", "Instant", "Call script", "Training", "Test chat", "Connectors",
+      "Actions", "Outcomes", "Voice", "Settings",
+    ]);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: info.outputPath("overview.png"),
