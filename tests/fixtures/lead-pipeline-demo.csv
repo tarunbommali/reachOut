@@ -1,0 +1,6 @@
+name,phone,language,objective,source_id,date_obtained,offer,purpose,source_record_id,evidence_ref
+Leela,9000000482,Hindi,Fees,form,2026-01-15,Weekend Excel,Staff review,household,
+Uma,9000001324,Hindi,Fees,form,2026-01-15,Weekend Excel,Staff review,ordinary,
+Renu,9000001325,Hindi,Fees,form,2026-01-15,Weekend Excel,Staff review,skip,
+Tina,9000000023,Hindi,Fees,form,2026-01-15,Weekend Excel,Staff review,blocked,
+Mira,9000001326,Hindi,Fees,,2026-01-15,Weekend Excel,Staff review,invalid,
