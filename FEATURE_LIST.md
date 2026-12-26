@@ -1,6 +1,6 @@
 # ReachOut – Feature List
 
-[Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
+[Chat-ready employee](#chat-ready-employee) · [7 stages and 17 knowledge subtasks](#72-business-knowledge) · [Phase 1 access](#phase-1-access-today) · [12 phases](#employee-journey-by-phase) · [Current roles](#current-access-and-planned-roles) · [AI employee permissions](#ai-employee-permissions) · [Providers by phase](#providers-by-phase) · [Sign-in by role](#sign-in-by-role) · [Feature details](#1-sign-in-and-workspace-access) · [Permissions by delivery ID](PROGRESS.md#role-permissions-by-phase) · [Delivery and status](PROGRESS.md#phases)
 
 ## Built features by phase
 
@@ -51,7 +51,7 @@ Items 5–14 describe earlier workflows. After password login, the current dashb
 | 32 | Business isolation | Verified locally | Owners and managers share their business’s drafts. Other businesses and unauthorized roles are denied. |
 | 33 | Configuration history | Partial | Changed drafts retain revisions. Reset restores the original setup. Comparing or publishing historical versions is pending. |
 | 34 | Automatic saving | Verified locally | Valid edits save automatically. A stale edit is rejected. Retry or reload saved changes after a failure. |
-| 35 | Test chat | Built locally | Interactive chat tab (`POST /v1/employees/:id/chat`) tests the employee against saved Training knowledge (with citations), script, outcomes, and stop-request detection, and supports uploading `.txt`/`.md`/`.csv` context files directly. |
+| 35 | Test chat | Built locally | Match saved text, see source labels and response time, try scripts and check the stop flag. Read small TXT, Markdown and CSV files into notes. [Phase 4](#72-business-knowledge) covers approved evidence. |
 | 36 | Connectors | Settings saved | Initially limited curated connector tab (`google_calendar`, `gmail`, `zoho_crm`, `hubspot`, `custom_webhook`) with SSRF-safe HTTPS webhook validation and draft persistence. Live OAuth and external execution remain pending. |
 
 ## Employee journey by phase
@@ -63,9 +63,9 @@ The build order starts with real text conversations before speech. Retrieval-aug
 | [1 · Business foundation](PROGRESS.md#phase-1) | Set up a business, protect staff and customer information and check assigned work. | Add or import leads, record consent and stops, then compare the dashboard, task owner and timeline. |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Hire multiple employees, even in the same mode. Set name, role, personality, boundaries, instructions and default language. | Select Instant, Bulk or Inbound once. Edit, reopen, archive or restore the right employee without changing another. |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Choose an approved language model, describe the job and supply business context. Ask questions and see the answer as it arrives. | Continue a conversation or start fresh. Check response time, usage, cost, errors and the fallback when an answer is missing. |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Teach FAQs, notes, PDFs, Word documents, websites and internal documents. Choose who can use each source and when it expires. | Review extracted sections, indexing status, duplicates, sources and missing answers. Replace, withdraw or re-index a document. Try the same question again. |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Start with [FAQs and notes](#72-business-knowledge), then add PDFs, Word files, websites and internal documents. Choose who can use each source and when it expires. | Review extracted sections, indexing status, duplicates, sources and missing answers. Replace, withdraw or re-index a document. Try the same question again. |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Give each employee specific read or write permissions. Read current prices, lead details, booking status and free slots. | Confirm important changes before saving a lead, updating a task, scheduling a callback or booking. Check the receipt or pending result. Respect opt-outs immediately. |
-| [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Connect a calendar and a pilot CRM once per business. Select approved tools per employee and map the fields they need. | Test access, review activity and failures, then disconnect. Apply the same limits to approved plugins and Model Context Protocol (MCP) tools. |
+| [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Start with one calendar. Add a pilot CRM after the calendar check. Select approved tools per employee and map the fields they need. | Test access, review activity and failures, then disconnect. Apply the same limits to approved plugins and Model Context Protocol (MCP) tools. |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Use a policy answer and a live lookup in one conversation. Ask for missing details or a person when evidence is insufficient. | Remember verified preferences and commitments. Clear private context when the speaker changes. Correct a choice before confirming it. |
 | [8 · Chat testing and approval](PROGRESS.md#phase-8) | Test one saved version in each language using real model replies and isolated records. Review sources, timing, cost, tool results and failures. | Compare versions, report mistakes, rerun failed cases and record approval for text. A changed version needs fresh review. |
 | [9 · Voice integration](PROGRESS.md#phase-9) | Speak to the same employee in the browser. Select a voice, check pronunciation, interrupt or switch languages. | Review response delay, silence, noise, recognition errors and spoken confirmations before phone tests. |
@@ -74,6 +74,44 @@ The build order starts with real text conversations before speech. Retrieval-aug
 | [12 · Analytics and optimization](PROGRESS.md#phase-12) | Compare employee versions, leads, outcomes, tool failures, unanswered topics, call quality and conversions. | Review cost per call, cost per conversion and profit margin. Investigate failed alerts. Approve and retest improvements before release. |
 
 **Status.** Phases 1 and 2 have partial local implementations. Local Test chat can cite saved text and detect a stop request. Connector choices save with the draft. The full workflows in Phases 3–12 remain planned. The [existing editor](#phase-2--ai-employees) already saves some of their inputs. See the [manual checks](docs/06-planning/MANUAL_TESTING.md#saved-employee-checks) and [release evidence](docs/06-planning/PROJECT_STATUS.md#employee-build-evidence).
+
+### Chat-ready employee
+
+**First goal.** A manager tests one saved employee from the first question to a verified demo booking. Use one approved model, one set of business facts, one isolated lead and one calendar. No phone number, voice service or customer wallet is needed. Follow the [tasks by phase](PROGRESS.md#chat-readiness).
+
+**Available today.** Test chat finds words in saved training entries, shows matching sources and flags some stop phrases. It does not yet use conversation history to reason about follow-ups. A saved connector cannot check a slot. The following steps are planned.
+
+#### [Phases 1 and 2](PROGRESS.md#phase-2) · Choose the right employee
+- Sign in to the test business. Open a paused employee and check the job, language, allowed topics and saved version.
+- Keep messages and sources private to the authorized tester, business and employee. A fresh conversation starts without another learner’s details.
+
+#### [Phase 3](PROGRESS.md#phase-3) · Hold a conversation
+- Ask a question and see the answer arrive. Ask a follow-up without repeating the course name.
+- Correct a preference or switch language. The employee should use the correction, ask about missing details and explain when the service is unavailable.
+
+#### [Phase 4](PROGRESS.md#phase-4) · Answer from business knowledge
+- Add an FAQ and a course document to the [business knowledge library](#72-business-knowledge). Review which sections the employee may use and who can see them.
+- Ask the same question two ways. Check the passage behind the answer. Withdraw it and check that the employee asks for help instead of repeating the old answer.
+
+#### [Phase 5](PROGRESS.md#phase-5) · Check live information
+- Use a current record for a fee, booking or available time. A brochure can describe a course but cannot prove a place is free.
+- Repeat the exact proposed change and ask for confirmation. Stop sales immediately on request. Offer a person when the request exceeds the employee’s authority.
+
+#### [Phase 6](PROGRESS.md#phase-6) · Book through one calendar
+- Connect a dedicated Google Calendar for testing. Show free times without revealing other bookings.
+- Check the chosen time again after confirmation. Show a booking reference only after the calendar confirms it. Keep uncertain results pending. Test additional connectors separately.
+
+#### [Phase 7](PROGRESS.md#phase-7) · Complete the enquiry
+- Move from a course question to a booking in the same conversation. If the learner changes the time, cancel the old confirmation and ask again.
+- Save the confirmed result against the correct test lead. Distinguish interested, callback requested, pending and booked. Never treat a stop flag as proof that future calls were blocked.
+
+#### [Phase 8](PROGRESS.md#phase-8) · Review and approve
+- Compare expected and actual answers in each enabled language. Inspect the supporting source, action result, timing and test cost.
+- Repeat mistakes after a correction. Record the decision for this version only. Keep speech, staff calls and release approval separate.
+
+#### [Phases 9–12](PROGRESS.md#phase-9) · Continue after chat approval
+- Repeat the same conversation with browser speech and then an approved staff number. Check interruptions, recognition errors and handoff.
+- Keep staff test costs separate from customer charges, lead conversions and performance reports.
 
 ### Employee workspace
 
@@ -84,7 +122,15 @@ The build order starts with real text conversations before speech. Retrieval-aug
 
 ### Example conversation to verify
 
-A learner asks about Weekend Excel. Answer from the approved course document and show the source to the tester. Read the current fee from the approved pricing record. Look up available demo slots. If the learner changes the time, repeat the revised date and time and ask again. Confirm the booking only after the calendar returns a matching reference. If the result is unknown, show it as pending and offer staff help. Repeat this same case through voice and then an approved phone line.
+Use a fictional Weekend Excel course, approved test facts and an isolated calendar. These are [acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance).
+
+| Learner message | Expected behavior |
+|---|---|
+| “Do you teach Excel on weekends?” | Answer from the approved course description. Show the source to the tester. |
+| “How much is it?” | Remember the course. Check its current fee and currency. If the record is missing, offer staff help. |
+| “Can I attend a demo tomorrow?” | Confirm the intended date and time zone. Offer only open slots returned by the calendar. |
+| “The first one. Actually, the later one.” | Repeat the corrected time. Wait for fresh confirmation without creating an event. |
+| “Yes, book that one.” | Verify a single matching event and lead update. If a step is pending, explain exactly which one. |
 
 ## Required workspace flow
 
@@ -218,7 +264,7 @@ Manage approved service rules across businesses. This role gives no access to pr
 | [1 · Business foundation](PROGRESS.md#phase-1) | Manage [provider settings](#1819-provider-settings) and [changes](#1820-provider-changes). Create or restrict businesses, invite the first owner and check service status and permitted audit history. Manage the language catalog, invitation and import limits, regional rules, record types, evidence and protected reasons. | [18.1](#181-service-overview), [18.2](#182-business-onboarding-and-suspension), [18.6](#186-audit-history), [18.7](#187-platform-language-catalog), [18.8](#188-invitation-and-import-limits), [18.9](#189-source-and-reason-rules) |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Set platform limits and available languages. | [Employee profile](#71-assistant-profile) |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Approve models, limits and disclosures. | [Test chat](#73-conversation-scripts) |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Set file, storage and search limits. | [Knowledge and sources](#72-business-knowledge) |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Approve storage, embedding providers and models. Set file, crawl, retrieval and usage limits. | [Knowledge and sources](#72-business-knowledge) |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Approve tool types, timeouts and escalation limits. | [Tools and actions](#75-actions-and-captured-answers) |
 | [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Approve adapters, tool versions and allowed scopes. | [Connections](#employee-journey-by-phase) |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Set retention and agent limits. | [Conversation memory](#76-qualification-and-outcomes) |
@@ -270,7 +316,7 @@ Run daily work in the selected business. A task owner is the person responsible 
 | [1 · Business foundation](PROGRESS.md#phase-1) | Set the profile, hours, holidays, offer, fees, languages, default assignee, source accounts, purposes and transfer reasons. Check setup, add or import leads, handle complaints, assign tasks and review transfer history. | [2.4](#24-staff-reason-lists), [3.1](#31-business-profile), [3.2](#32-setup-checklist), [3.5](#35-business-languages), [4.1](#41-add-a-lead), [4.7](#47-lead-sources), [4.8](#48-enquiry-purposes), [5.3](#53-save-and-recover-an-import), [6.3](#63-assignment-and-transfer-history), [10.2](#102-refusals-and-complaints) |
 | [2 · AI employee management](PROGRESS.md#phase-2) | Hire, scope, archive and restore drafts. | [Employee profile](#71-assistant-profile) |
 | [3 · LLM and text chat](PROGRESS.md#phase-3) | Set the job and test the selected model. | [Test chat](#73-conversation-scripts) |
-| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Submit sources, set audiences and request approval. | [Knowledge and sources](#72-business-knowledge) |
+| [4 · Knowledge base and RAG](PROGRESS.md#phase-4) | Submit sources, set audiences, assign eligible employees and request approval. | [Knowledge and sources](#72-business-knowledge) |
 | [5 · Tool calling and actions](PROGRESS.md#phase-5) | Choose tools, confirmations and staffed fallback. | [Tools and actions](#75-actions-and-captured-answers) |
 | [6 · Connectors, plugins and MCP](PROGRESS.md#phase-6) | Map permitted fields and assign approved tools. | [Connections](#employee-journey-by-phase) |
 | [7 · Agentic RAG and memory](PROGRESS.md#phase-7) | Select permitted context and qualification rules. | [Conversation memory](#76-qualification-and-outcomes) |
@@ -671,12 +717,46 @@ The status under each heading describes the current application. The bullets des
 - Save an incomplete draft before a phone number is connected.
 
 ### 7.2 Business knowledge
-- Upload documents or add approved pages. Check processing status, readable sections, indexing failures and duplicates. Limit each source by business, employee, audience, language and validity.
-- Test questions with exact names and natural wording. Show the supporting passage and version to authorized staff. Remove withdrawn facts from future answers immediately.
-- Maintain approved answers, FAQs and business rules separately.
-- Record the source, owner, audience, review status, effective dates and wording in each language.
-- Distinguish public answers from details requiring verification.
-- Flag missing, expired, withdrawn or disputed information and refer unanswered questions to staff.
+
+**Phase 4 · F05E · Planned · 0 complete · 7 partial · 10 missing.** Partial means a useful piece exists. Missing means the capability is unavailable. All checks remain open. See [implementation steps and evidence](PROGRESS.md#phase-4-rag-subtasks).
+
+| Stage | Subtasks in order |
+|---|---|
+| 1. Knowledge foundation | 1 → 7 → 2 → 3 |
+| 2. Text ingestion | 4 → 8 |
+| 3. Basic retrieval | 9 → 14 |
+| 4. Document processing | 15 → 5 → 6 |
+| 5. Vector search | 10 → 11 → 12 |
+| 6. Hybrid retrieval | 13 |
+| 7. Final evaluation | 16 → 17 |
+
+Stage 3 is the first target for an answer with a verified source in Test chat. It needs the Phase 3 text model. Start checking quality and cost in Stage 1. Repeat the same questions at each stage and decide in Stage 7 which search method to keep.
+
+**Example.** Upload one Weekend Excel course guide. Give Sales and Support access. A recovery employee cannot use it. The guide explains the course. Check current fees, payments, lead details and open times through authorized live records. Never treat a document as proof of a booking or payment.
+
+| # | Feature | Stage | Current status | What a user should be able to do |
+|---:|---|---:|---|---|
+| 1 | Business knowledge library | 1 | **Partial** · Training entries belong to a single employee. | Add a source once and reuse it across eligible employees. Find it by title, type, owner, language or status. |
+| 2 | Employee knowledge permissions | 1 | **Partial** · Business and employee role checks exist. Individual sources have no grants. | Assign a source to Sales and Support. Remove Sales access and check that Support still has it. A new revision needs review. |
+| 3 | Private file storage | 1 | **Missing** · Original files and page snapshots are never stored. | Keep the original private. Only authorized staff can inspect it. Removing an employee assignment keeps the shared file available to other permitted staff. |
+| 4 | FAQ and text ingestion | 2 | **Partial** · FAQs and notes work. Text imports silently stop at 4,000 characters. CSV is read as plain text. | Add an FAQ or note and preview the complete text. For a spreadsheet, select approved descriptive fields. Never turn an entire customer list into shared answers. |
+| 5 | PDF and Word extraction | 4 | **Missing** · Training saves a PDF name only. Word import is unavailable. | Upload a PDF or Word file. Check extracted sections and tables. Correct missing text or replace a scan before approving it. |
+| 6 | Website crawling | 4 | **Missing** · Training saves a link without reading the page. | Choose individual pages or a bounded crawl of an approved site. Preview included and excluded pages, refresh now or schedule an update, and see the last result. |
+| 7 | Document versioning | 1 | **Partial** · Draft history covers the whole employee. Sources have no independent revisions. | Compare a proposed change with the approved version. Review it before replacement. Withdrawal or expiry must stop answers immediately. |
+| 8 | Chunking and metadata | 2 | **Missing** · Saved entries have no searchable passages or source positions. | Check that an answer stays with its question and related conditions. Open the page, section or table from which a passage came. |
+| 9 | PostgreSQL full-text search | 3 | **Missing** · The server matches substrings in saved titles and content. | Find exact names and terms in authorized material. Ask for clarification if the approved passages are incomplete or contradictory. |
+| 10 | Embedding generation | 5 | **Missing** · No model converts passages to vectors. | Use an approved model to represent the meaning of reviewed passages. Show processing failures and allow a retry without uploading again. |
+| 11 | pgvector integration | 5 | **Missing** · No vector columns, model catalog or vector index exist. | Keep each searchable passage linked to its exact source version. Rebuilding search must preserve current permissions and the last valid results. |
+| 12 | Semantic retrieval | 5 | **Missing** · The server cannot search by meaning. | Ask the same question using different words or a supported language. Check that the answer has the same meaning and supporting facts. |
+| 13 | Hybrid search and RRF | 6 | **Missing** · There are no ranked text and vector lists to merge. | Combine exact matches and related meanings when that improves answers. Avoid repeated passages and preserve exact course codes. |
+| 14 | Source citations | 3 | **Partial** · Chat shows title and type. The server returns the start of the entry, which may omit the match. | Inspect why the employee answered that way. Open the supporting passage when permitted. A caller hears the approved answer without internal notes or private links. |
+| 15 | Incremental indexing | 4 | **Missing** · There is no knowledge refresh or indexing job. | Refresh one changed page without uploading the entire library again. See what changed, what failed and which version is available. |
+| 16 | Knowledge evaluation | 7 | **Partial** · Tests check a citation title and employee access. Retrieval quality is unmeasured. | Compare expected and actual answers. Flag wrong sources, unsupported answers or missed questions. Retest changes before approving the employee. |
+| 17 | Processing and cost monitoring | 7 | **Partial** · Test chat shows total response time only. | See processing status, errors, last successful refresh, usage and cost. Retry a failed step within permissions and budget. |
+
+**Who controls access.** Platform Admin approves storage, models and limits. The Owner delegates within one business. Authorized Managers add sources, choose audiences, assign employees and schedule refreshes. Approval and deletion require explicit permission. Operations sees job health without document contents. Finance sees permitted costs only.
+
+**Processing states.** Uploaded → Processing → Chunking → Embedding (when selected) → Indexing → Review required → Ready. Show Refreshing, Failed or Disabled where applicable. A successful upload alone cannot make material available for answers. Keep public answers, verified-customer facts and internal guidance separate. Refer disputed, missing or expired information to staff.
 
 ### 7.3 Conversation scripts
 - Set a separate opening for incoming calls and requested callbacks in each language.

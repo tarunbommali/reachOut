@@ -38,6 +38,10 @@ The historical build estimates cover the original calling pilot. The [subscripti
 
 Use the [competitor checks](OUTPERO_COMPARISON.md#comparison-by-phase) and existing delivery order. Keep features and controls intact when testing a cheaper offer.
 
+**Initial chat budget.** For the [chat tasks](../../PROGRESS.md#chat-readiness), measure one model, existing PostgreSQL search and one isolated calendar. Count input and output tokens, any indexing or embedding usage, tool requests and retries. Record cost per tested conversation and per verified booking. Add other connectors only as tested. No customer wallet deduction or phone minute applies.
+
+**Phase 4 cost check.** Track spend from Stage 1 across the [seven stages](../../PROGRESS.md#phase-4-rag-subtasks). Compare the Stage 3 text baseline with Stages 5 and 6 at final review. Include private storage and requests, crawl and extraction work, OCR pages, database and index capacity, optional embedding input and query volume. Record source version, provider rates and retries. Count shared content once within a business. Budget separately for a model change that requires a rebuild. Compare cost per supported answer across the same test questions before adding infrastructure. Keep test spend outside customer charges.
+
 | Phase | Decision and evidence |
 |---|---|
 | [1 · Business foundation](../../PROGRESS.md#phase-1) | Verify hosting, email, support hours and recovery under load at 10 and 25 businesses. Count each active business member once, including owners. Exclude platform staff. Check owner MFA and deny recharges to managers, staff and platform operators. |

@@ -4,6 +4,10 @@
 
 **Measurement boundary.** [Saved employee settings](../../PROGRESS.md#phase-2-build) establish configuration only. A text rehearsal, a selected voice or an empty results screen supplies no evidence for call quality, latency, qualification or cost.
 
+**Chat readiness.** Compare the same [reviewed questions](../06-planning/MANUAL_TESTING.md#chat-acceptance) by language and revision. Count supported answers, missed sources, correct tool choices, confirmed bookings and duplicate events. Record first text, total response time and cost. Report blocked cases separately. Any critical privacy failure, invented commitment or unauthorized write blocks approval.
+
+**F05E comparison.** The current display measures total chat time only. Begin recording expected answers and costs in [Stage 1](../../PROGRESS.md#phase-4-rag-subtasks). Keep the Stage 3 baseline for the Stage 7 decision. Run the [retrieval experiment](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment) on the same reviewed questions. Report how often the expected authorized passage appears in the returned results, how many cited answers are supported and how often the employee correctly declines an unanswerable question. Separate exact terms, paraphrases and languages. Track delay and cost. Reject any cross-business or withdrawn result.
+
 ## What to learn from other products
 
 The attachment suggested features to investigate. The links below describe published capabilities. They do not establish pricing, availability on a particular account, relative quality, legal compliance or an attendance improvement.

@@ -9,6 +9,10 @@ Keep identity verification and permissions in the same application. The verifica
 **[Twelve-phase delivery](../../PROGRESS.md#phases).** Keep text chat, knowledge retrieval and tool execution behind the existing API. Use the worker for indexing. Speech reuses the tested text workflow. Split services only after measuring load and failure isolation.
 **Implementation evidence.** The [employee module](../../PROGRESS.md#phase-2-build) uses the same API and shared contracts. Saving a configuration needs a database transaction and no worker or provider job.
 
+**Chat before voice.** Keep the turn processing, retrieval, permissions and tool results in the same application. Use one model adapter and one calendar connection for the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee). Speech later supplies recognized text and reads the same verified response.
+
+**F05E storage decision.** Keep private originals in object storage and use the existing PostgreSQL database and worker for indexing and queries. Use [Stage 3](../../PROGRESS.md#phase-4-rag-subtasks) full-text search as the baseline. In Stage 5 compare pgvector within the same permission boundary before adopting a dedicated service. See the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
+
 ## Decision
 
 Ship one versioned backend from one repository. Run it as two process types, `apps/api` and `apps/worker`, against one PostgreSQL primary per environment. Both load the same domain modules, policies, provider adapters and schema. Build `apps/web` as the staff and platform console. Keep audio on the managed voice path.

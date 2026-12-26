@@ -9,7 +9,7 @@
 - **Staff management** covers invitations, role changes and revocation.
 - **Privacy** keeps restricted fields out of the response and off the screen.
 
-[Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
+[Chat readiness](#chat-readiness) · [7 stages and 17 RAG subtasks](#phase-4-rag-subtasks) · [Role permissions](#role-permissions-by-phase) · [Admin responsibilities](#admin-responsibilities-by-phase) · [Workspace flow](#workspace-flow-checks) · [Phases](#phases) · [Target ER architecture](docs/04-engineering/DATABASE_DESIGN.md#10-target-postgresql--pgvector-er-architecture-12-phase-plan) · [Completion checks](#when-a-feature-is-complete) · [Manual results](#manual-test-results) · [Open fixes](docs/06-planning/LLD_CHANGES.md) · [Team responsibilities](docs/06-planning/TEAM_ASSIGNMENTS.md#delivery-sequence)
 
 ## Phases
 
@@ -22,7 +22,7 @@ Follow the numbered phases below. Each ID has one primary phase. The [feature re
 | [1 · Business foundation](#phase-1) | 42 | Protect staff and lead records. | Partial local build · F04 retest blocked |
 | [2 · AI employee management](#phase-2) | 1 | Hire and manage independent employees. | Partial local build |
 | [3 · LLM and text chat](#phase-3) | 3 | Talk to one saved employee in text. | Planned · local rule-based chat exists |
-| [4 · Knowledge base and RAG](#phase-4) | 1 | Answer from approved business knowledge. | Planned · local text uploads available |
+| [4 · Knowledge base and RAG](#phase-4) | 1 | Answer from approved business knowledge. | Planned · [7 partial, 10 missing](#phase-4-rag-subtasks) |
 | [5 · Tool calling and actions](#phase-5) | 3 | Read live records and safely request changes. | Planned · action choices saved |
 | [6 · Connectors, plugins and MCP](#phase-6) | 2 | Connect approved services to selected employees. | Planned · draft settings saved |
 | [7 · Agentic RAG and memory](#phase-7) | 2 | Choose the right source and remember only permitted context. | Planned · outcome settings saved |
@@ -86,11 +86,28 @@ These 36 items include earlier work. In Phase 1, items 5–14 describe earlier l
 | 35 | Test chat | F05I | Built locally |
 | 36 | Connectors | F05G | Settings saved |
 
-**Phases 3–12 remain open.** Local Test chat uses saved training text and returns citations. Detecting a stop phrase in a test is different from recording a real opt-out. Saved connector settings do not prove account authorization or execution. No live model, retrieval service, speech, customer call or payment has been verified.
+**Phases 3–12 remain open.** Local Test chat matches saved training text and shows source labels. Detecting a stop phrase in a test is different from recording a real opt-out. Saved connector settings do not prove account authorization or execution. No live model, retrieval service, speech, customer call or payment has been verified.
 
 ## Delivery sequence
 
 Use the [employee journey](FEATURE_LIST.md#employee-journey-by-phase) for the user-facing steps and [manual checks](docs/06-planning/MANUAL_TESTING.md#employee-journey-checks) for test evidence. One agent serves text and voice. A test chat requires neither a number nor a customer wallet. Collect internal costs from the first model request. Keep test records isolated from customers.
+
+### Chat readiness
+
+**Next AI employee milestone · Planned.** Prove one complete conversation in Test chat before adding speech. Keep development paused and F04 as the first pending retest. These tasks group work under existing IDs. They do not grant approval or change delivery order.
+
+**Today** the [chat screen](apps/web/src/features/employees/ChatTab.tsx) sends up to ten prior messages. The [local handler](apps/api/src/routes/employees.ts) ignores them, matches keywords and returns saved text or a script. Source labels and a stop flag are visible. No model conversation, verified opt-out or calendar booking has been demonstrated.
+
+| Checkpoint | Tasks | Evidence needed |
+|---|---|---|
+| Access and draft | [1](#phase-1) · [2](#phase-2) | An authorized tester opens one paused employee with isolated records. |
+| First conversation | [3](#phase-3) · [4](#phase-4) | A real model understands a follow-up, cites an approved passage and declines unsupported claims. |
+| First action | [5](#phase-5) · [6](#phase-6) · [7](#phase-7) | The tester corrects a time and confirms once. The calendar has one event and the test lead has one matching outcome. |
+| Text approval | [8](#phase-8) | The [manual cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) pass for the recorded revision. The user approves text testing results. |
+| Reuse in voice | [9](#phase-9) · [10](#phase-10) | Repeat the same cases with browser speech, then on approved staff lines. Test interruptions, silence and handoff separately. |
+| Paid usage and reporting | [11](#phase-11) · [12](#phase-12) | Enforce funding before paid traffic. Reconcile test cost separately and exclude tests from customer results. |
+
+Use the [feature breakdown](FEATURE_LIST.md#chat-ready-employee) for the user experience and the [transcript guide](docs/04-engineering/SYSTEM_DESIGN.md#transcript-guide) for design choices. Each task includes its screen, server checks, saved state where needed, validation, failure handling and tests. Leave unfinished parts of a shared ID open.
 
 ## Phase 1
 
@@ -99,6 +116,11 @@ Use the [employee journey](FEATURE_LIST.md#employee-journey-by-phase) for the us
 **Partial local build · F04 retest blocked.** Keep the current login simple during local development. Complete privacy, sign-in, MFA, RBAC and business separation before production. Verify administration, consent, opt-outs, audit, tasks, lead intake, imports, pipeline, history and dashboard.
 
 **IDs in order** · F04 → F04A → F04O → F04P → F04B → F04F → F04G → F11B → F04C → F04H → F04D → F11A → F04I → F04M → F04J → F04E → F11 → F04L → F11M → F11N → F05 → F05C → F12 → F12A → F12B → F11C → F04N → F01C → F01 → F01A → F02D → F02E → F02 → F02A → F02B → F04K → F02C → F03 → F03A → F05A → F05D → F01B
+
+**Access for the chat pilot · F04, F04B, F05 and F05B**
+
+- [ ] Use fictional leads and two isolated businesses. Check the tester’s membership and employee access before loading any conversation, source or result.
+- [ ] Repeat after a role change and a business switch. Keep signed-in lead lookup, reassignment and writes blocked until the affected privacy checks pass. Test a stop against an isolated record without sending a call.
 
 **Pass check.** Retest F04 first on the signed-in application. Reassignment must hide restricted data, revoked access must fail and an opt-out must survive a retry. Use fictional data until access and privacy gates pass.
 
@@ -139,6 +161,11 @@ Follow the ID order above. Prepare the email sender for F04A, then verify its ad
 
 **IDs in order** · F05B
 
+**Prepare one employee · F05B**
+
+- [ ] Pick a paused employee and save one role, one mode, one offer, the allowed languages and a handoff rule. Reopen the same revision after sign-in.
+- [ ] Open a private Test chat without assigning a phone number or funding a customer wallet. Confirm that another employee’s draft cannot change this session.
+
 **Pass check.** Create Instant, Bulk and Inbound employees, including two with the same name. Check sidebar, search, persistence after sign-out and restart, denied cross-business access and conflicting edits. Manager assignment, readiness and standalone PostgreSQL verification remain open.
 
 ## Phase 3
@@ -151,15 +178,85 @@ Follow the ID order above. Prepare the email sender for F04A, then verify its ad
 
 Use F11D for text model availability here. Recheck its action controls in Phase 5 and speech providers in Phase 9. Keep the full ID open until those checks pass.
 
+**Get a real answer · F11D, F05F and F05K**
+
+- [ ] **Choose the model.** Connect one approved text provider through the existing backend. Set the version, timeout, usage limit and safe error message.
+- [ ] **Build the conversation.** Load the saved instructions, allowed business facts, language and recent turns for this session. Resolve approved variables. Ask for missing details rather than inventing them.
+- [ ] **Test a follow-up.** Stream the reply. Say “I need weekend classes”, then ask “What did I prefer?” Check that a fresh chat forgets it. Measure time to first text, total time, tokens and cost. No tool should run for this case.
+
 **Pass check.** Ask a follow-up, change language and start a fresh session. Check missing context, timeouts and spend limits. No invented price, cross-session disclosure, external action or phone dependency. A script preview is insufficient.
 
 ## Phase 4
 
 ### Knowledge base and RAG
 
-**Planned · local text uploads available.** Ingest FAQs, notes, PDFs, Word files, approved web pages and internal documents. Extract and review text, split by heading, deduplicate, index and track owner, language, audience, employee access, version and expiry. Retrieve only permitted passages and show sources.
+**Planned · local text notes available.** Ingest FAQs, notes, PDFs, Word files, approved web pages and internal documents. Extract and review text, split by heading, deduplicate, index and track owner, language, audience, employee access, version and expiry. Retrieve only permitted passages and show sources.
 
 **IDs in order** · F05E
+
+#### Phase 4 RAG subtasks
+
+**F05E · Planned · 0 complete · 7 partial · 10 missing.** Partial means some code can be reused. Missing means the capability is absent, even where a placeholder exists. All 17 checks remain open. These seven stages sit inside Phase 4. Subtask numbers match the [manual checks](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) and stay the same in build order.
+
+**Current build.** [Training](apps/web/src/features/employees/Configuration.tsx) saves employee-specific entries and references. [Test chat](apps/web/src/features/employees/ChatTab.tsx) reads TXT, Markdown and CSV up to 64 KiB into a note. The [chat handler](apps/api/src/routes/employees.ts) ignores history, ranks up to three keyword matches and replies with the first entry or a script. A link or filename can match without providing evidence. [Draft storage](packages/db/src/employees.ts) and [access tests](tests/employees-auth.test.ts) provide a starting point.
+
+**First usable chat target.** Stage 3 needs the [Phase 3 model](#phase-3). Start with a fictional Weekend Excel FAQ. Ask for a course code, check its citation, then withdraw it and repeat in the same chat. Use approved live records for changing fees and bookings. Keep speech, calls and billing separate.
+
+**Throughout all seven stages.** Start evaluation and cost monitoring (16 and 17) in Stage 1. Repeat the relevant checks after each change. Enable semantic or hybrid search only when measured results justify it. Stage 7 records the final decision.
+
+##### Stage 1 · Knowledge foundation
+
+- [ ] **1. Business knowledge library.** **Partial.** Training entries belong to a single employee. Create one library per business. Start with a reviewed Weekend Excel FAQ. Add the course file when imports are ready. Record owner, language, audience and validity.
+- [ ] **7. Document versioning.** **Partial.** Draft history covers the whole employee. Sources have no independent revisions. Keep one document per file, entry or canonical page. Save immutable revisions, approval, effective dates and withdrawal. Preserve the previous valid version during review.
+- [ ] **2. Employee knowledge permissions.** **Partial.** Business and employee role checks exist. Individual sources have no grants. Grant selected employee revisions access to the source and approved document versions. Deny other businesses and unassigned employees. Recheck before disclosure.
+- [ ] **3. Private file storage.** **Missing.** Original files and page snapshots are never stored. Keep originals and web snapshots in private S3-compatible storage, with a private local option for development. Store protected references, checksums and retention rules in PostgreSQL.
+
+**Check.** Share one approved source with Sales and Support. Revoke Sales access. Support keeps access and other businesses stay excluded.
+
+##### Stage 2 · Text ingestion
+
+- [ ] **4. FAQ and text ingestion.** **Partial.** FAQs and notes work. Text imports silently stop at 4,000 characters. CSV is read as plain text. Save each question with its answer. Validate notes, TXT, Markdown and approved CSV mappings. Report rejected or truncated input. Route changing prices and customer records to structured data.
+- [ ] **8. Chunking and metadata.** **Missing.** Saved entries have no searchable passages or source positions. Keep each FAQ intact. Split documents by heading or clause and catalogs by product. Preserve table headings, source position and language. Test overlap only when facts span boundaries.
+
+**Check.** Preview complete FAQ pairs and text passages with their locations. Report skipped rows or lost text.
+
+##### Stage 3 · Basic retrieval
+
+- [ ] **9. PostgreSQL full-text search.** **Missing.** The server matches substrings in saved titles and content. Index passage text. Apply business, revision, audience, language, approval and validity checks before ranking. Record an exact-term baseline using course names, codes and policy terms.
+- [ ] **14. Source citations.** **Partial.** Chat shows title and type. The server returns the start of the entry, which may omit the match. Return a short supporting passage, title, version and location to an authorized tester. Check the grant again before showing it. Do not expose private files or unsupported claims.
+
+**Check.** Use the Phase 3 text model to answer from an approved passage, cite it and ask for help when evidence is missing.
+
+##### Stage 4 · Document processing
+
+- [ ] **15. Incremental indexing.** **Missing.** There is no knowledge refresh or indexing job. Detect changes by checksum. Refresh changed pages or passages, reuse compatible vectors and remove stale results. Test withdrawal, deletion, retry and a failed refresh.
+- [ ] **5. PDF and Word extraction.** **Missing.** Training saves a PDF name only. Word import is unavailable. Check type and size. Extract headings, tables, page or section locations and text. Use OCR for scans when approved. Flag missing or unreadable sections for review.
+- [ ] **6. Website crawling.** **Missing.** Training saves a link without reading the page. Start with one approved URL, then selected pages. Limit allowed sites, depth, page count and refresh frequency. Respect site permissions, skip excluded pages and strip menus and adverts.
+
+**Check.** Refresh a PDF, Word file and approved page. Recover from a failed import and exclude withdrawn content immediately.
+
+##### Stage 5 · Vector search
+
+- [ ] **10. Embedding generation.** **Missing.** No model converts passages to vectors. Test one approved multilingual model. Record model revision, dimensions, input hash, usage and cost. Reuse compatible unchanged input within the business.
+- [ ] **11. pgvector integration.** **Missing.** No vector columns, model catalog or vector index exist. Store vectors with their passages in PostgreSQL using pgvector. Enforce compatible dimensions and model versions. Verify a full rebuild and restore before switching indexes.
+- [ ] **12. Semantic retrieval.** **Missing.** The server cannot search by meaning. Encode the question with a compatible model. Retrieve only allowed passages. Compare paraphrases and English, Telugu, Hindi and mixed-language cases against text search.
+
+**Check.** Compare multilingual paraphrases with the text baseline. Reuse unchanged embeddings and verify a rebuild.
+
+##### Stage 6 · Hybrid retrieval
+
+- [ ] **13. Hybrid search and RRF.** **Missing.** There are no ranked text and vector lists to merge. Compare exact-term and semantic results. Evaluate BM25 where supported and merge the two ranked lists by passage ID using reciprocal rank fusion (RRF). Remove duplicates and limit context.
+
+**Check.** Compare combined rankings with each search method alone. Keep exact codes and remove duplicate passages.
+
+##### Stage 7 · Final evaluation
+
+- [ ] **16. Knowledge evaluation.** **Partial.** Tests check a citation title and employee access. Retrieval quality is unmeasured. Run the same questions against text, semantic and combined search. Compare supporting passages, citations, refusals, language accuracy, access denials, delay and cost. Record the chosen approach.
+- [ ] **17. Processing and cost monitoring.** **Partial.** Test chat shows total response time only. Track queue age, extraction, OCR, embedding usage, storage, retries, failures and search time by business and source version. Enforce limits and keep test spend separate.
+
+**Check.** Record accuracy, access denials, response time and cost for the same questions. Keep the simplest method that passes.
+
+[Feature details](FEATURE_LIST.md#72-business-knowledge) · [Entity relationships](docs/02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships) · [Database design](docs/04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) · [Acceptance checks](docs/06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks) · [Transcript references](docs/04-engineering/SYSTEM_DESIGN.md#transcript-guide)
 
 **Pass check.** Compare answers with known facts and citations. Withdraw, replace and expire a source. Test conflicting prices, unsupported questions and another business’s documents. Missing evidence must lead to clarification or staff help.
 
@@ -171,17 +268,29 @@ Use F11D for text model availability here. Recheck its action controls in Phase 
 
 **IDs in order** · F05G → F11E → F08C
 
+**Give the employee limited actions · F05G, F11E and F08C**
+
+- [ ] **Read first.** Define named operations for current fees, permitted lead fields and available times. Validate each request on the server. Never give the model direct database access.
+- [ ] **Confirm changes.** Check authority, caller proof where required, consent and the exact date, time and time zone. A correction cancels the earlier confirmation. Only a verified result supports a success message.
+- [ ] **Handle exceptions.** On a stop, halt selling immediately and record suppression or escalate the failure. For a human request, create one assigned follow-up with a deadline and check its receipt.
+
 **Pass check.** Verify identity, role, purpose and consent. Read back important changes, require confirmation and return a receipt. Retry the same request without duplicate work. Leave uncertain outcomes pending. Use isolated records until live approval.
 
 ## Phase 6
 
 ### Connectors, plugins and MCP
 
-**Planned · draft settings saved.** Use one adapter contract for the shared Google Calendar and one pilot CRM. Approve tools, field mappings, credentials and permissions per business. Test a reviewed read-only MCP connection before wider use. Keep optional messaging disabled by default.
+**Planned · draft settings saved.** Use one adapter contract. Start with the shared Google Calendar. Extend it to one pilot CRM after the booking works. Approve tools, field mappings, credentials and permissions per business. Test a reviewed read-only MCP connection before wider use. Keep optional messaging disabled by default.
 
 **IDs in order** · F07J → F11F
 
 Use F05G’s approved action settings and the [connection checklist](docs/04-engineering/INTEGRATIONS.md#phase-6-connection-checklist) here. The calendar and messaging IDs retain their original scope. Check adapter access, CRM mappings and reviewed MCP tools against F05G and repeat them in the F05I conversation tests.
+
+**Connect one calendar · F07J with F05G**
+
+- [ ] Authorize a dedicated Google Calendar test account. Restrict it to this business and employee. Check open slots against business hours and existing holds without revealing other attendees.
+- [ ] After confirmation, recheck the slot, create one test event and match its reference to the requested time. Repeat the request. A timeout stays pending until checked at the destination.
+- [ ] Test revocation, conflicting bookings and disconnection. Keep CRM, reviewed read-only MCP tools and optional messaging as separate checks under their existing scope. They are not prerequisites for the first calendar demonstration.
 
 **Pass check.** Verify read-only access first, then controlled changes in an isolated account. Test revocation, expired credentials, duplicate delivery, unsupported tool changes and another business’s records. Disconnect without breaking unrelated tools.
 
@@ -195,6 +304,12 @@ Use F05G’s approved action settings and the [connection checklist](docs/04-eng
 
 Combine the knowledge approved in F05E with tools from F05G. Test an initial request, a follow-up, correction, refusal and handoff under F05I. Reuse the same cases in speech and calls.
 
+**Connect the conversation to the tools · F07I and F05L**
+
+- [ ] **Choose the next step.** Answer directly, retrieve a document, read a live value, ask for clarification, request confirmation or hand off. Return each tool result to the model before the next decision.
+- [ ] **Limit each turn.** Stop on a final answer, missing approval, repeated failure or the configured time, tool, step or cost limit. Never retry an uncertain write blindly.
+- [ ] **Keep the right context.** Carry the learner’s weekend preference through a language change. Clear private details when the speaker changes. Link the verified booking to the isolated lead and record its outcome once. Interest alone is not a booking.
+
 **Pass check.** Mix a policy question with a booking request. Correct the time and switch speakers. Discard stale approvals, clear private context and stop on limits. Distinguish interest, qualification, action success and confirmed outcome.
 
 ## Phase 8
@@ -207,13 +322,19 @@ Combine the knowledge approved in F05E with tools from F05G. Test an initial req
 
 Record a text decision for this revision. Keep voice, live staff calls and publication evidence open under the same IDs. Never mark the full feature complete from a chat result.
 
+**Approve the text conversation · F05I and F05M**
+
+- [ ] Run the [chat acceptance cases](docs/06-planning/MANUAL_TESTING.md#chat-acceptance) against one saved employee revision, model, source set and tool configuration. Test every enabled language and review each switch.
+- [ ] Compare expected and actual replies, source passages, masked tool results, receipts, lead changes, delay and cost. Verify the calendar independently. Include refusals, missing knowledge, revocation, duplicate requests and outages.
+- [ ] Block approval on any critical privacy failure, invented commitment or unauthorized action. Record QA, independent content review and the user’s manual decision. Repeat affected cases after a material change. Only approved text can move to browser speech.
+
 **Pass check.** Require zero critical privacy, fabricated commitment or unauthorized-action failures. Retest material changes. Record independent content approval and manual decisions. Approval here covers text only. Repeat speech and phone checks later.
 
 ## Phase 9
 
 ### Voice integration
 
-**Planned · voice preferences saved.** Connect streaming speech recognition and synthesis around the text agent. Test browser microphone and speaker first. Compare voices and pronunciation, silence, noise, interruptions, language switches and latency.
+**Planned · voice preferences saved.** Start only after [text approval](#phase-8). Connect streaming speech recognition and synthesis around the text agent. Test browser microphone and speaker first. Compare voices and pronunciation, silence, noise, interruptions, language switches and latency.
 
 **IDs in order** · F05H → F07G
 
@@ -363,7 +484,7 @@ Business Admin groups the owner and manager of one business. Check each column i
 | [1 · Business foundation](#phase-1) | Onboard and restrict businesses (F04D, F04E). Review service and audit (F11, F04L). Set languages and limits (F11A, F11B, F11C). Select and change providers (F11M, F11N). | Manage staff, delegation, removal and access reasons (F04C, F04H, F04N). Protect the last owner. | Set profile, languages, checklist, reasons, sources and purposes (F04I, F04M, F04J, F04N, F02D, F02E). Manage leads (F02, F02A, F02B, F02C), imports (F03, F03A) and assignments (F01, F01A). Staff changes require delegation and exclude owners. |
 | [2 · AI employee management](#phase-2) | Set platform limits and available languages. | Use local draft access. Production editing needs an explicit grant. | Hire, scope, archive and restore drafts. |
 | [3 · LLM and text chat](#phase-3) | Approve models, limits and disclosures. | Review permitted spend. No private chats by default. | Set the job and test the selected model. |
-| [4 · Knowledge base and RAG](#phase-4) | Set file, storage and search limits. | Delegate source management only within the business. | Submit sources, set audiences and request approval. |
+| [4 · Knowledge base and RAG](#phase-4) | Approve storage, embedding models and search, crawl and spend limits. | Delegate library access within the business. | Submit sources, set audiences, assign eligible employees and request approval. |
 | [5 · Tool calling and actions](#phase-5) | Approve tool types, timeouts and escalation limits. | Authorize business access within delegated scope. | Choose tools, confirmations and staffed fallback. |
 | [6 · Connectors, plugins and MCP](#phase-6) | Approve adapters, tool versions and allowed scopes. | Authorize or revoke business connections with a grant. | Map permitted fields and assign approved tools. |
 | [7 · Agentic RAG and memory](#phase-7) | Set retention and agent limits. | Manage permitted retention policy only. | Select permitted context and qualification rules. |
@@ -522,7 +643,7 @@ Owners and managers can create, edit and reopen employee drafts in their own bus
 |---|---|---|---|---|---|
 | F11D | `admin` · Voice and action availability | **Platform Admin** · Choose a verified provider, model, recognition and voice by language and environment. Apply supported actions and required disclosures. Leave unverified choices blocked. | [18.10](FEATURE_LIST.md#1810-voice-and-action-availability) | Planned | [3](#phase-3) |
 | F05B | `assistant` · Assistant setup | Create and list multiple employees for one offer. Save each employee’s mode, brief, language and Natural spoken setting. Allow multiple employees of the same mode. Keep its identity across revisions. Show the responsible manager, supported languages and missing setup steps. Start from the admissions template or a short brief. Set limits and success criteria before publication. | [7.1](FEATURE_LIST.md#71-assistant-profile) | Partial · local hire and storage | [2](#phase-2) |
-| F05E | `knowledge` · Facts and rules | Record approved sources, visibility and expiry. Separate facts from instructions. Route missing, private or withdrawn answers to staff. | [7.2](FEATURE_LIST.md#72-business-knowledge) | Partial · references saved | [4](#phase-4) |
+| F05E | `knowledge` · Facts and rules | Follow the [17 RAG subtasks](#phase-4-rag-subtasks). Record approved sources, visibility and expiry. Separate facts from instructions. Route missing, private or withdrawn answers to staff. | [7.2](FEATURE_LIST.md#72-business-knowledge) | Partial · references saved | [4](#phase-4) |
 | F05F | `scripts` · Conversation scripts | Edit openings, ordered steps, branches and variables. Flag hardcoded prices. Block missing or private values. Set separate AI disclosures for incoming and requested calls. Allow reordering and undo. Keep stop and staff-help paths open throughout. | [7.3](FEATURE_LIST.md#73-conversation-scripts) | Partial · editor built | [3](#phase-3) |
 | F05K | `scripts` · Reusable values | Insert approved names, fees and dates. Show the source, permitted use and fallback. Block private or unresolved values in every selected language. | [7.4](FEATURE_LIST.md#74-reusable-values) | Planned | [3](#phase-3) |
 | F05G | `actions` · Actions and outcomes | Map the business’s purposes to platform-approved actions. Define required fields and proof for each action. Refuse prohibited claims. Validate identity, role, consent and current state before acting. Define allowed answers, mark missing answers and keep prefilled facts separate from caller responses. | [7.5](FEATURE_LIST.md#75-actions-and-captured-answers) | Partial · settings saved | [5](#phase-5) |
@@ -771,13 +892,13 @@ No personal pass has been recorded. Use the [manual guide](docs/06-planning/MANU
 | F01B · Today’s work | Verify current work against the corrected pipeline and timeline. | Pending verification |
 | F11D · Voice and action availability | Planned | Awaiting build |
 | F05B · Assistant setup | Multiple paused employees, directory, modes, archive, restart and business access passed local checks. Manager assignment, readiness and production validation remain open. | Pending |
-| F05E · Facts and rules | Training entries are saved. Upload, retrieval, review and expiry are pending. | Pending |
+| F05E · Facts and rules | Training entries and local text notes are saved. Chat shows source labels. The API supplies a short preview. Shared sources, extraction, indexed retrieval, approval and expiry remain pending. | Pending |
 | F05F · Conversation scripts | Script sections save locally. Language review, reusable values and safe publishing checks are pending. | Pending |
 | F05K · Reusable values | Planned | Awaiting build |
 | F05G · Actions and outcomes | Selected actions, captured fields, and curated draft connectors (`google_calendar`, `gmail`, `zoho_crm`, `hubspot`, `custom_webhook` with SSRF URL validation) persist. No live external integration ran. | Pending |
 | F05L · Qualification and outcomes | Labels and a hot-lead rule persist. Evidence-based classification is unverified. | Pending |
 | F05H · Voice and language | Sample voice, background and language choices persist. Approved speech and pronunciation tests are pending. | Pending |
-| F05I · Conversation tests | Interactive Test chat (`POST /v1/employees/:id/chat`) grounds replies in saved Training knowledge (with citations), script, outcomes, and stop-request detection, with `.txt`/`.md`/`.csv` context upload. Live LLM/speech and staff call receipts remain pending. | Pending |
+| F05I · Conversation tests | Interactive Test chat (`POST /v1/employees/:id/chat`) matches keywords against saved entries or returns script text. It shows source labels and a stop flag and supports local TXT, Markdown and CSV notes. Live LLM/speech and staff call receipts remain pending. | Pending |
 | F05M · Draft review and approval | Autosave, stored revisions and rejection of stale writes passed local checks. Comparison and approval are pending. | Pending |
 | F11E · Transfer and escalation limits | Planned | Awaiting build |
 | F08C · Staff escalation | Planned | Awaiting build |

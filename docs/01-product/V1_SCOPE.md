@@ -22,6 +22,10 @@ The [workspace flow](../../FEATURE_LIST.md#required-workspace-flow) includes **I
 
 **Built so far.** [36 tracked items](../../FEATURE_LIST.md#built-features-by-phase) cover parts of Phases 1–2 and controls used later. Phases 3–12 remain open. Local text matching and connector preferences do not qualify as production retrieval or connected actions. Phase 11 covers wallet and billing. Phase 12 covers reporting and optimization.
 
+**First demonstration.** Limit the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) to an isolated enquiry and one calendar. Test the CRM and reviewed MCP tools separately after the booking works. All three employee modes remain in V1. Passing chat authorizes the next speech test only.
+
+**Knowledge scope.** The [seven stages of Phase 4](../../PROGRESS.md#phase-4-rag-subtasks) start with shared permissions and an approved FAQ. Aim for a cited answer in Stage 3, then import course documents in Stage 4. Prove permission filtering, exact lookup, citations and withdrawal in chat. Measure the benefit of semantic and hybrid search before enabling either. A dedicated vector service is optional. Speech uses the same approved library.
+
 ## Pilot choices
 
 [Business rules](../02-domain/BUSINESS_RULES.md) govern staff verification, call authority and one demo at a time on the shared calendar. Compare attendance and staff effort against human follow-up. Keep Growth v2 as the single sandbox plan. [Growth and Flex](../06-planning/COSTS.md#flex-and-growth) are planned choices, one per business at a time. Validate the fixed allowance first. Add Flex only after separate approval of prepaid credit, legal and tax treatment, billing evidence and support. Compare [competing offers](../06-planning/OUTPERO_COMPARISON.md#comparison-by-phase) before pricing. Additional tiers, minute packs, automatic overages, annual discounts and add-ons stay deferred.

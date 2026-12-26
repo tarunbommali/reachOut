@@ -1,6 +1,6 @@
 # Project progress and team assignments
 
-[Roadmap](FEATURE_ROADMAP.md) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)
+[Roadmap](FEATURE_ROADMAP.md) · [Phase 4 stages](../../PROGRESS.md#phase-4-rag-subtasks) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)
 
 **24 Dec 2026 · F04 · Independent QA**
 

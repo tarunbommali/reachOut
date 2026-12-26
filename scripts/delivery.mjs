@@ -50,7 +50,7 @@ for (const id of d.approved) assert(ids.includes(id));
 const lines = [
   "# Project progress and team assignments",
   "",
-  "[Roadmap](FEATURE_ROADMAP.md) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)",
+  "[Roadmap](FEATURE_ROADMAP.md) · [Phase 4 stages](../../PROGRESS.md#phase-4-rag-subtasks) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)",
   "",
   "**" + d.updated + " · " + d.active + " · " + d.stage + "**",
   "",

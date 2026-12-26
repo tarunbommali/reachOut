@@ -52,6 +52,10 @@ At `/app/dashboard`, make today’s obligations the first thing Meera sees. Show
 
 At `/app/settings`, follow the [AI employee setup flow](UX_DESIGN.md#13-ai-employee-setup). Show draft and current versions, the next blocker and a way to resume. On mobile, stack the preview below the form.
 
+For D12–D13, illustrate the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) in the same employee workspace. Show the source behind an answer, the proposed time, the corrected choice and the verified result as distinct states. Label draft tests separately from customer calls.
+
+For the planned [knowledge screens](../../FEATURE_LIST.md#72-business-knowledge), reuse D12 for private upload, page selection, review and employee access. Use D13 for a source-backed reply and an unavailable answer. Start with a cited FAQ in [Stage 3](../../PROGRESS.md#phase-4-rag-subtasks). Show document import and refresh in Stage 4. Keep “Uploaded” distinct from “Ready”.
+
 The [AI employees menu](UX_DESIGN.md#ai-employees-menu) below Dashboard links directly to D12. Show All employees expanded with count 1, an indented F avatar and Farhan, then the outlined plus action Hire an employee. This is the manager design example. Mobile uses More.
 
 | Screen | State to illustrate |

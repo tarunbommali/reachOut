@@ -151,6 +151,10 @@ Settings selected, manager. Show the expanded AI EMPLOYEES group below Dashboard
 
 Settings selected, Scripts tab. Show the selected employee, mode and revision. Save and review changes for that employee only. Compare a dated Weekend Excel draft with the current reviewed version. Show Telugu and Hindi inbound openings with business and AI disclosure, language choice and labelled voice samples with text alternatives. Expand a verified follow-up step. Show ordered steps, Move up, Move down, Undo edit, typed inputs and missing-value fallback. Flag a fixed fee and offer Insert course fee. Show required proof for actions, captured answers and what qualifies as a saved outcome. Show actual draft answers and voice output for this revision and language. Display approved staff-line checks separately. Show measured time and a receipt only when available. Keep missing results pending. Show a two-language matrix for inbound booking, time correction, stop and failed transfer. Mark changed wording Needs retest. Show Save draft and Request review with blockers for unresolved substitutions, expired or conflicting facts and missing checks. Keep withdrawal, native review, staff phone tests and pilot publication separate.
 
+For the planned text review, show an employee answering a follow-up with a source, then asking the tester to confirm a corrected appointment time. Keep pending and confirmed results distinct. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for separate examples. Keep voice and calling unavailable until their own checks pass.
+
+D12 uses one [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge). Show a selected course guide, its review state and separate employee assignments. D13 lets the tester inspect a supporting FAQ in Stage 3 and a document section in Stage 4 of the [knowledge plan](../../PROGRESS.md#phase-4-rag-subtasks). Include a withdrawn-source example where the employee asks for help.
+
 Copy · S9 S7 S1 S8
 
 ### D14 · Phone routes and permissions

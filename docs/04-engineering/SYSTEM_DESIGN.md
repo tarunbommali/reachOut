@@ -411,6 +411,32 @@ Pin a reviewed release to each session. Before quoting a fee or making a new pro
 
 Before verification retrieve public facts only. Afterwards retrieve only the relevant objective, current promise and booking for the verified person. Keep temporary dialogue separate from retained, attributed summaries. Exclude household timelines, raw transcripts and unrestricted CRM notes.
 
+## Transcript guide
+
+The [chat tasks](../../PROGRESS.md#chat-readiness) use the supplied Namaste AI transcripts. Times below point to examples within the episodes. The course examples teach techniques. ReachOut still applies its own business permissions, approval rules and spending limits.
+
+| Reference | Lesson | ReachOut task and check |
+|---|---|---|
+| Season 4, episodes 1–3 · E02 00:12:42, E03 01:05:54 | Prepare knowledge separately from answering. Chunk related material together. | Phase 4 · Index a reviewed document once. Split by heading or FAQ. Compare overlap only when facts cross boundaries. Preserve business, audience, version and location. |
+| Season 4, episodes 4–6 · E06 00:29:12 | Embeddings, vector stores and the number of results | Phase 4 · Start with text search. If paraphrases fail, compare embeddings using compatible models for indexing and queries. Tune how many passages to return against expected sources and response time. |
+| Season 4, episodes 7–8 · E08 00:42:05 | Supply retrieved context with the question | Phases 3–4 · Separate employee instructions from the question, recent turns and authorized passages. Require evidence for claims and a safe fallback if no source fits. |
+| Season 4, episodes 9–13 · E11 00:08:27 | Sparse and dense search, BM25 and reciprocal rank fusion | Phase 4 · Compare keyword matches on exact names with semantic matches on paraphrases. If both help, merge ranks by passage ID, remove duplicates and evaluate again. |
+| Season 5, episodes 1–3 · E02 00:28:52 | Tool selection and the agent loop | Phase 5 · The model proposes an operation. Validate its inputs, execute through the authorized service and return the observed result to the next turn. |
+| Season 5, episodes 4–5 · E05 00:31:35 | Frameworks, tool results and final answers | Phases 5–7 · Start with a small TypeScript loop. Stop when no tool is needed or a limit is reached. Compare LangChain or LangGraph only if coordination becomes difficult. |
+| Season 5, episodes 6–7 · E06 00:50:21, E07 00:13:11 | Give the agent a retrieval tool | Phase 7 · Route policy questions to approved documents, current fees to business records and availability to the calendar. A simple greeting needs none of these. |
+
+**Decision rule.** Use the same questions and expected passages for every search comparison. Record whether an authorized passage was found, whether it supports the answer, unsupported claims, elapsed time and cost. Compare the baseline with pgvector before considering Qdrant. Neither a second database nor a framework is required for the first chat. Apply permission filters on every search path.
+
+### Phase 4 retrieval experiment
+
+Follow the [seven stages and 17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The current matcher scans entries for substrings. Establish the PostgreSQL baseline in Stage 3, repeat after Stage 4 imports, then compare semantic and hybrid search in Stages 5 and 6. Collect evidence from Stage 1 and decide in Stage 7. The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
+
+1. **Prepare.** Keep one FAQ pair intact. For long sections try 500 tokens with 75 tokens of overlap, then check boundary errors, repeated passages and cost. Store heading, page, language and version. Preserve table headings with their rows.
+2. **Baseline.** Try five permitted passages from PostgreSQL full-text search. Include exact course codes, paraphrases and mixed-language questions with known supporting passages. Compare fewer and more results. Return no answer when evidence is inadequate.
+3. **Semantic comparison.** Test one approved multilingual embedding model through the provider adapter. Encode queries and passages with a compatible model revision. Check relevance, dimensions, privacy, latency and cost before promotion.
+4. **Hybrid comparison.** Rank keyword and semantic results separately after applying the same permissions. Evaluate BM25 if available. For reciprocal rank fusion, sum a contribution of 1 / (k + rank) from each list containing the passage. Use one-based ranks, a fixed positive k for the comparison and one result per passage ID. Recheck withdrawal and audience before sending context.
+5. **Choose.** Record results by language and source version. Retain the simplest configuration meeting the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks). Rebuild and re-evaluate on model or preprocessing changes before switching.
+
 ## Text agent and knowledge retrieval
 
 **Proposed for [Phases 3–8](../../PROGRESS.md#phase-3).** One approved employee revision drives staff chat and, after evaluation, voice. A request starts with a server-selected business, employee, purpose, locale, permitted audience and session. The runtime can request a search or a named tool. ReachOut checks every action.

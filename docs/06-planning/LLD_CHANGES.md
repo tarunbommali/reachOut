@@ -4,6 +4,10 @@
 
 **Employee implementation.** The [Phase 2 build](../../PROGRESS.md#phase-2-build) saves business-scoped revisions, enforces one mode per ID and rejects conflicting edits. Keep manager assignment, side-by-side revision review, publication authority and live assignment checks open. See [restart evidence](PROJECT_STATUS.md#employee-build-evidence).
 
+**Chat gap.** The client sends recent messages while the handler matches the latest text alone. Follow the [chat tasks](../../PROGRESS.md#chat-readiness) to add scoped history, retrieval, approved tool calls and verified results. Keep each acceptance decision under the existing feature ID. Test the [same enquiry](MANUAL_TESTING.md#chat-acceptance) again after speech is connected.
+
+**F05E gap.** Start with [Stage 1](../../PROGRESS.md#phase-4-rag-subtasks) source versions and permissions. A draft revision cannot identify the approved document behind a reply. Existing employee-specific entries need an explicit path into the [shared library](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage). Preserve their business and draft provenance. Start with restricted access and review before sharing. Test a withdrawn source, a revoked grant and an interrupted re-index using the [17 checks](MANUAL_TESTING.md#phase-4-knowledge-checks).
+
 ## Release order
 
 Use [Progress](../../PROGRESS.md#phase-1) for the current order and status. The four findings below retain their original review IDs. Recheck every affected feature on its reviewed build. A finding remains open until all affected checks pass.

@@ -6,7 +6,9 @@
 
 ## Phase 6 connection checklist
 
-Start with Google Calendar and one CRM selected for the first business. Keep other options disabled until a real workflow, provider account and named support owner justify them. [Business permissions](../../FEATURE_LIST.md#ai-employee-permissions) apply to every connection.
+Start with a dedicated Google Calendar for one test business. Add the pilot CRM and approved read-only MCP checks after the first verified calendar booking. Keep other options disabled until a real workflow, provider account and named support owner justify them. [Business permissions](../../FEATURE_LIST.md#ai-employee-permissions) apply to every connection.
+
+**Phase 4 sources.** Stored URLs are references today. [Stage 4](../../PROGRESS.md#phase-4-rag-subtasks) introduces one approved page before a wider crawl. A manager may import a permitted page without a live business-action connector. Restrict page fetches to approved public destinations, recheck each redirect and block private network access. Honor site terms, exclusions and page limits. Snapshot the readable content privately. For later Drive or SharePoint connections, keep the original document permissions and withdraw access immediately on disconnect. See the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
 
 | Possible source or destination | Access boundary |
 |---|---|
@@ -200,6 +202,8 @@ A **connector** moves approved data between systems. A **plugin** packages a rev
 For remote authorization use scoped credentials bound to the intended resource. Validate audience and current role, reject token passthrough and audit purpose, actor, tool, outcome and correlation ID. Never expose dial, send, charge, refund, unblock, export or permission-change tools in the first release. Any later write requires a separate review, preview, explicit approval, idempotency and fresh policy checks. Follow the [MCP architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture), [authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) and [security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices).
 
 ## 7. First connector exit test
+
+**First calendar check.** Read two available slots, correct the selection and confirm once. Match the event reference and time in the destination calendar. Disconnect before a new action and verify it cannot run. If the lead update fails, recover that update against the existing booking. Keep the broader checks below for connector acceptance. See the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance).
 
 Run against two isolated test businesses. Include duplicated phone formats, two people sharing one phone, a suppressed record, an owner mapping failure, a calendar timeout, stale updates, a revoked credential and a write accepted before timeout. Replaying the same batch must yield no extra actions. A simulated CRM outage must leave direct calling protections and booking integrity intact. Before enabling writes, show the owner the exact fields, downstream automations, cost, last sync, failure queue, rollback and disconnect results.
 
