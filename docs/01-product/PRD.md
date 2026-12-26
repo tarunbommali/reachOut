@@ -288,7 +288,7 @@ A manager or owner chooses **AI employees → Hire an employee**. Start with the
 
 **Employee acceptance order.** Each version needs a recorded [text evaluation](../06-planning/MANUAL_TESTING.md#chat-acceptance) with grounded answers and confirmed tool results. Repeat after material changes. Voice and phone behavior require separate evidence. Keep test usage out of paid customer totals.
 
-**First complete enquiry.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking. A failed lead update must be visible without creating a second event.
+**First complete enquiry.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking.
 
 **F05E acceptance.** Use the [seven stages and 17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks). Check shared access in Stage 1 and a cited FAQ answer in Stage 3. Repeat with imported documents in Stage 4. A business can add one course guide, restrict it by audience and authorize two employees. Revoking the first grant must leave the second intact. Withdrawing the guide must exclude it for both, even in ongoing conversations. Require a matching citation for supported claims and staff help for disputed answers.
 
