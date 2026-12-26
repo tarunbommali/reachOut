@@ -274,20 +274,20 @@ Run checks 16 and 17 from Stage 1 onward. Record the first full-text results at 
 
 | # | Check | Expected evidence |
 |---:|---|---|
-| 1 | Business knowledge library | Add one Weekend Excel guide in business A. Assign it twice. Expect one source and one copy of its passages. Business B cannot see it. |
-| 2 | Employee knowledge permissions | Allow Sales and Support, deny Recovery. Revoke Sales mid-chat. Neither its next reply nor its citation can reveal the text. Support keeps access. |
+| 1 | Business knowledge library | Add one Weekend Excel guide in business A. Assign it twice and verify only one source ID exists. Business B cannot see it. |
+| 2 | Employee knowledge permissions | Allow Sales and Support, deny Recovery, then revoke Sales. Verify that only Support retains access to the guide. |
 | 3 | Private file storage | Save a test original and a page snapshot. Verify the checksum, authorized access and private storage after restart. A copied reference cannot grant access. |
 | 4 | FAQ and text ingestion | Add an FAQ, note and mapped CSV with a changing price. Keep the question and answer together. Reject invalid rows and report truncation. Current price comes from an authorized lookup. |
 | 5 | PDF and Word extraction | Compare a PDF, scanned page and Word table with their previews. Preserve headings and locations. Mark unreadable sections for review. |
 | 6 | Website crawling | Import one permitted page, then selected pages. Check exclusions, duplicate links, page and depth limits, denied sites, refresh time and removal of repeated navigation. |
-| 7 | Document versioning | Review version two while version one remains valid. Confirm the new version needs approval. Withdraw the old version and verify it cannot answer, including in an open conversation. |
-| 8 | Chunking and metadata | Inspect a short FAQ and a long section across boundaries. Confirm the answer keeps its conditions, source location and table headings without duplicate citations. |
-| 9 | PostgreSQL full-text search | Ask for an exact course code. Check the permitted passage is found and an identically named course in another business is excluded. |
+| 7 | Document versioning | Review version two while version one remains eligible. Withdraw version one. Verify neither version is eligible until version two is approved. |
+| 8 | Chunking and metadata | Inspect a short FAQ and a long section across boundaries. Verify the passages preserve conditions, source locations and table headings. Assign the Weekend Excel guide to a second employee and verify the passage IDs and count stay unchanged. |
+| 9 | PostgreSQL full-text search | Ask for an exact course code. Check the permitted passage is found and an identically named course in another business is excluded. Grant Sales and Support access to the approved guide. Revoke Sales access after its first answer and ask again in the same chat. Verify the next reply and its citations reveal no restricted text. Support still has access. |
 | 10 | Embedding generation | With an approved model, repeat an unchanged import. Verify compatible input is reused, model revision is recorded and there is no duplicate provider charge. |
 | 11 | pgvector integration | Rebuild with another model revision. Check dimension validation, isolation, restoration and the ability to keep the last approved search configuration. |
 | 12 | Semantic retrieval | Ask the same question in English, Telugu, Hindi and mixed wording where supported. Compare the meaning and passage with the text baseline. |
 | 13 | Hybrid search and RRF | Use an exact code and a paraphrase together. Compare text, semantic and merged rankings. The same passage should occur once. Record delay and cost. |
-| 14 | Source citations | Open a citation. Check title, version, location and supporting words. A caller must not see staff-only notes or private object links. |
+| 14 | Source citations | Open a citation. Check title, version, location and supporting words. Check that overlapping passages produce no duplicate citations. A caller must not see staff-only notes or private object links. Withdraw the cited version and repeat the question in the same chat. Verify the reply neither uses nor cites the withdrawn version. |
 | 15 | Incremental indexing | Change one page and remove a second page. Inspect the changed work, retry a failed refresh and check unchanged content was reused. Verify withdrawn results stay unavailable. |
 | 16 | Knowledge evaluation | Test missing, misleading, conflicting and expired sources. Require clarification or handoff on insufficient evidence. Record unsupported claims and privacy failures by language. |
 | 17 | Processing and cost monitoring | Compare job attempts, bytes, pages, embedding usage, elapsed time and cost with actual evidence. Verify limits, failure notifications, restricted visibility and separate test usage. |
