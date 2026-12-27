@@ -16,6 +16,7 @@ import { Notice, PageHeader, Panel, Row, Stack } from "../../shared/ui/Layout";
 
 export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
   const client = useQueryClient();
+  const [successors, setSuccessors] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,10 +55,20 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
       membershipId: string;
       role?: AssignableStaffRoleType;
       status?: "active" | "deactivated";
-    }) => api.updateTeamMember(membershipId, { role: nextRole, status }),
+    }) =>
+      api.updateTeamMember(membershipId, {
+        role: nextRole,
+        status,
+        successorId:
+          status === "deactivated"
+            ? successors[membershipId] || undefined
+            : undefined,
+      }),
     onSuccess: async (updated) => {
       await client.invalidateQueries({ queryKey: ["team-members"] });
-      setStatusMessage(`Updated ${updated.name} (${updated.role} · ${updated.status}).`);
+      setStatusMessage(
+        `Updated ${updated.name} (${updated.role} · ${updated.status}).`,
+      );
       setErrorMessage("");
     },
     onError: (err) => setErrorMessage(err.message),
@@ -204,29 +215,67 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
               </div>
               <div className="ui-actions">
                 <Badge tone={member.status === "active" ? "accent" : "neutral"}>
-                  {member.role} · {member.status}
+                  {member.reviewOnly ? "REVIEWER" : member.role} ·{" "}
+                  {member.status}
                 </Badge>
                 {isOwner && member.role !== "OWNER" && (
                   <>
+                    {member.status === "active" && (
+                      <>
+                        <select
+                          aria-label={"Successor for " + member.name}
+                          value={successors[member.membershipId] ?? ""}
+                          onChange={(e) =>
+                            setSuccessors({
+                              ...successors,
+                              [member.membershipId]: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="">Successor if work is open</option>
+                          {membersQuery.data
+                            ?.filter(
+                              (m) =>
+                                m.membershipId !== member.membershipId &&
+                                m.status === "active" &&
+                                !m.reviewOnly &&
+                                m.role !== "OWNER",
+                            )
+                            .map((m) => (
+                              <option
+                                key={m.membershipId}
+                                value={m.membershipId}
+                              >
+                                {m.name}
+                              </option>
+                            ))}
+                        </select>
+                        <Button
+                          disabled={updateMutation.isPending}
+                          onClick={() =>
+                            updateMutation.mutate({
+                              membershipId: member.membershipId,
+                              role:
+                                member.role === "STAFF" ? "MANAGER" : "STAFF",
+                            })
+                          }
+                        >
+                          Make {member.role === "STAFF" ? "Manager" : "Staff"}
+                        </Button>
+                      </>
+                    )}
                     <Button
-                      disabled={updateMutation.isPending}
-                      onClick={() =>
-                        updateMutation.mutate({
-                          membershipId: member.membershipId,
-                          role: member.role === "STAFF" ? "MANAGER" : "STAFF",
-                        })
+                      variant={
+                        member.status === "active" ? "stop" : "secondary"
                       }
-                    >
-                      Make {member.role === "STAFF" ? "Manager" : "Staff"}
-                    </Button>
-                    <Button
-                      variant={member.status === "active" ? "stop" : "secondary"}
                       disabled={updateMutation.isPending}
                       onClick={() =>
                         updateMutation.mutate({
                           membershipId: member.membershipId,
                           status:
-                            member.status === "active" ? "deactivated" : "active",
+                            member.status === "active"
+                              ? "deactivated"
+                              : "active",
                         })
                       }
                     >

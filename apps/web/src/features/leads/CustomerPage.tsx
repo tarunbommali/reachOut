@@ -86,7 +86,7 @@ export function Customer({
             <p>
               Confirmed ·{" "}
               {person.slot
-                ? `26 Dec at ${formatIstTime(person.slot)} IST`
+                ? `${data.company?.bookingDate ?? "Date unavailable"} at ${formatIstTime(person.slot)} IST`
                 : "Slot not recorded"}{" "}
               · Attendance pending
             </p>
@@ -94,7 +94,7 @@ export function Customer({
           {person.reviewDue && (
             <p>Review due by {formatIstTime(person.reviewDue)} IST</p>
           )}
-          {callbackDue && <p>Wed 23 Dec IST · {formatPurposes(person)}</p>}
+          {callbackDue && <p>IST · {formatPurposes(person)}</p>}
           {justSaved && (
             <Notice tone="success" role="status">
               Enquiry saved. No contact scheduled.
@@ -147,7 +147,7 @@ export function Customer({
                 <PhoneCall size={17} />
                 {person.booking === "pending"
                   ? "Review pending demo"
-                  : "Simulate inbound call"}
+                  : "Open booking"}
               </ButtonLink>
             )}
             {callbackDue && (
@@ -167,9 +167,7 @@ export function Customer({
 
           {rescheduling && callbackDue && (
             <Stack gap="sm">
-              <p>
-                Select a new time agreed in the fictional scenario · 23 Dec IST
-              </p>
+              <p>Select the agreed callback time in IST</p>
               <div className="ui-actions">
                 {CALLBACK_SLOTS.map((slot: CallbackTimeSlot) => (
                   <Button

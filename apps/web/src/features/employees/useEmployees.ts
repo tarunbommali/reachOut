@@ -55,7 +55,7 @@ export function useEmployees(sessionKey: string | null) {
     if (!sessionKey) throw new Error("Sign in to create an employee.");
     setCreating(true);
     try {
-      const employee = await api.hire(undefined, id, hire);
+      const employee = await api.hire(id, hire);
       drafts.current = new Map([[employee.id, employee], ...drafts.current]);
       publish();
       return employee;
@@ -81,7 +81,7 @@ export function useEmployees(sessionKey: string | null) {
           break;
         }
         try {
-          const saved = await api.saveEmployee(undefined, draft);
+          const saved = await api.saveEmployee(draft);
           const latest = drafts.current.get(id)!;
           if (latest === draft) pending.current.delete(id);
           drafts.current.set(

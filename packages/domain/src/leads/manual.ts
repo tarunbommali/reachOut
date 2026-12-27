@@ -6,12 +6,7 @@ import {
   type LeadDraft,
   type LeadPreview,
 } from "@reachout/contracts";
-import {
-  Reject,
-  type BusinessState,
-  type FixturePhones,
-  type Member,
-} from "../model.js";
+import { Reject, type BusinessState, type Member } from "../model.js";
 
 export function requireManager(member: Member, businessId: string) {
   if (
@@ -30,30 +25,17 @@ export function nameKey(name: string) {
     .replace(/[\s.'’-]/gu, "");
 }
 
-export function phoneIdentity(
-  business: string,
-  value: string,
-  aliases: FixturePhones,
-) {
+export function phoneIdentity(business: string, value: string) {
   const phone = normalizedPhone(value);
   const phoneId =
-    aliases[business]?.[phone] ??
     "manual-" +
-      createHash("sha256")
-        .update(JSON.stringify([business, phone]))
-        .digest("hex");
+    createHash("sha256")
+      .update(JSON.stringify([business, phone]))
+      .digest("hex");
   return { phoneId, number: "+91 ••••• ••" + phone.slice(-3) };
 }
-function inspect(
-  state: BusinessState,
-  draft: LeadDraft,
-  aliases: FixturePhones,
-) {
-  const { phoneId, number } = phoneIdentity(
-    state.company.id,
-    draft.phone,
-    aliases,
-  );
+function inspect(state: BusinessState, draft: LeadDraft) {
+  const { phoneId, number } = phoneIdentity(state.company.id, draft.phone);
   const name = nameKey(draft.name);
   const hold = state.holds?.find((s) => s.phoneId === phoneId);
   const preview: LeadPreview = {
@@ -63,7 +45,7 @@ function inspect(
     stopped: restricted(state, phoneId),
     matches: state.contacts.flatMap((p) => {
       // Neither a completed booking nor a stop closes an enquiry. The
-      // current fixtures have no terminal enquiry closure evidence.
+      // no terminal enquiry closure evidence is available.
       return p.phoneId === phoneId
         ? [
             {
@@ -80,26 +62,21 @@ function inspect(
   return { phoneId, preview };
 }
 
-export function previewLead(
-  state: BusinessState,
-  draft: LeadDraft,
-  aliases: FixturePhones,
-) {
+export function previewLead(state: BusinessState, draft: LeadDraft) {
   if (!state.company.offer.trim())
     throw new Reject(409, "No current offer is available.");
-  return inspect(state, draft, aliases).preview;
+  return inspect(state, draft).preview;
 }
 
 export function recordLead(
   state: BusinessState,
   member: Member,
   input: CreateLead,
-  aliases: FixturePhones,
 ) {
   if (!state.company.offer.trim())
     throw new Reject(409, "No current offer is available.");
   // Recompute candidates and the number-wide stop inside the same lock as the insert.
-  const { phoneId, preview } = inspect(state, input, aliases);
+  const { phoneId, preview } = inspect(state, input);
   const { matches, stopped, number } = preview;
   if (
     input.version !== state.version ||

@@ -5,7 +5,9 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "include": ["src"],
+  "include": [
+    "src"
+  ],
   "references": [
     {
       "path": "../../packages/contracts"
@@ -15,9 +17,6 @@
     },
     {
       "path": "../../packages/domain"
-    },
-    {
-      "path": "../../packages/fixtures"
     },
     {
       "path": "../../packages/providers"

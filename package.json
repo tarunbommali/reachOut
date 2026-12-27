@@ -11,16 +11,20 @@
     "node": ">=22.14.0"
   },
   "scripts": {
-    "dev": "npm run compile && concurrently --kill-others -n TS,API,WORKER,WEB \"tsc -b -w --preserveWatchOutput\" \"npm run dev -w @reachout/api\" \"npm run dev -w @reachout/worker\" \"npm run dev -w @reachout/web\"",
+    "dev:local": "node scripts/dev-local.mjs",
+    "dev": "npm run compile && concurrently --kill-others -n TS,API,WEB \"tsc -b -w --preserveWatchOutput\" \"npm run dev -w @reachout/api\" \"npm run dev -w @reachout/web\"",
     "compile": "tsc -b",
     "typecheck": "tsc -b --force",
     "build": "npm run compile && npm run build -w @reachout/web",
     "test": "npm run compile && vitest run",
-    "test:e2e": "npm run compile && playwright test",
+    "test:unit": "npm run compile && vitest run tests/unit",
+    "test:integration": "npm run compile && vitest run tests/integration",
+    "test:acceptance": "npm run compile && vitest run tests/acceptance",
+    "test:e2e": "npm run build && playwright test",
     "lint": "eslint apps packages && depcruise apps packages --config .dependency-cruiser.cjs",
     "check": "node scripts/delivery.mjs --check && npm run lint && npm run test && node tests/boundaries/check.mjs && npm run build",
     "db:up": "docker compose up -d --wait db",
-    "db:migrate": "npm run compile && node packages/db/dist/migrate.js",
+    "db:init": "npm run compile && node packages/db/dist/init.js",
     "db:seed:admin": "npm run compile && node apps/api/dist/seed-admin.js",
     "worker:once": "npm run compile && node apps/worker/dist/main.js --once",
     "openapi": "npm run compile && node apps/api/dist/openapi.js"
@@ -28,13 +32,16 @@
   "devDependencies": {
     "@playwright/test": "^1.54.0",
     "@types/node": "^24.0.0",
-    "@electric-sql/pglite": "^0.3.14",
     "concurrently": "^9.2.0",
-    "typescript": "^5.9.2",
-    "vitest": "^4.0.0",
     "dependency-cruiser": "^17.0.0",
     "eslint": "^9.35.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.2",
     "typescript-eslint": "^8.43.0",
-    "prettier": "^3.6.0"
+    "vitest": "^4.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/rds-signer": "^3.1197.0",
+    "pg": "^8.23.1"
   }
 }

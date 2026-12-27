@@ -7,7 +7,8 @@ import { PersonRow } from "../../shared/ui/PersonRow";
 
 export function Work({ data }: { data: Workspace }) {
   const attention = data.contacts.filter(
-    (p) => p.status === "help" || p.status === "reviewed" || p.booking === "pending",
+    (p) =>
+      p.status === "help" || p.status === "reviewed" || p.booking === "pending",
   );
   const callbacks = data.contacts
     .filter(isCallbackDue)
@@ -23,11 +24,13 @@ export function Work({ data }: { data: Workspace }) {
         {attention.map((person) => (
           <PersonRow key={person.id} contact={person} />
         ))}
-        {!attention.length && <p className="ui-inset">Nothing waiting for review.</p>}
+        {!attention.length && (
+          <p className="ui-inset">Nothing waiting for review.</p>
+        )}
       </Panel>
 
       <Panel flush>
-        <h2 className="ui-inset">Scheduled callbacks · 23 Dec IST</h2>
+        <h2 className="ui-inset">Scheduled callbacks · IST</h2>
         {callbacks.map((person) => (
           <PersonRow key={person.id} contact={person} />
         ))}
@@ -39,11 +42,16 @@ export function Work({ data }: { data: Workspace }) {
           <h2>Demo calendar</h2>
           {calendar.map((person) => (
             <Row className="ui-divider-row" key={person.id}>
-              <Link className="ui-link" to={`/app/leads/${encodeURIComponent(person.id)}`}>
+              <Link
+                className="ui-link"
+                to={`/app/leads/${encodeURIComponent(person.id)}`}
+              >
                 {person.name}
               </Link>
               <span>
-                {person.slot ? `26 Dec · ${formatIstTime(person.slot)} IST` : person.note}
+                {person.slot
+                  ? `${data.company?.bookingDate ?? "Date unavailable"} · ${formatIstTime(person.slot)} IST`
+                  : person.note}
               </span>
             </Row>
           ))}

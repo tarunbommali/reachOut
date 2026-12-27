@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Action } from "@reachout/contracts";
+import type { EnquiryAction } from "@reachout/contracts";
 import {
   BookingSlotSchema,
   CallbackSlotSchema,
@@ -8,21 +8,28 @@ import {
 
 export type CallbackTimeSlot = "17:00" | "17:30" | "18:00" | "18:30";
 export type DemoSlot = "11:00" | "15:00";
-export type TransferReasonValue = Extract<Action, { type: "reassign" }>["reason"];
+export type TransferReasonValue = Extract<
+  EnquiryAction,
+  { type: "reassign" }
+>["reason"];
 
 export interface WorkspaceActions {
   stopSalesCalls: (id: string) => void;
   acknowledgeHelp: (id: string) => void;
   cancelCallback: (id: string) => void;
   rescheduleCallback: (id: string, time: CallbackTimeSlot) => void;
-  reassignTask: (id: string, assigneeId: string, reason: TransferReasonValue) => void;
-  bookDemo: (id: string, slot: DemoSlot, result: "confirmed" | "timeout") => void;
+  reassignTask: (
+    id: string,
+    assigneeId: string,
+    reason: TransferReasonValue,
+  ) => void;
+  bookDemo: (id: string, slot: DemoSlot, intent: "confirm" | "hold") => void;
   reconcileBooking: (id: string) => void;
 }
 
 export function useWorkspaceActions(
   version: number,
-  run: (command: Action) => void,
+  run: (command: EnquiryAction) => void,
 ): WorkspaceActions {
   return useMemo(
     () => ({
@@ -45,10 +52,10 @@ export function useWorkspaceActions(
           reason: parsed.data.reason,
         });
       },
-      bookDemo: (id, slot, result) => {
+      bookDemo: (id, slot, intent) => {
         const parsedSlot = BookingSlotSchema.safeParse(slot);
         if (!parsedSlot.success) return;
-        run({ type: "book", version, id, slot: parsedSlot.data, result });
+        run({ type: "book", version, id, slot: parsedSlot.data, intent });
       },
       reconcileBooking: (id) => run({ type: "reconcile", version, id }),
     }),

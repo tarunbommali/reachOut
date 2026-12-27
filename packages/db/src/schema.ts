@@ -1,77 +1,6 @@
-import type { Generated, Kysely, Transaction } from "kysely";
-import type {
-  BusinessState,
-  Person,
-  MockAttempt,
-  StopRecord,
-} from "@reachout/domain";
-import type { Receipt } from "@reachout/contracts";
+import type { Generated, Kysely } from "kysely";
 
-export type Identity = {
-  business_id: string;
-  actor_id: string;
-  request_key: string;
-};
-export type RecordResult = { fingerprint: string; receipt: Receipt };
-type Scope = { business_id: string };
-type ContactKey = Scope & { contact_id: string };
-export type Header = Omit<
-  BusinessState,
-  "contacts" | "stops" | "attempts" | "holds" | "recovery"
->;
-type Profile = Pick<
-  Person,
-  "name" | "language" | "owner" | "assignedTo" | "note" | "transfers"
->;
-type Details = Omit<
-  NonNullable<Person["enquiry"]>,
-  "source" | "id" | "originalOwner" | "offer"
->;
 export type Schema = {
-  simulation_control: { id: number; environment: string };
-  simulation_workspaces: Scope & { snapshot: Header };
-  phone_numbers: Scope & { phone_id: string; masked_number: string };
-  contacts: ContactKey & { position: number; profile: Profile };
-  contact_phones: ContactKey & { phone_id: string };
-  enquiries: ContactKey & {
-    enquiry_id: string;
-    source: "manual" | "csv" | "fixture";
-    original_owner: string;
-    offer: string;
-    details: Details | null;
-  };
-  callbacks: ContactKey & {
-    revision: number;
-    status: Person["status"];
-    due: string | null;
-    review_due: string | null;
-    objectives: Person["purposes"];
-    booking: Person["booking"];
-    slot: Person["slot"];
-  };
-  suppressions: Scope & { phone_id: string };
-  stop_audit: Scope & {
-    phone_id: string;
-    operation_id: string;
-    source: StopRecord["source"];
-    actor_ref: string | null;
-    authority: string | null;
-    occurred_at: string | null;
-    recovered_at: string | null;
-  };
-  mock_attempts: ContactKey & {
-    attempt_id: string;
-    phone_id: string;
-    revision: number;
-    generation: number;
-    phase: MockAttempt["phase"];
-  };
-  simulation_receipts: Identity & RecordResult;
-  simulation_outbox: Identity & {
-    id: Generated<number>;
-    kind: "simulation.recorded";
-    processed_at: Generated<Date | null>;
-  };
   businesses: {
     id: string;
     name: string;
@@ -89,6 +18,7 @@ export type Schema = {
     created_at: Generated<Date>;
   };
   memberships: {
+    review_only?: boolean;
     id: string;
     business_id: string;
     user_id: string;
@@ -133,21 +63,4 @@ export type Schema = {
     created_at: Generated<Date>;
   };
 };
-type View<
-  T extends keyof Schema,
-  Methods extends keyof Transaction<Schema>,
-> = Pick<Transaction<Pick<Schema, T>>, Methods>;
-export type LeadsTx = View<
-  | "phone_numbers"
-  | "contacts"
-  | "contact_phones"
-  | "enquiries"
-  | "suppressions",
-  "insertInto" | "updateTable"
-> & { removeContacts: (business: string, ids: string[]) => Promise<void> };
-export type SchedulingTx = View<
-  "callbacks" | "mock_attempts",
-  "insertInto" | "updateTable"
->;
-export type EvidenceTx = View<"stop_audit" | "simulation_outbox", "insertInto">;
 export type AuthDb = Kysely<Schema>;

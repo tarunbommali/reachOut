@@ -8,9 +8,6 @@
       "path": "packages/domain"
     },
     {
-      "path": "packages/fixtures"
-    },
-    {
       "path": "packages/db"
     },
     {

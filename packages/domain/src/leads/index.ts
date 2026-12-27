@@ -48,5 +48,5 @@ export function stopSales(contacts: Person[], phoneId: string) {
     person.stopped = true;
     if (person.status === "open") person.status = "stopped";
   }
-  return "Simulation only. Sales calls blocked for this number across the business.";
+  return "Sales calls blocked for this number across the business.";
 }

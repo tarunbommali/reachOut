@@ -101,7 +101,7 @@ function seal(value: string) {
 function anchor(p: Person) {
   return {
     at: p.enquiry?.createdAt ?? null,
-    id: p.enquiry?.id ?? "fixture-" + p.id,
+    id: p.enquiry?.id ?? "contact-" + p.id,
   };
 }
 function compare(a: Person, b: Person) {
@@ -176,7 +176,7 @@ function timeline(
     more: (transferCount ?? p.transfers?.length ?? 0) + extra > offset + 50,
   };
 }
-export function pipeline(store: Store, fixtures: Member[]) {
+export function pipeline(store: Store, directory: Member[]) {
   async function load(scope: LeadScope) {
     const id = businessOf(scope.actor);
     const slice = await store.readLeads!(id, scope);
@@ -276,7 +276,7 @@ export function pipeline(store: Store, fixtures: Member[]) {
   ): Promise<Workspace> {
     const { state, transferCount } = await load({ actor, detail, eventPage });
     const manage = canManage(actor);
-    const staff = roster(state, fixtures);
+    const staff = roster(state, directory);
     const view: Workspace = {
       version: state.version,
       account: Account.parse(actor),

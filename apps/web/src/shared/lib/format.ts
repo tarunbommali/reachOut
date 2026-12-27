@@ -12,11 +12,18 @@ export function formatIstDateTime(iso: string): string {
 }
 
 export function formatIstInstant(iso: string): string {
+  return formatCallbackInstant(iso);
+}
+
+export function formatCallbackInstant(
+  iso: string,
+  timeZone = "Asia/Kolkata",
+): string {
   return `${new Date(iso).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
+    timeZone,
     dateStyle: "medium",
     timeStyle: "short",
-  })} IST`;
+  })} ${timeZone === "Asia/Kolkata" ? "IST" : timeZone}`;
 }
 
 export function getInitials(name: string): string {

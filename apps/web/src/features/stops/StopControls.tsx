@@ -103,14 +103,14 @@ export function StopProvider({
     let state: Op["state"] = "unknown";
     try {
       if (lookup) {
-        const saved = await api.stopStatus(token, request.command, request.key);
+        const saved = await api.stopStatus(request.command, request.key);
         state =
           saved === "confirmed" || saved === "pending" || saved === "absent"
             ? saved
             : "unconfirmed";
       } else
         state =
-          (await api.change(token, request.command, request.key)).stopState ??
+          (await api.change(request.command, request.key)).stopState ??
           "unconfirmed";
     } catch (error) {
       if (
@@ -165,7 +165,7 @@ export function StopProvider({
             <h2 tabIndex={-1} ref={heading}>
               {business} · {person.number}
             </h2>
-            <p>Simulation only. {copy[op.state]}</p>
+            <p>{copy[op.state]}</p>
             {op.state === "absent" && (
               <Button onClick={() => void run(op)}>Retry stop</Button>
             )}

@@ -9,7 +9,7 @@ billing/ @tarunbommali
 billing.* @tarunbommali
 
 # Database changes
-/packages/db/migrations/ @tarunbommali
-/packages/db/src/migrate.ts @tarunbommali
-/packages/db/src/migrations.ts @tarunbommali
+/packages/db/schema.sql @tarunbommali
+/packages/db/src/init.ts @tarunbommali
+/packages/db/src/setup.ts @tarunbommali
 /.github/CODEOWNERS @tarunbommali

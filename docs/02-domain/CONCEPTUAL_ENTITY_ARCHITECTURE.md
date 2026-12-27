@@ -1,5 +1,9 @@
 # reachOut · Conceptual entity architecture
 
+These are domain concepts and lifecycle rules. They do not require a separate SQL table for every entity. Compare [installed relationships](../04-engineering/DATABASE_DESIGN.md#installed-schema) and [package decisions](../04-engineering/DATABASE_DESIGN.md#storage-decisions-by-package) before choosing how to store a fact. Keep conceptual entity and business-rule numbers as references under the [product ID](../../FEATURE_LIST.md) and [case ID](../06-planning/MANUAL_TESTING.md#acceptance-cases).
+
+For the [first chat workflow](../04-engineering/API_SPECIFICATIONS.md#first-chat-workflow), follow the employee revision through the session, message, source grant, approved document version and citation. A confirmed tool receipt links a message to its business action. HTTP paths do not determine entity ownership. [Employee ownership](../04-engineering/DATABASE_DESIGN.md#employee-drafts-and-money) makes the signed-in business the owner of each employee. Membership grants access. An author ID preserves history only. Preserve a single owner for wallet transactions and keep supplier funding separate.
+
 **V1.2 · 23 December 2026 · Domain design for review**
 
 Use [Progress](../../PROGRESS.md#phases) to find the [feature](../../FEATURE_LIST.md) that first needs each record. Distinguish the person, the enquiry and each outstanding promise when reviewing shared phones, renewed interest or a changed callback.
@@ -8,7 +12,7 @@ Use [Progress](../../PROGRESS.md#phases) to find the [feature](../../FEATURE_LIS
 
 [98 concepts](#5-conceptual-entity-catalogue) · [Relationship contracts](#7-relationship-and-cardinality-specification) · [Ten walkthroughs](#11-scenario-replay-and-model-challenge) · [Decision and test trace](#12-traceability-to-all-confirmed-business-decisions)
 
-Use the [phase migration map](../04-engineering/DATABASE_DESIGN.md) for implementation. Add only the records, relationships and history needed by the current feature. In particular, keep customer identity, shared phone restrictions, enquiry objectives and calendar reservations separate. The catalogue includes future concepts.
+Use the [database design](../04-engineering/DATABASE_DESIGN.md) for implementation. Add only the records, relationships and history needed by the current feature. In particular, keep customer identity, shared phone restrictions, enquiry objectives and calendar reservations separate. The catalogue includes future concepts.
 
 This revision reconciles the detailed V1.0 model with the current decision register. Decision 22 limits an enquiry to one active callback and requires agreement to combine objectives. Decision 23 requires a staffed team and a named backup for pilot bookings. The host may be assigned later.
 
@@ -65,6 +69,8 @@ Multiplicity notation: 1 = exactly one; 0..1 = optional one; 0..* = zero or more
 | Acquisition / Pilot assignment / Contribution | Original source, experimental cohort, and actual human/AI actions. |
 
 ## 3. Bounded contexts and business ownership
+
+[Platform features](../../FEATURE_LIST.md#f18--platform-administration-and-finance) separate an identity from a platform grant and a business membership (F18.21–F18.22). An approved AI capability is distinct from a business connection or employee permission (F18.23–F18.27). A subscription, wallet and invoice describe different financial obligations (F18.28–F18.30). A health observation can lead to an incident with its own owner and recovery history (F18.31–F18.32).
 
 A context controls the truth shown in its ownership column; it consumes references or verified outcomes from other contexts. Context separation does not imply independent technical services.
 
@@ -143,9 +149,9 @@ Each entry describes identity, essential business facts, owner and permitted ope
 
 ### 5.1 Business and access (CTX-01)
 
-**Same identity across sign-in methods.** One user can have several memberships. Keep customer records and AI employees linked to the same business when upgrading authentication. An invited address, a verified identity and an active membership represent separate decisions. See the [Phase 1 access review](../../PROGRESS.md#authentication-and-rbac).
+**Same identity across sign-in methods.** One user can have several memberships. Keep customer records and AI employees linked to the same business when upgrading authentication. An invited address, a verified identity and an active membership represent separate decisions. See the [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today).
 
-An [email OTP attempt](../04-engineering/DATABASE_DESIGN.md#staff-sign-in-records) can reference a pending invitation before the user exists. Authenticator enrollment and recovery belong to the user. Keep these records separate from customer proof and calling permission.
+An [email OTP attempt](../04-engineering/DATABASE_DESIGN.md#saved-employee-configurations) can reference a pending invitation before the user exists. Authenticator enrollment and recovery belong to the user. Keep these records separate from customer proof and calling permission.
 
 Use the [user roles](../../FEATURE_LIST.md#user-roles) to distinguish a business membership from a platform grant. The caller may have neither. E05 records specific authority. A task assignment, reviewer flag or contact match cannot confer it. Keep privacy review, restoration and financial decisions independent.
 
@@ -327,9 +333,9 @@ E54 grants customer allowance, E56 protects customer units and E57 records their
 
 ### Admin decisions and history
 
-Use the [phase responsibilities](../../PROGRESS.md#admin-responsibilities-by-phase) to distinguish the grant for a platform rule from the membership that selects a business value. Record each decision separately. E75 policy revisions capture [platform limits and business choices](../05-operations/CONFIGURATION.md#who-controls-each-setting). E05 governs who may act and E70 records the decision. A lead source belongs to the business and gives E16 its stable source identity. A purpose label describes an objective. It cannot restore permission or change the proof required for a result. Keep original values and follow the [settings relationships](../04-engineering/DATABASE_DESIGN.md#48-admin-settings) when a choice is retired.
+Use the [phase responsibilities](../../FEATURE_LIST.md#platform-admin-by-phase) to distinguish the grant for a platform rule from the membership that selects a business value. Record each decision separately. E75 policy revisions capture [platform limits and business choices](../05-operations/CONFIGURATION.md#who-controls-each-setting). E05 governs who may act and E70 records the decision. A lead source belongs to the business and gives E16 its stable source identity. A purpose label describes an objective. It cannot restore permission or change the proof required for a result. Keep original values and follow the [settings relationships](../04-engineering/DATABASE_DESIGN.md#101-core-er-diagram) when a choice is retired.
 
-**Provider decisions.** Apply E05, E75 and E70 to [provider selection and changes](../../FEATURE_LIST.md#1819-provider-settings). Distinguish the supplier from its [verified account](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase) and the effective service choice. A choice records the environment, permitted business or platform scope, capabilities and dates. Preserve the original account for every submitted operation and external receipt, even after a change. A shared funding account can cover several dedicated numbers. Allocate its minimum once while keeping each business and call leg identifiable.
+**Provider decisions.** Apply E05, E75 and E70 to [provider selection and changes](../../FEATURE_LIST.md#f18--platform-administration-and-finance). Distinguish the supplier from its [verified account](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase) and the effective service choice. A choice records the environment, permitted business or platform scope, capabilities and dates. Preserve the original account for every submitted operation and external receipt, even after a change. A shared funding account can cover several dedicated numbers. Allocate its minimum once while keeping each business and call leg identifiable.
 
 ### 5.15 Configurable calling languages
 
@@ -342,7 +348,7 @@ Use the [phase responsibilities](../../PROGRESS.md#admin-responsibilities-by-pha
 | E89 R | Route language · Telephony | An E34 route uses an E88 release language with matching E87 evidence. Record the effective period and optional menu digit. |
 | E90 F | Session language · Conversation | Record each E18 session’s opening language and subsequent changes in order. Reference the actual E89 binding. Never rewrite the contact preference or the original reporting group from this alone. |
 
-A platform administrator makes a language selectable. A manager chooses it for a business. The assistant can speak it only after the route, voice, approved wording and tests agree. See the [language schema](../04-engineering/DATABASE_DESIGN.md#46-language-schema) for keys and examples.
+A platform administrator makes a language selectable. A manager chooses it for a business. The assistant can speak it only after the route, voice, approved wording and tests agree. See the [language schema](../04-engineering/DATABASE_DESIGN.md#101-core-er-diagram) for keys and examples.
 
 ### 5.16 AI employee hiring
 
@@ -367,13 +373,13 @@ The manager hires an assistant inside one business. The employee has a stable id
 
 Phase 2 keeps multiple employees per business, even in the same mode. Phases 3–4 link each chat to the draft, instructions and approved source versions. Phases 5–6 bind named tools to revocable business connections and the employee’s grants. Phases 7–8 separate short-lived context, verified summaries, action receipts and revision test results. Phase 9 adds language and voice evidence. Phase 10 binds an Inbound employee to a verified route, Instant to a source and Bulk to a campaign. Phase 11 shares business funds. Phase 12 attributes results to the version used.
 
-See the [employee diagram](#g--ai-employee-and-call-history) and [database design](../04-engineering/DATABASE_DESIGN.md#49-ai-employee-hiring).
+See the [employee diagram](#g--ai-employee-and-call-history) and [database design](../04-engineering/DATABASE_DESIGN.md#saved-employee-configurations).
 
 The catalogue includes 98 concepts. E91–E98 describe the proposed hiring design. The six managed telephony additions are proposals. A concept can be embedded in its owner without a separate storage object. Keep simpler child values/facts embedded conceptually within their owner where independent identity is unnecessary. Human operations, eligibility and commitment cannot be collapsed merely to reduce the count.
 
 ### Business knowledge relationships
 
-**Phase 4 · F05E · Proposed.** These are the parts of the E17 knowledge release used by E91 employees and E18 conversations. The [seven stages](../../PROGRESS.md#phase-4-rag-subtasks) reuse those concepts. Stage 1 separates source versions from employee revisions. Stages 2 and 3 link passages to citations. Stage 4 tracks changed imports and Stage 5 links compatible embeddings. Stage 6 combines results by passage ID. Measure quality and cost throughout for Stage 7. The [storage design](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) defines keys and indexes. A knowledge source is distinct from a lead acquisition source.
+**Phase 4 · F07.2 · Proposed.** These are the parts of the E17 knowledge release used by E91 employees and E18 conversations. The [seven stages](../../FEATURE_LIST.md#72-business-knowledge) reuse those concepts. Stage 1 separates source versions from employee revisions. Stages 2 and 3 link passages to citations. Stage 4 tracks changed imports and Stage 5 links compatible embeddings. Stage 6 combines results by passage ID. Measure quality and cost throughout for Stage 7. The [storage design](../04-engineering/DATABASE_DESIGN.md#phase-4-knowledge-storage) defines keys and indexes. A knowledge source is distinct from a lead acquisition source.
 
 ```mermaid
 erDiagram
@@ -529,7 +535,7 @@ The parent-to-child count and child-to-parent count are stated independently. Th
 | Appointment → Attendance Assessment | 0..\* | 1 | One current effective outcome, correction history |
 | Appointment → Commitment Resolution | 0..\* objective resolution facts | 0..1 appointment evidence per fact | Proposed V1 baseline: appointment may satisfy objectives in at most one callback; one callback may use one resolving appointment plus other evidence. Do not enforce as final until BD07/BD08 reviewed. |
 | Causal subject/revision → Operational Task | 0..\* | 1 typed causal subject | ≤1 open task per business/subject/reason/revision |
-| Operational Task → Task Assignment | 0..\* | 1 | Normally exactly 1 current owner when assigned; 0 only visible coverage exception |
+| Operational Task → Task Assignment | 0..\* | 1 | One current assignee under normal coverage. [WP02](../04-engineering/DATABASE_DESIGN.md#installed-schema) permits zero during visible emergency recovery. Entry and exit preserve the deadline and history. |
 | Membership → Task Assignment | 0..\* | 1 | Active scope required |
 | Incident → Operational Task | 0..\* | 0..1 incident parent | Task may originate directly from customer request without incident |
 | Interaction/outcome → Quality Review | 0..\* | 1 review subject | Restricted reviewer and correction evidence |

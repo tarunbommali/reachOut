@@ -1,6 +1,8 @@
 # reachOut
 ## Product Requirements Document
 
+Use the [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts) to trace each feature to its owner and expected outcome. The [registered API](../04-engineering/API_SPECIFICATIONS.md#registered-routes) shows current availability. Text approval, voice evidence and paid traffic remain separate decisions. The [backend review](../../PROGRESS.md#phases) identifies what each phase still needs. A fresh owner [recovered the saved employee after restart](../06-planning/PROJECT_STATUS.md#employee-build-evidence) on standalone PostgreSQL. Still verify a real follow-up, a cited answer and one confirmed action before speech.
+
 **Version:** V1  
 **Status:** Proposed for implementation planning · Live pilot and pricing pending approval  
 **Product Type:** Responsive web application and AI phone assistant  
@@ -8,7 +10,7 @@
 
 ---
 
-**Implementation status.** [Phase 1](../../PROGRESS.md#phase-1-build) supports password login, membership checks and direct staff creation. The signed-in Leads and Tasks screens are placeholders. F04 remains open. [Phase 2](../../PROGRESS.md#phase-2-build) now saves employee settings by business. The remaining acceptance criteria describe the intended product, including live calling and payments. [Phases 3–8](../../FEATURE_LIST.md#employee-journey-by-phase) establish one tested text agent. Reuse it in Phases 9–10 for speech and telephony. Gate paid traffic on Phase 11 controls. Measure production outcomes in Phase 12.
+**Implementation status.** Check [the feature register](../../FEATURE_LIST.md#master-feature-index) for the scope of authenticated callbacks, direct member creation and employee drafts. [Progress](../../PROGRESS.md) tracks outstanding approvals.
 
 # 1. Product Overview
 
@@ -32,7 +34,7 @@ Now imagine you also asked someone to explain the course fee. You still expect t
 
 > **A customer should be able to continue a conversation in either language without starting again.**
 
-The first pilot focuses on one business, one offer and one shared demo calendar. Follow the [twelve phases](../../PROGRESS.md#phases) and [completion checks](../../PROGRESS.md#when-a-feature-is-complete). The [V1 stage matrix](V1_SCOPE.md#stage-matrix) defines what may run in isolated tests, in an approved business pilot and in paid service.
+The first pilot focuses on one business, one offer and one shared demo calendar. Follow the [twelve phases](../../PROGRESS.md#phases) and [completion checks](../../PROGRESS.md#manual-test-results). The [V1 stage matrix](V1_SCOPE.md#stage-matrix) defines what may run in isolated tests, in an approved business pilot and in paid service.
 
 ---
 
@@ -78,7 +80,7 @@ Platform Admin onboards businesses. Platform Operations investigates service pro
 
 # 4. User Types
 
-See the [user roles](../../FEATURE_LIST.md#user-roles) and [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase). Business Admin groups Business Owner and Manager. The owner needs explicit authority to work with customer records. Task ownership alone gives no administrative rights.
+See the [user roles](../../FEATURE_LIST.md#user-roles) and [role permissions by phase](../../FEATURE_LIST.md#separate-permissions-by-phase). Business Admin groups Business Owner and Manager. The owner needs explicit authority to work with customer records. Task ownership alone gives no administrative rights.
 
 ## 4.1 Business Owner
 
@@ -288,9 +290,9 @@ A manager or owner chooses **AI employees → Hire an employee**. Start with the
 
 **Employee acceptance order.** Each version needs a recorded [text evaluation](../06-planning/MANUAL_TESTING.md#chat-acceptance) with grounded answers and confirmed tool results. Repeat after material changes. Voice and phone behavior require separate evidence. Keep test usage out of paid customer totals.
 
-**First complete enquiry.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking. A failed lead update must be visible without creating a second event.
+**First complete enquiry.** Follow the [chat tasks](../../FEATURE_LIST.md#chat-ready-employee). The learner asks about a course, refers to it in a follow-up and corrects the requested time. The employee cites the course policy, checks the current fee and available slots, confirms the corrected choice and reports one verified booking.
 
-**F05E acceptance.** Use the [seven stages and 17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks). Check shared access in Stage 1 and a cited FAQ answer in Stage 3. Repeat with imported documents in Stage 4. A business can add one course guide, restrict it by audience and authorize two employees. Revoking the first grant must leave the second intact. Withdrawing the guide must exclude it for both, even in ongoing conversations. Require a matching citation for supported claims and staff help for disputed answers.
+**F07.2 acceptance.** Use the [seven stages and 17 subtasks](../../FEATURE_LIST.md#72-business-knowledge). Check shared access in Stage 1 and a cited FAQ answer in Stage 3. Repeat with imported documents in Stage 4. A business can add one course guide, restrict it by audience and authorize two employees. Revoking the first grant must leave the second intact. Withdrawing the guide must exclude it for both, even in ongoing conversations. Require a matching citation for supported claims and staff help for disputed answers.
 
 [Hire an employee](../../FEATURE_LIST.md#create-and-assign-an-ai-employee) creates one identity with one mode. V1 supports Inbound, Instant and Bulk employees together. Match each to an approved number route, lead source or campaign respectively. A requested callback remains a separately authorized follow-up. Edits create revisions under the same employee. Keep past calls linked to the version used.
 
@@ -567,7 +569,7 @@ Keep the initial script for conversational continuity. Check current effective t
 
 # 9.11 Sign-in and Team Membership
 
-**Local build.** Keep email and password for isolated testing. Use the same account, memberships, records and permission checks when sign-in changes. The [Phase 1 access review](../../PROGRESS.md#authentication-and-rbac) records what is missing. Public signup and direct staff creation must give way to verified invitations before customer use.
+**Local build.** Keep email and password for isolated testing. Use the same account, memberships, records and permission checks when sign-in changes. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) records what is missing. Public signup and direct staff creation must give way to verified invitations before customer use.
 
 **Production requirement.** ReachOut verifies the invited or registered email address with a one-time password (OTP) sent through the configured provider, initially Resend. There is no password or public registration. ReachOut checks role-based access control (RBAC) on every request. Customers never use staff login.
 
@@ -577,7 +579,7 @@ Keep the initial script for conversational continuity. Check current effective t
 2. Enter the six-digit code within five minutes. Use it once. Limit failed attempts and requests. After a cooldown, sending a replacement cancels the old code. A delayed email cannot extend validity.
 3. Managers, Sales Representatives and Reviewers use the email code. Platform Admin, Platform Operations, Platform Finance and Business Owner must also pass multi-factor authentication (MFA) with an authenticator app.
 4. On first privileged access, pair the approved account with the app. Confirm setup with a valid time-based one-time password (TOTP). On later sign-ins, use a fresh app code after the email check. Never send app codes by email.
-5. Require both checks before opening any privileged workspace, including after a role change or business switch. A removed role stops working immediately. Check the [phase examples](../../PROGRESS.md#sign-in-checks-by-phase).
+5. Require both checks before opening any privileged workspace, including after a role change or business switch. A removed role stops working immediately. Check the [phase examples](../../FEATURE_LIST.md#sign-in-by-role).
 
 ## Lost authenticator
 
@@ -594,7 +596,7 @@ An existing user can join another business without losing their earlier membersh
 
 ## Removing Access
 
-Transfer outstanding work before planned removal and appoint a replacement before removing the last owner. For an emergency, revoke access immediately, route work to the backup and restrict an ownerless business pending verified recovery. Notify the affected user of role changes or revocation through Resend after the change is saved. Email failure never delays enforcement.
+Transfer outstanding work before planned removal and appoint a replacement before removing the last owner. For an emergency, revoke access immediately, route work to an eligible backup or the Owner recovery queue, preserve the deadline and restrict an ownerless business pending verified recovery. Notify the affected user of role changes or revocation through Resend after the change is saved. Email failure never delays enforcement.
 
 ---
 
@@ -750,6 +752,8 @@ Retain original acquisition and pilot assignment after a handoff. Show AI and hu
 
 # 9.20 Platform Administration
 
+The [32 platform features](../../FEATURE_LIST.md#f18--platform-administration-and-finance) share this console. In Phase 1 an authorized administrator can manage global identities (F18.21) and platform permissions (F18.22) separately from a business roster. Operations monitors health and incidents (F18.31–F18.32), adding phone routes in Phase 10. A service summary never grants access to customer records.
+
 ## Provider settings
 
 Use **Platform Admin → Providers** for the [services by phase](../../FEATURE_LIST.md#providers-by-phase). Select a supported provider and masked account for the environment. Apply a business-specific connection only where permitted. Operations verifies connections and Finance checks the commercial evidence. Business admins can see their readiness and choose allowed options.
@@ -758,7 +762,9 @@ Show current and proposed choices, affected work, approval, last check and reaso
 
 ## Platform limits
 
-Use the [Platform Admin feature list](../../FEATURE_LIST.md#platform-admin-by-phase) and [phase handoffs](../../PROGRESS.md#admin-responsibilities-by-phase). Platform Admin controls approved language, intake, voice, handoff, messaging, callback, measurement and alert policies. Operations verifies live connections and payment accounts. Finance applies approved commercial terms and reconciles provider evidence. Neither specialist grant follows automatically from platform access.
+In Phases 3–6, configure text models (F18.23), knowledge limits (F18.24), tools (F18.25) and connectors including MCP (F18.26) separately. Test these together in chat before approving voices (F18.27) in Phase 9. F18.10 checks the selected combination at use. Each business must still grant access to its sources and actions.
+
+Use the [Platform Admin feature list](../../FEATURE_LIST.md#platform-admin-by-phase) and [phase handoffs](../../FEATURE_LIST.md#platform-admin-by-phase). Platform Admin controls approved language, intake, voice, handoff, messaging, callback, measurement and alert policies. Operations verifies live connections and payment accounts. Finance applies approved commercial terms and reconciles provider evidence. Neither specialist grant follows automatically from platform access.
 
 Under **Platform admin → Limits**, an authorized administrator manages invitation lifetime, CSV size, row count and preview expiry within approved capacity. Show units, current and proposed values, effective date and affected work. Do not extend existing invitations or expired previews. Check route, retry, transfer and spending limits with their own approvals. Use the [settings by phase](../05-operations/CONFIGURATION.md#who-controls-each-setting) for owners and restrictions.
 
@@ -792,7 +798,7 @@ Finance monitors supplier validity and available funds separately from customer 
 
 ## Subscriptions and Payments
 
-Show accepted terms, effective dates, features, payment attempts and provider refund status. Limit reconciliation to authorized finance staff. Display relevant audit history inline.
+In Phase 11 show accepted terms and effective dates under Subscriptions (F18.28), balances and reservations under Wallets (F18.29) and itemized charges under Invoices (F18.30). Show plan features, payment attempts and provider refund status. Limit reconciliation to authorized finance staff. Display relevant audit history inline.
 
 A platform operator can investigate service health without opening a customer's call history.
 
@@ -928,7 +934,7 @@ Explain why a feature is unavailable and who can resolve it. A plan grant cannot
 
 ## Business Workspace
 
-The [required workspace flow](../../FEATURE_LIST.md#required-workspace-flow) starts with number and billing readiness, then assistant setup and assignment. Offer Incoming calls, Requested callbacks, Instant leads and Campaigns as separate choices when approved. Every path must let authorized staff reach the right lead, conversation, performance record and next action. Follow the [phase checks](../../PROGRESS.md#workspace-flow-checks) for release boundaries.
+The [required workspace flow](../../FEATURE_LIST.md#required-workspace-flow) starts with number and billing readiness, then assistant setup and assignment. Offer Incoming calls, Requested callbacks, Instant leads and Campaigns as separate choices when approved. Every path must let authorized staff reach the right lead, conversation, performance record and next action. Follow the [phase checks](../../FEATURE_LIST.md#required-workspace-flow) for release boundaries.
 
 | Destination | First action |
 |---|---|
@@ -944,11 +950,11 @@ The [required workspace flow](../../FEATURE_LIST.md#required-workspace-flow) sta
 
 ## Platform Console
 
-**Overview** → **Businesses** → **Subscriptions** → **Payments**
+**Overview** → **Businesses** → **Access and settings** → **AI capabilities** → **Operations** → **Subscriptions and payments**
 
 Group platform settings under the relevant console area. Keep language, intake and service limits separate from a business’s own Settings. Show connection and finance controls only with their respective permissions.
 
-Keep the platform menu separate. The [navigation map](../03-design/UX_DESIGN.md) defines routes. The [Stitch screen reference](../03-design/STITCH_SCREENS.md) maps the existing desktop, mobile and exception states to the [design prompts](../03-design/STITCH_GEMINI_MASTER.md).
+Keep the platform menu separate. The [navigation map](../03-design/UX_DESIGN.md) defines routes, responsive layouts and exception states.
 
 ---
 
@@ -979,7 +985,7 @@ One person can belong to several business teams. A customer needs no staff membe
 
 A business phone carries its own restrictions across associated contacts. A callback belongs to the enquiry. A demo uses the shared calendar. One demo can resolve the matching purpose without closing every other request.
 
-An inbound public call can exist without an identified customer. A submitted attempt can remain uncertain even after its callback closes. The [conceptual entity architecture](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) defines ownership, history and cardinality. See the [database design](../04-engineering/DATABASE_DESIGN.md) and [API contracts](../04-engineering/API_DESIGN.md) for implementation details.
+An inbound public call can exist without an identified customer. A submitted attempt can remain uncertain even after its callback closes. The [conceptual entity architecture](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) defines ownership, history and cardinality. See the [database design](../04-engineering/DATABASE_DESIGN.md) and [API contracts](../04-engineering/API_SPECIFICATIONS.md) for implementation details.
 
 ---
 
@@ -1114,7 +1120,7 @@ Review the [service scorecard](../05-operations/SERVICE_QUALITY.md) for sampling
 
 # 16. Product Release Strategy
 
-Use the [feature list](../../FEATURE_LIST.md) for individual capabilities. Follow the Scope links in [Roadmap and progress](../../PROGRESS.md#phases) for their delivery order, checks and status. Delivery phases decide what to build next. Release stages decide which people, data, routes and payments may be used.
+Use the [feature list](../../FEATURE_LIST.md) for individual capabilities. Follow [package order](../../PROGRESS.md#work-packages-in-build-order) and [acceptance cases](../06-planning/MANUAL_TESTING.md#acceptance-cases). The register owns status. The work package sets the next task. Phases describe related capabilities. Release stages decide which people, data, routes and payments may be used.
 
 ## Stage A · Controlled Validation
 

@@ -1,6 +1,6 @@
 # reachOut · Original implementation plan
 
-> **Historical reference only.** [V1 scope](../01-product/V1_SCOPE.md) supersedes this source for live first contact, tenant design, estimates and screen selection. Use the [current review brief](../03-design/STITCH_GEMINI_MASTER.md) for design work. Do not execute archived instructions.
+> **Historical reference only.** [V1 scope](../01-product/V1_SCOPE.md) supersedes this source for live first contact, tenant design, estimates and screen selection. Use the [UI/UX specification](../03-design/UX_DESIGN.md) for design work. Do not execute archived instructions.
 
 > **Scope update.** This document records the original single-business calling pilot. [Current requirements](../01-product/PRD.md) add multi-business platform administration and subscription billing. See [updated relationships](../04-engineering/DATABASE_DESIGN.md) and [release checks](../06-planning/PROJECT_STATUS.md). The original estimates exclude that work.
 

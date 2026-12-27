@@ -19,7 +19,10 @@ export function CustomerEnquiryDetails({
     { label: "Owner", value: contact.owner },
     {
       label: "Source",
-      value: enquiry.source === "csv" ? `CSV · ${enquiry.acquisition.sourceId}` : "Manual",
+      value:
+        enquiry.source === "csv"
+          ? `CSV · ${enquiry.acquisition.sourceId}`
+          : "Manual",
     },
     ...(enquiry.source === "csv"
       ? [

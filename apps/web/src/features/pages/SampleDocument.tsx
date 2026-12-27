@@ -59,10 +59,10 @@ export function SampleDocument({ business }: { business: string }) {
             <b>₹2,499</b>
           </Row>
           <Row className="ui-divider-row">
-            <strong>{receipt ? "Simulated payment" : "Invoice total"}</strong>
+            <strong>{receipt ? "Example payment" : "Invoice total"}</strong>
             <strong>₹2,499</strong>
           </Row>
-          <p>Simulation only. No money was collected.</p>
+          <p>Sample only. No money was collected.</p>
         </article>
       </Stack>
     </Panel>

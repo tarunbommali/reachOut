@@ -121,6 +121,7 @@ export const EmployeeChatResponse = z.strictObject({
 });
 export type EmployeeChatResponse = z.infer<typeof EmployeeChatResponse>;
 
+// Read old IDs for existing drafts only. NewEmployee requires a UUID.
 export const EmployeeId = z.union([z.uuid(), z.literal("farhan")]);
 export const EmployeeRecord = z
   .strictObject({
@@ -220,7 +221,6 @@ const openings = {
 };
 export function createEmployee(id: string, hire: Hire): Employee {
   const { name, role, mode, language, brief, natural } = hire;
-  const example = id === "farhan";
   return {
     id,
     revision: 1,
@@ -232,7 +232,7 @@ export function createEmployee(id: string, hire: Hire): Employee {
     natural,
     enabled: false,
     archived: false,
-    languages: example ? ["Telugu", "Hindi"] : [],
+    languages: [],
     voice: defaultVoices[language as keyof typeof defaultVoices] ?? "P09",
     afterHours: "Create a staff task",
     audience: "",
@@ -259,7 +259,7 @@ export function createEmployee(id: string, hire: Hire): Employee {
     knowledge: [],
     actions: [],
     outcomes: ["Qualified", "No response", "Pending callback"],
-    fields: example ? ["Reason for delay"] : [],
+    fields: [],
     hotRule: "",
     recording: false,
     duration: 5,
@@ -270,12 +270,3 @@ export function createEmployee(id: string, hire: Hire): Employee {
     connectors: [],
   };
 }
-export const initialEmployee = createEmployee("farhan", {
-  name: "Farhan",
-  role: "Accounts Recovery Agent",
-  mode: "Instant",
-  language: "English",
-  natural: true,
-  brief:
-    "Ask one question at a time. Never request a password, PIN or OTP. Respect a request to stop immediately.",
-});

@@ -4,7 +4,7 @@ import type { Tone } from "../../shared/lib/contact";
 
 export interface MetricItem {
   title: string;
-  count: number;
+  count: number | "—";
   icon: LucideIcon;
   href: string;
   actionLabel: string;

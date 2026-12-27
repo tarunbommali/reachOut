@@ -1,10 +1,10 @@
+import { updateMembership } from "../operations.js";
+import { readSessionUser } from "../session.js";
 import { randomUUID } from "node:crypto";
 import {
   permissionsForRole,
   type AssignableStaffRole,
-  type AuthRole,
   type AuthUser,
-  type BusinessMemberRole,
   type StaffMemberView,
 } from "@reachout/contracts";
 import { Reject } from "@reachout/domain";
@@ -50,6 +50,7 @@ export interface CreateStaffParams {
 }
 
 export interface UpdateStaffParams {
+  successorId?: string;
   businessId: string;
   actorUserId: string;
   membershipId: string;
@@ -69,7 +70,11 @@ export interface AuditParams {
 export interface AuthRepo {
   createOwnerWithBusiness(params: CreateOwnerParams): Promise<AuthUser>;
   findUserByEmail(email: string): Promise<StoredUserRow | null>;
-  getUserContext(userId: string, businessId?: string | null): Promise<AuthUser | null>;
+  getUserContext(
+    userId: string,
+    businessId?: string | null,
+    familyId?: string,
+  ): Promise<AuthUser | null>;
   createSession(params: {
     userId: string;
     activeBusinessId: string | null;
@@ -77,7 +82,9 @@ export interface AuthRepo {
     familyId: string;
     expiresAt: Date;
   }): Promise<StoredSessionRow>;
-  findSessionByRefreshHash(refreshTokenHash: string): Promise<StoredSessionRow | null>;
+  findSessionByRefreshHash(
+    refreshTokenHash: string,
+  ): Promise<StoredSessionRow | null>;
   rotateSession(params: {
     oldSessionId: string;
     familyId: string;
@@ -97,14 +104,6 @@ export interface AuthRepo {
     passwordHash: string;
   }): Promise<AuthUser>;
   recordAudit(params: AuditParams): Promise<void>;
-}
-
-function resolveUserRole(
-  isPlatformAdmin: boolean,
-  membershipRole?: BusinessMemberRole,
-): AuthRole {
-  if (isPlatformAdmin) return "PLATFORM_ADMIN";
-  return membershipRole ?? "STAFF";
 }
 
 export function postgresAuth(pool: AuthPool): AuthRepo {
@@ -174,7 +173,9 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
               plan_code: "trial",
               status: "trialing",
               current_period_start: new Date(),
-              current_period_end: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+              current_period_end: new Date(
+                Date.now() + 14 * 24 * 60 * 60 * 1000,
+              ),
             })
             .execute();
 
@@ -230,85 +231,51 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
       });
     },
 
-    async getUserContext(userId, businessId) {
-      return pool.use(false, async (db) => {
-        const user = await db
-          .selectFrom("users")
-          .select(["id", "email", "name", "is_platform_admin", "status"])
-          .where("id", "=", userId)
-          .executeTakeFirst();
-        if (!user || user.status !== "active") return null;
-
-        if (user.is_platform_admin) {
-          return {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            role: "PLATFORM_ADMIN",
-            businessId: null,
-            businessName: null,
-            permissions: permissionsForRole("PLATFORM_ADMIN"),
-          };
-        }
-
-        let query = db
-          .selectFrom("memberships")
-          .innerJoin("businesses", "businesses.id", "memberships.business_id")
-          .select([
-            "memberships.business_id",
-            "memberships.role",
-            "businesses.name as business_name",
-            "businesses.status as business_status",
-          ])
-          .where("memberships.user_id", "=", userId)
-          .where("memberships.status", "=", "active")
-          .where("businesses.status", "=", "active");
-
-        if (businessId) {
-          query = query.where("memberships.business_id", "=", businessId);
-        }
-
-        const membership = await query.executeTakeFirst();
-        if (!membership) return null;
-
-        const role = resolveUserRole(false, membership.role);
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role,
-          businessId: membership.business_id,
-          businessName: membership.business_name,
-          permissions: permissionsForRole(role),
-        };
-      });
+    async getUserContext(userId, businessId, familyId) {
+      return pool.use(false, (db) =>
+        readSessionUser(db, userId, businessId, familyId),
+      );
     },
 
     async createSession(params) {
       const id = `ses_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      return pool.use(false, async (db) => {
-        await db
-          .insertInto("auth_sessions")
-          .values({
+      return pool.use(false, (db) =>
+        db.transaction().execute(async (tx) => {
+          if (params.activeBusinessId) {
+            const membership = await tx
+              .selectFrom("memberships")
+              .select("id")
+              .where("business_id", "=", params.activeBusinessId)
+              .where("user_id", "=", params.userId)
+              .where("status", "=", "active")
+              .forShare()
+              .executeTakeFirst();
+            if (!membership)
+              throw new Reject(403, "No active workspace membership found.");
+          }
+          await tx
+            .insertInto("auth_sessions")
+            .values({
+              id,
+              user_id: params.userId,
+              active_business_id: params.activeBusinessId,
+              refresh_token_hash: params.refreshTokenHash,
+              family_id: params.familyId,
+              expires_at: params.expiresAt,
+              revoked_at: null,
+            })
+            .execute();
+          return {
             id,
-            user_id: params.userId,
-            active_business_id: params.activeBusinessId,
-            refresh_token_hash: params.refreshTokenHash,
-            family_id: params.familyId,
-            expires_at: params.expiresAt,
-            revoked_at: null,
-          })
-          .execute();
-        return {
-          id,
-          userId: params.userId,
-          activeBusinessId: params.activeBusinessId,
-          refreshTokenHash: params.refreshTokenHash,
-          familyId: params.familyId,
-          expiresAt: params.expiresAt,
-          revokedAt: null,
-        };
-      });
+            userId: params.userId,
+            activeBusinessId: params.activeBusinessId,
+            refreshTokenHash: params.refreshTokenHash,
+            familyId: params.familyId,
+            expiresAt: params.expiresAt,
+            revokedAt: null,
+          };
+        }),
+      );
     },
 
     async findSessionByRefreshHash(refreshTokenHash) {
@@ -343,6 +310,16 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
       const newId = `ses_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
       return pool.use(false, (db) =>
         db.transaction().execute(async (tx) => {
+          // Serialize rotation with changes to the membership. A refresh
+          // that commits first must also be revoked by the transition.
+          if (params.activeBusinessId)
+            await tx
+              .selectFrom("memberships")
+              .select("id")
+              .where("business_id", "=", params.activeBusinessId)
+              .where("user_id", "=", params.userId)
+              .forShare()
+              .executeTakeFirst();
           const updated = await tx
             .updateTable("auth_sessions")
             .set({ revoked_at: new Date() })
@@ -413,6 +390,9 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
           .innerJoin("users", "users.id", "memberships.user_id")
           .select([
             "memberships.id as membership_id",
+            "memberships.review_only",
+            "users.status as user_status",
+            "users.is_platform_admin",
             "users.id as user_id",
             "users.name",
             "users.email",
@@ -425,11 +405,15 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
           .execute();
         return rows.map((r) => ({
           membershipId: r.membership_id,
+          reviewOnly: r.review_only || undefined,
           userId: r.user_id,
           name: r.name,
           email: r.email,
           role: r.role,
-          status: r.status,
+          status:
+            r.user_status === "active" && !r.is_platform_admin
+              ? r.status
+              : "deactivated",
           createdAt: new Date(r.created_at).toISOString(),
         }));
       });
@@ -466,7 +450,10 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
             .where("user_id", "=", user.id)
             .executeTakeFirst();
           if (existingMembership) {
-            throw new Reject(409, "This user already belongs to your business.");
+            throw new Reject(
+              409,
+              "This user already belongs to your business.",
+            );
           }
 
           const membershipId = `mem_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
@@ -510,6 +497,7 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
     async updateBusinessMember(params) {
       return pool.use(false, (db) =>
         db.transaction().execute(async (tx) => {
+          await updateMembership(tx, params);
           const current = await tx
             .selectFrom("memberships")
             .innerJoin("users", "users.id", "memberships.user_id")
@@ -529,20 +517,8 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
           if (!current) {
             throw new Reject(404, "Team member not found.");
           }
-          if (current.role === "OWNER") {
-            throw new Reject(403, "Owner role cannot be modified here.");
-          }
-
-          const nextRole = params.role ?? current.role;
-          const nextStatus = params.status ?? current.status;
-
-          await tx
-            .updateTable("memberships")
-            .set({ role: nextRole, status: nextStatus })
-            .where("business_id", "=", params.businessId)
-            .where("id", "=", params.membershipId)
-            .execute();
-
+          const nextRole = current.role,
+            nextStatus = current.status;
           await tx
             .insertInto("auth_audit_logs")
             .values({
@@ -581,7 +557,8 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
             .executeTakeFirst();
 
           const userId =
-            existing?.id ?? `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
+            existing?.id ??
+            `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
 
           if (existing) {
             await tx
@@ -649,288 +626,6 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
           })
           .execute(),
       );
-    },
-  };
-}
-
-export function memoryAuth(): AuthRepo {
-  const businesses = new Map<string, { id: string; name: string; status: "active" | "suspended" }>();
-  const users = new Map<string, StoredUserRow>();
-  const memberships = new Map<
-    string,
-    {
-      id: string;
-      businessId: string;
-      userId: string;
-      role: BusinessMemberRole;
-      status: "active" | "deactivated";
-      createdAt: string;
-    }
-  >();
-  const sessions = new Map<string, StoredSessionRow>();
-
-  return {
-    async createOwnerWithBusiness(params) {
-      for (const u of users.values()) {
-        if (u.email === params.email) {
-          throw new Reject(409, "An account with this email already exists.");
-        }
-      }
-      const businessId = `biz_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      const userId = `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      const membershipId = `mem_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-
-      businesses.set(businessId, { id: businessId, name: params.businessName, status: "active" });
-      users.set(userId, {
-        id: userId,
-        email: params.email,
-        name: params.name,
-        passwordHash: params.passwordHash,
-        isPlatformAdmin: false,
-        status: "active",
-      });
-      memberships.set(membershipId, {
-        id: membershipId,
-        businessId,
-        userId,
-        role: "OWNER",
-        status: "active",
-        createdAt: new Date().toISOString(),
-      });
-
-      return {
-        id: userId,
-        email: params.email,
-        name: params.name,
-        role: "OWNER",
-        businessId,
-        businessName: params.businessName,
-        permissions: permissionsForRole("OWNER"),
-      };
-    },
-
-    async findUserByEmail(email) {
-      for (const u of users.values()) {
-        if (u.email === email) return u;
-      }
-      return null;
-    },
-
-    async getUserContext(userId, businessId) {
-      const user = users.get(userId);
-      if (!user || user.status !== "active") return null;
-      if (user.isPlatformAdmin) {
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: "PLATFORM_ADMIN",
-          businessId: null,
-          businessName: null,
-          permissions: permissionsForRole("PLATFORM_ADMIN"),
-        };
-      }
-      for (const m of memberships.values()) {
-        if (
-          m.userId === userId &&
-          m.status === "active" &&
-          (!businessId || m.businessId === businessId)
-        ) {
-          const biz = businesses.get(m.businessId);
-          if (biz && biz.status === "active") {
-            return {
-              id: user.id,
-              email: user.email,
-              name: user.name,
-              role: m.role,
-              businessId: biz.id,
-              businessName: biz.name,
-              permissions: permissionsForRole(m.role),
-            };
-          }
-        }
-      }
-      return null;
-    },
-
-    async createSession(params) {
-      const row: StoredSessionRow = {
-        id: `ses_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
-        userId: params.userId,
-        activeBusinessId: params.activeBusinessId,
-        refreshTokenHash: params.refreshTokenHash,
-        familyId: params.familyId,
-        expiresAt: params.expiresAt,
-        revokedAt: null,
-      };
-      sessions.set(row.id, row);
-      return row;
-    },
-
-    async findSessionByRefreshHash(refreshTokenHash) {
-      for (const s of sessions.values()) {
-        if (s.refreshTokenHash === refreshTokenHash) return s;
-      }
-      return null;
-    },
-
-    async rotateSession(params) {
-      const old = sessions.get(params.oldSessionId);
-      if (!old || old.revokedAt !== null) {
-        for (const s of sessions.values()) {
-          if (s.familyId === params.familyId) s.revokedAt = new Date();
-        }
-        throw new Reject(401, "Session expired or reused. Sign in again.");
-      }
-      old.revokedAt = new Date();
-      const next: StoredSessionRow = {
-        id: `ses_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
-        userId: params.userId,
-        activeBusinessId: params.activeBusinessId,
-        refreshTokenHash: params.newRefreshTokenHash,
-        familyId: params.familyId,
-        expiresAt: params.expiresAt,
-        revokedAt: null,
-      };
-      sessions.set(next.id, next);
-      return next;
-    },
-
-    async revokeSessionByRefreshHash(refreshTokenHash) {
-      for (const s of sessions.values()) {
-        if (s.refreshTokenHash === refreshTokenHash && s.revokedAt === null) {
-          s.revokedAt = new Date();
-        }
-      }
-    },
-
-    async revokeSessionFamily(familyId) {
-      for (const s of sessions.values()) {
-        if (s.familyId === familyId && s.revokedAt === null) {
-          s.revokedAt = new Date();
-        }
-      }
-    },
-
-    async listBusinessMembers(businessId) {
-      const list: StaffMemberView[] = [];
-      for (const m of memberships.values()) {
-        if (m.businessId === businessId) {
-          const u = users.get(m.userId);
-          if (u) {
-            list.push({
-              membershipId: m.id,
-              userId: u.id,
-              name: u.name,
-              email: u.email,
-              role: m.role,
-              status: m.status,
-              createdAt: m.createdAt,
-            });
-          }
-        }
-      }
-      return list;
-    },
-
-    async createStaffMember(params) {
-      let existingUser: StoredUserRow | undefined;
-      for (const u of users.values()) {
-        if (u.email === params.email) existingUser = u;
-      }
-      const userId = existingUser?.id ?? `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      if (!existingUser) {
-        users.set(userId, {
-          id: userId,
-          email: params.email,
-          name: params.name,
-          passwordHash: params.passwordHash,
-          isPlatformAdmin: false,
-          status: "active",
-        });
-      }
-      for (const m of memberships.values()) {
-        if (m.businessId === params.businessId && m.userId === userId) {
-          throw new Reject(409, "This user already belongs to your business.");
-        }
-      }
-      const membershipId = `mem_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      const createdAt = new Date().toISOString();
-      memberships.set(membershipId, {
-        id: membershipId,
-        businessId: params.businessId,
-        userId,
-        role: params.role,
-        status: "active",
-        createdAt,
-      });
-      const user = users.get(userId)!;
-      return {
-        membershipId,
-        userId,
-        name: user.name,
-        email: user.email,
-        role: params.role,
-        status: "active",
-        createdAt,
-      };
-    },
-
-    async updateBusinessMember(params) {
-      const m = memberships.get(params.membershipId);
-      if (!m || m.businessId !== params.businessId) {
-        throw new Reject(404, "Team member not found.");
-      }
-      if (m.role === "OWNER") {
-        throw new Reject(403, "Owner role cannot be modified here.");
-      }
-      if (params.role) m.role = params.role;
-      if (params.status) m.status = params.status;
-      const u = users.get(m.userId)!;
-      return {
-        membershipId: m.id,
-        userId: u.id,
-        name: u.name,
-        email: u.email,
-        role: m.role,
-        status: m.status,
-        createdAt: m.createdAt,
-      };
-    },
-
-    async seedPlatformAdmin(params) {
-      const email = params.email.trim().toLowerCase();
-      const name = params.name?.trim() || "Platform Admin";
-      let existing: StoredUserRow | undefined;
-      for (const u of users.values()) {
-        if (u.email === email) {
-          existing = u;
-          break;
-        }
-      }
-      const userId =
-        existing?.id ?? `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-      users.set(userId, {
-        id: userId,
-        email,
-        name,
-        passwordHash: params.passwordHash,
-        isPlatformAdmin: true,
-        status: "active",
-      });
-      return {
-        id: userId,
-        email,
-        name,
-        role: "PLATFORM_ADMIN",
-        businessId: null,
-        businessName: null,
-        permissions: permissionsForRole("PLATFORM_ADMIN"),
-      };
-    },
-
-    async recordAudit() {
-      // In-memory audit no-op for unit tests without DB.
     },
   };
 }

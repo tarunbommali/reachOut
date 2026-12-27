@@ -31,11 +31,7 @@ export function EnquiryTimeline({
   async function older() {
     setStatus("busy");
     try {
-      const next = await api.directory(
-        token,
-        timeline.summary.id,
-        events.length / 50,
-      );
+      const next = await api.directory(timeline.summary.id, events.length / 50);
       if (next.version !== version || !next.timeline) {
         await reload();
         return;

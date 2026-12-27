@@ -6,11 +6,13 @@
 **Architecture Style:** Modular Monolith with a Separate Background Worker  
 **Application Type:** Multi-tenant Web Application and Managed Voice Service
 
-**Stage A implementation.** The local [React entry point](../../apps/web/src/app/main.tsx), [Fastify API](../../apps/api/src/server.ts), [separate worker](../../apps/worker/src/main.ts) and [Kysely store](../../packages/db/src/index.ts) implement a subset of this architecture. [F05](../06-planning/TEAM_ASSIGNMENTS.md#f05-acceptance-criteria) uses local recovery fixtures. Production identity, independently operated recovery infrastructure and provider integrations still require separate evidence.
+**Backend structure.** Follow the [folder hierarchy](REACHOUT_LLD.md#backend-folder-hierarchy) and [phase API](API_SPECIFICATIONS.md#package-contracts). The API streams interactive turns. The worker processes durable jobs through the same use cases and policy checks. Chat and speech share the revision, evidence and action receipts. The [registered routes](API_SPECIFICATIONS.md#registered-routes) show the current boundary. This is the target. The [current handler and worker](REACHOUT_LLD.md#current-implementation-gaps) provide rule-based chat and local receipt processing. Prove identity and one saved employee before model integration.
+
+**Stage A implementation.** The local [React entry point](../../apps/web/src/app/main.tsx), [Fastify API](../../apps/api/src/server.ts), [separate worker](../../apps/worker/src/main.ts) and [Kysely store](../../packages/db/src/index.ts) implement a subset of this architecture. [Stop recovery](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) uses local recovery fixtures. Production identity, independently operated recovery infrastructure and provider integrations still require separate evidence.
 
 ---
 
-**Current implementation.** [Phase 1](../../PROGRESS.md#phase-1-build) uses password sign-in. Team and AI Employees read the active business context. Leads and Tasks still need integration. [Phase 2](../../PROGRESS.md#phase-2-build) supports a browser → API → PostgreSQL path for employee settings and revisions. Local Test chat uses keyword matching. Saved connector preferences are not live connections. The provider and worker flows for calls and charges remain unverified.
+**Current implementation.** [Session access](../../FEATURE_LIST.md#phase-1-access-today) controls Team, AI Employees, Dashboard, Leads and Tasks. The [PostgreSQL repositories](DATABASE_DESIGN.md#saved-employee-configurations) share the session’s business and one warmed API pool. [Enquiry work](DATABASE_DESIGN.md#installed-schema) stores the lead pipeline, CSV reviews, local bookings, team changes and stop state. A separate journal preserves stop evidence by database instance. Uncertain results require reconciliation. Live dispatch remains disabled.
 
 # 1. Purpose
 
@@ -55,7 +57,7 @@ Use a known reply or staffed fallback when the model is unavailable. A customer 
 | Hard-to-explain errors | Follow one request ID across API, worker and provider. Capture step, version, timing, cost and outcome. Exclude names, numbers, full prompts, raw audio and secrets from routine logs. |
 | A model changes | Compare each revision on the same reviewed Telugu and Hindi examples. Include an expired fee, interruptions, language switching, refusal and failed booking. Check saved actions against expected results and have fluent reviewers check speech. Track response delay, cost per call and handoff failures by version. |
 
-Use one API, PostgreSQL and a worker initially. Apply the [deferred technology decisions](../../PROGRESS.md#shared-design-choices) before adding infrastructure. Start with a small set of approved facts. Add search infrastructure, more services or an autonomous agent only if measured failures justify the extra complexity. Use low-cost fixtures for repeated tests, then verify the actual route with approved test lines before customer rollout.
+Use one API, PostgreSQL and a worker initially. Apply the [deferred technology decisions](../../PROGRESS.md#phases) before adding infrastructure. Start with a small set of approved facts. Add search infrastructure, more services or an autonomous agent only if measured failures justify the extra complexity. Use low-cost fixtures for repeated tests, then verify the actual route with approved test lines before customer rollout.
 
 ### Design references
 
@@ -128,7 +130,7 @@ The [V1 stage matrix](../01-product/V1_SCOPE.md#stage-matrix) controls scope. Ea
 | Backend | Node.js LTS, Fastify | REST API and authenticated voice tools |
 | Contracts | Zod and OpenAPI 3.1 | Proposed validation source and generated client types |
 | Background work | Node.js worker and PostgreSQL jobs | Due work, reconciliation and reports |
-| Persistence | Managed PostgreSQL, Kysely, SQL migrations | Transactions, constraints and durable receipts |
+| Persistence | Managed PostgreSQL, Kysely, [schema.sql](../../packages/db/schema.sql) | Transactions, constraints and durable receipts |
 | Staff identity | ReachOut email OTP verification and authenticator app TOTP using otplib | Passwordless login and required MFA for privileged roles |
 | Staff email | [Resend](INTEGRATIONS.md#staff-email-through-resend) | Email OTPs, first-owner and staff invitations, access changes and recovery notices. ReachOut enforces access. |
 | Voice | Evaluate Sarvam Voice Agents first and compare Bolna | Compare identical bilingual scenarios and select one provider |
@@ -229,13 +231,13 @@ Application  → persist the receipt and outbox event, then commit
 
 Customers can ask public questions without creating accounts. The assistant identifies the business and discloses that it is an AI assistant. Private requests require verification.
 
-See [UX design](../03-design/UX_DESIGN.md) and [Stitch screen references](../03-design/STITCH_SCREENS.md).
+See [UX design](../03-design/UX_DESIGN.md).
 
 ---
 
 # 8. Staff Authentication
 
-**Upgrade path.** Use the [Phase 1 access review](../../PROGRESS.md#authentication-and-rbac) to distinguish the local password flow from the production sequence below. Preserve identity, memberships and authorization when replacing the credential check. Email delivery, identity verification, MFA and permission decisions are separate. A change of sender cannot alter membership.
+**Upgrade path.** Use the [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) to distinguish the local password flow from the production sequence below. Preserve identity, memberships and authorization when replacing the credential check. Email delivery, identity verification, MFA and permission decisions are separate. A change of sender cannot alter membership.
 
 [Phase 1](../../PROGRESS.md#phase-1) splits sign-in from permissions. Authentication establishes identity. Verify secure HTTP-only production sessions, protection against forged writes, login limits, logout, renewal and expiry. Role-based access control (RBAC) checks the selected business, role, record and permitted fields before each use, including replay.
 
@@ -261,7 +263,9 @@ A business needs at least one active owner before activation. Planned removal of
 
 # 9. Authorization and Tenant Isolation
 
-Use the [user roles](../../FEATURE_LIST.md#user-roles), [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) and [access rules](../02-domain/BUSINESS_RULES.md#role-permissions). Do not combine permissions from separate businesses.
+**Current callback access.** Both member routes apply the [same coverage rules](API_SPECIFICATIONS.md#enquiry-and-access-rules). One business transaction changes access, moves work and records the handoff. Old sessions stay revoked after reactivation. A shared phone can carry a stop across records without granting access to other enquiries. See [WP02 verification](../06-planning/PROJECT_STATUS.md#wp02-verification).
+
+Use the [user roles](../../FEATURE_LIST.md#user-roles), [role permissions by phase](../../FEATURE_LIST.md#separate-permissions-by-phase) and [access rules](../02-domain/BUSINESS_RULES.md#role-permissions). Do not combine permissions from separate businesses.
 
 | Actor | Authorized responsibility |
 |---|---|
@@ -321,7 +325,7 @@ Requested callback → Independent route and eligibility checks
 
 The API checks authority and records requests. The worker submits approved actions through a provider adapter and reconciles results. Manual provider configuration is acceptable until automation is verified. The same business rules govern both paths.
 
-Keep line assignment, customer identity, provider verification and subscription settlement independent. A line reassignment ends the old binding. Quarantine ambiguous traffic, including delayed callbacks from the previous assignment. See [provisioning contracts](API_DESIGN.md#13-assisted-number-provisioning) and [candidate providers](../05-operations/THIRD_PARTY_APPS.md#4-managed-telephony-evidence).
+Keep line assignment, customer identity, provider verification and subscription settlement independent. A line reassignment ends the old binding. Quarantine ambiguous traffic, including delayed callbacks from the previous assignment. See [provisioning contracts](API_SPECIFICATIONS.md#package-contracts) and [candidate providers](../05-operations/THIRD_PARTY_APPS.md#4-managed-telephony-evidence).
 
 ---
 
@@ -387,7 +391,7 @@ Two simultaneous inbound sessions hold the phone independently. Ending one canno
 
 # 15. Conversation language selection
 
-Resolve [available languages](DATABASE_DESIGN.md#46-language-schema) from the platform catalog, business defaults, route, provider evidence and reviewed release. Offer only ready choices. The initial menu uses **1** for Telugu, **2** for Hindi and **0** for staff. Reserve 0 when the menu changes. Answer a clear opening question directly when supported. Hold a callback for staff if the agreed language is no longer ready.
+Resolve [available languages](DATABASE_DESIGN.md#101-core-er-diagram) from the platform catalog, business defaults, route, provider evidence and reviewed release. Offer only ready choices. The initial menu uses **1** for Telugu, **2** for Hindi and **0** for staff. Reserve 0 when the menu changes. Answer a clear opening question directly when supported. Hold a callback for staff if the agreed language is no longer ready.
 
 - Recheck readiness for each switch. Append the selected language to the same session or offer human help. Preserve the selected slot and valid proof for the same speaker.
 - An English course name alone leaves the language unchanged.
@@ -413,7 +417,7 @@ Before verification retrieve public facts only. Afterwards retrieve only the rel
 
 ## Transcript guide
 
-The [chat tasks](../../PROGRESS.md#chat-readiness) use the supplied Namaste AI transcripts. Times below point to examples within the episodes. The course examples teach techniques. ReachOut still applies its own business permissions, approval rules and spending limits.
+The [chat tasks](../../FEATURE_LIST.md#chat-ready-employee) use the supplied Namaste AI transcripts. Times below point to examples within the episodes. The course examples teach techniques. ReachOut still applies its own business permissions, approval rules and spending limits.
 
 | Reference | Lesson | ReachOut task and check |
 |---|---|---|
@@ -429,7 +433,7 @@ The [chat tasks](../../PROGRESS.md#chat-readiness) use the supplied Namaste AI t
 
 ### Phase 4 retrieval experiment
 
-Follow the [seven stages and 17 subtasks](../../PROGRESS.md#phase-4-rag-subtasks) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The current matcher scans entries for substrings. Establish the PostgreSQL baseline in Stage 3, repeat after Stage 4 imports, then compare semantic and hybrid search in Stages 5 and 6. Collect evidence from Stage 1 and decide in Stage 7. The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
+Follow the [seven stages and 17 subtasks](../../FEATURE_LIST.md#72-business-knowledge) with the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage). The current matcher scans entries for substrings. Establish the PostgreSQL baseline in Stage 3, repeat after Stage 4 imports, then compare semantic and hybrid search in Stages 5 and 6. Collect evidence from Stage 1 and decide in Stage 7. The transcript examples inform the comparison. These starting values are tunable, with no measured production result yet.
 
 1. **Prepare.** Keep one FAQ pair intact. For long sections try 500 tokens with 75 tokens of overlap, then check boundary errors, repeated passages and cost. Store heading, page, language and version. Preserve table headings with their rows.
 2. **Baseline.** Try five permitted passages from PostgreSQL full-text search. Include exact course codes, paraphrases and mixed-language questions with known supporting passages. Compare fewer and more results. Return no answer when evidence is inadequate.
@@ -706,6 +710,10 @@ Report zero denominators as unavailable. Separate test activity, total appointme
 
 # 31. Platform Administration
 
+The [32 platform features](../../FEATURE_LIST.md#f18--platform-administration-and-finance) use separate grants. In Phase 1 distinguish identity management (F18.21), platform authority (F18.22) and business membership. Operations monitors health and owns incident recovery (F18.31–F18.32), including route isolation in Phase 10.
+
+Apply approved models, knowledge settings, tools and connectors in Phases 3–6. Verify chat before approving voices in Phase 9 (F18.23–F18.27). The availability check (F18.10) cannot replace a business grant. In Phase 11 Finance follows accepted terms, wallet history and invoices (F18.28–F18.30) through reconciliation.
+
 ```text
 Platform Admin creates pending business
                      ↓
@@ -823,9 +831,10 @@ apps/
 
 packages/
 ├── domain/       Business modules and application use cases
-├── db/           Transactions, migrations and scoped queries
-├── providers/    External adapters and verified observations
-└── fixtures/     Reviewed Telugu and Hindi scenarios
+├── db/           Transactions, schema and scoped queries
+└── providers/    External adapters and verified observations
+
+tests/fixtures/   Test-only business data and language examples
 ```
 
 The proposed layout supports one versioned backend release. The web application consumes generated types. Keep HTTP handlers thin.
@@ -834,7 +843,7 @@ The proposed layout supports one versioned backend release. The web application 
 /v1 request → Authenticate → Validate → Authorize → Use case → Receipt
 ```
 
-Validate the permitted fields, sizes, enums, expected revision and proposal reference. Use [API Design](API_DESIGN.md) to review the Zod and OpenAPI contract for each slice.
+Validate the permitted fields, sizes, enums, expected revision and proposal reference. Use [request validation](API_SPECIFICATIONS.md#session-and-write-rules) to review the Zod and OpenAPI contract for each slice.
 
 ---
 
@@ -859,7 +868,7 @@ An authorized replay returns the original immutable receipt. Read current status
 
 Use a single PostgreSQL primary per environment. Enforce tenant-scoped references and independent uniqueness constraints for active enquiries, active callbacks, attempt ordinals and unresolved phone occupancy.
 
-Follow the [rank 0–9 lock order](DATABASE_DESIGN.md#71-canonical-row-lock-order). Acquire affected rows in stable order, including both phones on a move. Use `FOR UPDATE SKIP LOCKED` only for queue claims.
+Follow the [rank 0–9 lock order](DATABASE_DESIGN.md#101-core-er-diagram). Acquire affected rows in stable order, including both phones on a move. Use `FOR UPDATE SKIP LOCKED` only for queue claims.
 
 Never skip a locked suppression, booking or entitlement check. Keep external requests outside transactions. The [conceptual architecture](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) describes business ownership separately from physical storage.
 
@@ -1118,7 +1127,7 @@ Independent of the application host
 
 Use Docker Compose for the application processes. Keep local, staging and production data, credentials, deployment identities, phone numbers, calendars, queues and gateway accounts separate.
 
-Before promotion run type checks, tests and additive migrations on disposable PostgreSQL. Preserve the previous application image and voice configuration. During rollback, halt dispatch, retain inbound fallback and reconcile pending operations before resuming.
+Before promotion run type checks, tests and repeat schema installation on disposable PostgreSQL. Rehearse data-preserving upgrades before changing any retained database. Preserve the previous application image and voice configuration. During rollback, halt dispatch, retain inbound fallback and reconcile pending operations before resuming.
 
 ---
 
@@ -1220,8 +1229,8 @@ These are acceptance criteria. The document records no deployment, provider test
 | What may V1 deliver? | [Product requirements](../01-product/PRD.md) and [V1 scope](../01-product/V1_SCOPE.md) |
 | Which decisions are confirmed? | [Business rules](../02-domain/BUSINESS_RULES.md#21-confirmed-decision-register) and [entity model](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) |
 | What belongs in each process? | [ADR 001](ADR_001_MODULAR_MONOLITH.md) and [integration boundaries](INTEGRATIONS.md) |
-| How should each slice persist and expose state? | [Database design](DATABASE_DESIGN.md) and [API design](API_DESIGN.md) |
-| What should staff see and callers hear? | [UX](../03-design/UX_DESIGN.md), [screens](../03-design/STITCH_SCREENS.md) and [scripts](../03-design/CALL_SCRIPTS.md) |
+| How should each slice persist and expose state? | [Database design](DATABASE_DESIGN.md) and [phase contracts](API_SPECIFICATIONS.md#package-contracts) |
+| What should staff see and callers hear? | [UX](../03-design/UX_DESIGN.md) and [scripts](../03-design/CALL_SCRIPTS.md) |
 | What must be demonstrated before release? | [Build readiness](../06-planning/BUILD_READINESS.md), [project status](../06-planning/PROJECT_STATUS.md) and [recovery runbook](../05-operations/RUNBOOK_RECOVERY.md) |
 
 ## Provider References for Validation

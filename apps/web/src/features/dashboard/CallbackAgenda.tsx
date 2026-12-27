@@ -6,10 +6,12 @@ import { Avatar } from "../../shared/ui/Display";
 import { Panel, Row } from "../../shared/ui/Layout";
 
 export function CallbackAgenda({
+  zoneLabel,
   contacts,
   selectedId,
   onSelect,
 }: {
+  zoneLabel: string;
   contacts: Contact[];
   selectedId: string | undefined;
   onSelect: (id: string) => void;
@@ -18,7 +20,7 @@ export function CallbackAgenda({
     <Panel flush>
       <Row className="ui-inset">
         <h2>Callback agenda</h2>
-        <span className="ui-quiet">Today · IST</span>
+        <span className="ui-quiet">Today · {zoneLabel}</span>
       </Row>
       {contacts.length === 0 && <p className="ui-inset">No callbacks due.</p>}
       {contacts.map((person) => (

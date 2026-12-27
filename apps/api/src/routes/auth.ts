@@ -96,10 +96,11 @@ export function registerAuthRoutes(
         passwordHash,
       });
 
+      const familyId = randomUUID();
       const refreshToken = generateOpaqueToken();
       const csrfToken = generateOpaqueToken();
       const accessToken = signAccessToken(
-        { sub: user.id, role: user.role, businessId: user.businessId },
+        { familyId, sub: user.id, role: user.role, businessId: user.businessId },
         options.tokenSecret,
       );
 
@@ -107,7 +108,7 @@ export function registerAuthRoutes(
         userId: user.id,
         activeBusinessId: user.businessId,
         refreshTokenHash: hashOpaqueToken(refreshToken),
-        familyId: randomUUID(),
+        familyId,
         expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
       });
 
@@ -137,10 +138,11 @@ export function registerAuthRoutes(
         throw new Reject(403, "No active workspace membership found.");
       }
 
+      const familyId = randomUUID();
       const refreshToken = generateOpaqueToken();
       const csrfToken = generateOpaqueToken();
       const accessToken = signAccessToken(
-        { sub: context.id, role: context.role, businessId: context.businessId },
+        { familyId, sub: context.id, role: context.role, businessId: context.businessId },
         options.tokenSecret,
       );
 
@@ -148,7 +150,7 @@ export function registerAuthRoutes(
         userId: context.id,
         activeBusinessId: context.businessId,
         refreshTokenHash: hashOpaqueToken(refreshToken),
-        familyId: randomUUID(),
+        familyId,
         expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
       });
 
@@ -194,6 +196,7 @@ export function registerAuthRoutes(
         throw new Reject(401, "Session is no longer active.");
       }
 
+      const familyId = session.familyId;
       const newRefreshToken = generateOpaqueToken();
       const csrfToken = generateOpaqueToken();
       await authRepo.rotateSession({
@@ -206,7 +209,7 @@ export function registerAuthRoutes(
       });
 
       const accessToken = signAccessToken(
-        { sub: context.id, role: context.role, businessId: context.businessId },
+        { familyId, sub: context.id, role: context.role, businessId: context.businessId },
         options.tokenSecret,
       );
       setSessionCookies(
@@ -303,6 +306,7 @@ export function registerAuthRoutes(
         businessId: req.authUser!.businessId!,
         actorUserId: req.authUser!.id,
         membershipId: req.params.membershipId,
+        successorId: req.body.successorId,
         role: req.body.role,
         status: req.body.status,
       }),

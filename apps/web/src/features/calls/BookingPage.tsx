@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Languages, UserRound } from "lucide-react";
-import { findContact, getContactStatus, isCallbackDue } from "../../shared/lib/contact";
+import {
+  findContact,
+  getContactStatus,
+  isCallbackDue,
+} from "../../shared/lib/contact";
 import { formatIstTime } from "../../shared/lib/format";
 import {
   useWorkspaceActions,
@@ -11,7 +15,6 @@ import { Button } from "../../shared/ui/Button";
 import {
   BackLink,
   Badge,
-  QuoteBlock,
   RecordUnavailable,
 } from "../../shared/ui/Display";
 import { Panel, Row, Stack } from "../../shared/ui/Layout";
@@ -22,6 +25,17 @@ import { SlotPicker } from "./SlotPicker";
 export function Booking({ data, busy, run }: WorkProps) {
   const { id } = useParams();
   const person = findContact(data.contacts, id);
+  const date = data.company?.bookingDate;
+  const bookingDate = date
+    ? new Intl.DateTimeFormat("en-GB", {
+        timeZone: "UTC",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      })
+        .format(new Date(date))
+        .replace(",", "")
+    : "";
   const actions = useWorkspaceActions(data.version, run);
   const [verified, setVerified] = useState(false);
   const [slot, setSlot] = useState<DemoSlot>("11:00");
@@ -41,24 +55,23 @@ export function Booking({ data, busy, run }: WorkProps) {
       <Panel>
         <Stack>
           <Row>
-            <h1>Inbound simulation</h1>
+            <h1>Inbound booking</h1>
             <Badge tone="accent">
-              <Languages size={15} /> Hindi
+              <Languages size={15} /> {person.language}
             </Badge>
           </Row>
-          <p>{person.number} · 4 pm IST · Scripted staff rehearsal</p>
-          <QuoteBlock language="Hindi" text="हिंदी में बताइए। क्या शनिवार को डेमो है?" />
+          <p>{person.number} · Staff booking</p>
 
           {!verified && person.booking === "none" ? (
             <Stack gap="sm">
               <h2>Previous details hidden until verified</h2>
               <p>
-                This example uses a fictional staff verification result. It never places a
-                call.
+                Confirm only after verifying the customer. This page does not
+                place a call.
               </p>
               <div>
                 <Button variant="primary" onClick={() => setVerified(true)}>
-                  <UserRound size={17} /> Use verified fixture
+                  <UserRound size={17} /> Confirm identity
                 </Button>
               </div>
             </Stack>
@@ -70,8 +83,8 @@ export function Booking({ data, busy, run }: WorkProps) {
               {person.booking === "pending" ? (
                 <>
                   <p>
-                    Calendar confirmation pending. The slot stays held. No callback will
-                    start.
+                    Calendar confirmation pending. The slot stays held. No
+                    callback will start.
                   </p>
                   <div>
                     <Button
@@ -79,24 +92,34 @@ export function Booking({ data, busy, run }: WorkProps) {
                       disabled={busy}
                       onClick={() => actions.reconcileBooking(person.id)}
                     >
-                      Simulate calendar confirmation
+                      Confirm held booking
                     </Button>
                   </div>
                 </>
               ) : person.booking === "confirmed" ? (
                 <>
-                  <p>Demo confirmed · Sat 26 Dec · {formatIstTime(person.slot)} IST</p>
+                  <p>
+                    Demo confirmed · {bookingDate} ·{" "}
+                    {formatIstTime(person.slot)} IST
+                  </p>
                   <p>{statusMeta.label}</p>
                 </>
-              ) : isCallbackDue(person) && person.purposes.includes("Demo") ? (
+              ) : bookingDate &&
+                isCallbackDue(person) &&
+                person.purposes.includes("Demo") ? (
                 <SlotPicker
-                  backup={data.account.role === "representative" ? undefined : person.backup ?? null}
+                  bookingDate={bookingDate}
+                  backup={
+                    data.account.role === "representative"
+                      ? undefined
+                      : (person.backup ?? null)
+                  }
                   selectedSlot={slot}
                   unavailable={data.unavailable}
                   busy={busy}
                   onSelectSlot={setSlot}
-                  onConfirm={() => actions.bookDemo(person.id, slot, "confirmed")}
-                  onSimulateTimeout={() => actions.bookDemo(person.id, slot, "timeout")}
+                  onConfirm={() => actions.bookDemo(person.id, slot, "confirm")}
+                  onHold={() => actions.bookDemo(person.id, slot, "hold")}
                 />
               ) : (
                 <p>{statusMeta.label}</p>

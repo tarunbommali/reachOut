@@ -1,12 +1,16 @@
 # Outpero and reachOut · Product review
 
+Map a competitor workflow to a [planned ReachOut contract](../04-engineering/API_SPECIFICATIONS.md#package-contracts) before estimating coverage. Compare against the [registered operations](../04-engineering/API_SPECIFICATIONS.md#registered-routes) for evidence of local availability. Use the [backend findings](../../PROGRESS.md#phases) to separate saved Instant, Bulk and Inbound choices from verified dispatch, active numbers and billing.
+
 **Recommendation.** Give the manager one path from a job description to a tested, multilingual assistant. Make it clear what the assistant knows, what it may promise and what was actually saved. Connect each result to the right enquiry and accountable person.
+
+**Platform scope.** The [32 platform features](../../FEATURE_LIST.md#f18--platform-administration-and-finance) separate approvals from the business workspace. Employee settings use approved models, knowledge limits, tools, connectors and voices. Platform Finance reviews subscriptions, wallet history and invoices separately from owner checkout. These are ReachOut requirements, independent of competitor evidence.
 
 **ReachOut delivery order.** Keep the customer journey, but demonstrate the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) before requiring a number or credits. Verify the corrected time against the actual test calendar. A competitor’s screen cannot establish our booking, consent or voice readiness.
 
 **Knowledge comparison.** Assess the planned [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge) by asking two employees about one guide, changing a page and withdrawing one grant. Compare the evidence behind each answer and the effect on the other employee. Treat this as a ReachOut test, without assuming how a competitor stores documents.
 
-**Earlier local evidence.** [CSV intake passed F03](TEAM_ASSIGNMENTS.md#f03-review-decision), [staff access passed F04](TEAM_ASSIGNMENTS.md#f04-review-decision) and [durable records passed F05](TEAM_ASSIGNMENTS.md#f05-review-decision). The earlier build showed a last-import summary. The current password login opens a placeholder Leads page. See the [access review](../../PROGRESS.md#authentication-and-rbac) before treating earlier screens as current functionality. [Phase 1](../../PROGRESS.md#phase-1) separates saving the batch (F03A), filtering Leads (F05A) and reading the enquiry timeline (F05D). The observations below describe the original browser review. [Current phases](../../PROGRESS.md#phases) include corrections to F04, F05 and F01. F08B is planned in V1 Phase 10.
+**Earlier local evidence.** [CSV imports](../../FEATURE_LIST.md#f05--csv-imports), [staff access](../../FEATURE_LIST.md#f02--team-management) and [sales stops](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) passed earlier local checks. The earlier build showed a last-import summary. The current password login opens a placeholder Leads page. See the [access review](../../FEATURE_LIST.md#phase-1-access-today) before treating earlier screens as current functionality. [Phase 1](../../PROGRESS.md#phase-1) separates saving the batch (F05.3), filtering Leads (F04.4) and reading the enquiry timeline (F04.5). The observations below describe the original browser review. [Current phases](../../PROGRESS.md#phases) include corrections to F13.4, F10.3 and F06.3. F11.11 is planned in V1 Phase 10.
 
 ## Workspace walkthrough
 
@@ -20,7 +24,7 @@ The user’s [Outpero workspace](https://app.outpero.com/#/numbers) walkthrough 
 | Leads → Conversations → Performance | Show the filtered pipeline, captured answers, flags, call log and approved transcript where available. Connect employee results to usage. |
 | Export or follow up | Download permitted filtered records or assign the next action without losing the current view. |
 
-See [phase checks](../../PROGRESS.md#workspace-flow-checks) and the [manual walkthrough](MANUAL_TESTING.md#workspace-flow-test) for acceptance. In the [approved journey](../../FEATURE_LIST.md#employee-journey-by-phase), prove retrieval, controlled actions and staff chat before voice. A saved mode alone does not make the employee live.
+See [phase checks](../../FEATURE_LIST.md#required-workspace-flow) and the [manual walkthrough](MANUAL_TESTING.md#workspace-flow-test) for acceptance. In the [approved journey](../../FEATURE_LIST.md#chat-ready-employee), prove retrieval, controlled actions and staff chat before voice. A saved mode alone does not make the employee live.
 
 ### Hiring reference
 
@@ -32,10 +36,10 @@ The 27 supplied Outpero screenshots dated 23 December 2026 show interface patter
 
 | Screens | Pattern observed | Decision for reachOut |
 |---|---|---|
-| 13, 14, 18 | Employee directory, job templates and calling modes | [Built locally](../../PROGRESS.md#phase-2-build) · Multiple saved employees, templates, one fixed mode each, sidebar navigation and archive recovery. The [brief changes by mode](../03-design/UX_DESIGN.md#hiring-form-placeholders). Model testing, publication and live calling remain open. |
+| 13, 14, 18 | Employee directory, job templates and calling modes | [Built locally](../../PROGRESS.md#phase-2) · Multiple saved employees, templates, one fixed mode each, sidebar navigation and archive recovery. The [brief changes by mode](../03-design/UX_DESIGN.md#hiring-form-placeholders). Model testing, publication and live calling remain open. |
 | 1, 2 | Exact opening, numbered steps, variable chips and assisted script changes | Keep the opening and editable steps, typed variables, preview, undo and version comparison. Flag values written directly into reusable copy. Voice-led rewriting can wait. |
 | 4 | Facts, rules, answer testing and gaps in knowledge | Add sourced facts and rules with dates, audience and review state. Test a question against a selected revision. Route gaps to staff. Defer image and voice-note ingestion. |
-| 7 | Primary language, multilingual voices, samples and background sound | Use the [platform language catalog](../../FEATURE_LIST.md#187-platform-language-catalog) for sample selection, pronunciation and switching. Start with Telugu and Hindi. Verify each additional language independently. Background sound remains outside scope. |
+| 7 | Primary language, multilingual voices, samples and background sound | Use the [platform language catalog](../../FEATURE_LIST.md#f18--platform-administration-and-finance) for sample selection, pronunciation and switching. Start with Telugu and Hindi. Verify each additional language independently. Background sound remains outside scope. |
 | 5, 6 | Actions, labels, capture fields and post-call integrations | Configure approved actions, evidence requirements and typed answers. Separate intent from saved outcome. Use mock receipts first. Keep optional booking messages off and arbitrary external actions out of V1. |
 | 8, 9, 10 | Guided first test, AI disclosure, call state and publication | Rehearse before a route exists. Show the actual test mode, revision and result. No dialing, billing or pretend ringing during a typed test. Keep content approval separate from route activation. |
 | 3, 19 | Source mapping, delay, calling window, retries, queue and priority leads | Show source, allowed purpose, readiness, exclusions and the next owner. New leads enter review. A requested callback follows its agreed time and eligibility checks. Do not trigger calls on import or rank people from a test result. |
@@ -59,7 +63,7 @@ See [setup screens](../03-design/UX_DESIGN.md#13-ai-employee-setup), [acceptance
 
 I opened the [Outpero Developers link](https://app.outpero.com/#/developers) in a clean Chrome session. It showed a sign-in prompt. The developer features below come from Outpero’s published documentation. I did not inspect private account controls, execute API requests, create keys, place calls or verify provider claims.
 
-I used the fictional manager workspace in [reachOut](http://127.0.0.1:5173/app/dashboard). The dashboard showed three due callbacks, one staff request and two bookings. I inspected the Leads and CSV entry screens, Campaigns, Today’s work, Calls, Reports and Settings. I did not submit an import or change a lead. Subsequent [F03 QA](F03-QA.md) covered the complete import flow.
+I used the fictional manager workspace in [reachOut](http://127.0.0.1:5173/app/dashboard). The dashboard showed three due callbacks, one staff request and two bookings. I inspected the Leads and CSV entry screens, Campaigns, Today’s work, Calls, Reports and Settings. I did not submit an import or change a lead. Subsequent [CSV checks](../../FEATURE_LIST.md#f05--csv-imports) covered the complete import flow.
 
 ## Where the comparison changes the product decision
 
@@ -68,7 +72,7 @@ I used the fictional manager workspace in [reachOut](http://127.0.0.1:5173/app/d
 | Lead intake | [Campaigns](https://docs.outpero.com/#bulk) documents manual entry, paste, CSV mapping and reusable lists. [Instant leads](https://docs.outpero.com/#instant) describes webhooks, Sheets and Meta via Zapier. | [Leads](http://127.0.0.1:5173/app/leads) already has Add lead and Import CSV. The upload screen offers a template, a ten-row sample and limits of 100 rows and 32 KiB. Show the last batch's results and let staff open the imported enquiries directly. Keep permission to contact separate. |
 | Customer identity | [Leads](https://docs.outpero.com/#leads) describes one entry per phone, with a timeline and several views. | Keep separate people and enquiries when a family shares a phone. Show a chronological history per enquiry and a shared sales-stop indicator. Restrict private details to the authorized contact. |
 | Published agent behavior | [Publishing](https://docs.outpero.com/#publishing) distinguishes pending script and action edits from immediate changes. | [Calls](http://127.0.0.1:5173/app/calls) offers scripted rehearsals. Add a Telugu and Hindi test panel for the current offer, show a version diff, and require review for changes to scripts, pricing facts and actions. Keep all tests synthetic. |
-| Operating a campaign | [Campaign controls](https://docs.outpero.com/#api/reference/campaigns) cover contact loading, launch, pause, resume and cancel. | [Campaigns](http://127.0.0.1:5173/app/campaigns) shows a fixed sample. Keep the sample isolated from V1. Use F08B to preview exclusions and launch only eligible requests with a Bulk employee. Never interpret an imported row as a callable customer. |
+| Operating a campaign | [Campaign controls](https://docs.outpero.com/#api/reference/campaigns) cover contact loading, launch, pause, resume and cancel. | [Campaigns](http://127.0.0.1:5173/app/campaigns) shows a fixed sample. Keep the sample isolated from V1. Use F11.11 to preview exclusions and launch only eligible requests with a Bulk employee. Never interpret an imported row as a callable customer. |
 | Performance | [Performance analytics](https://docs.outpero.com/#performance) describes date filters, spend comparisons, response funnels and drill-down filters. | [Reports](http://127.0.0.1:5173/app/reports) shows a static cohort. Give managers a path from assignments to answers, bookings, attendance and separately verified purchases. Preserve unanswered assignments in the denominator. |
 
 ## Developer experience worth adopting
@@ -76,7 +80,7 @@ I used the fictional manager workspace in [reachOut](http://127.0.0.1:5173/app/d
 | Published capability | Application to reachOut | Acceptance example |
 |---|---|---|
 | [Dry runs](https://docs.outpero.com/#api/test-mode) | Show the expected effect and reasons for skipped work before a manager confirms. | A ten-row file previews eight ready for staff review, one stopped, one missing a source. A stop received after preview overrides the earlier result. |
-| [Request replay](https://docs.outpero.com/#api/concepts/idempotency) | Extend the F02 retry behavior to a batch and show the original receipt after an uncertain save. | Losing the confirmation response and retrying returns one batch and a single set of leads. |
+| [Request replay](https://docs.outpero.com/#api/concepts/idempotency) | Extend the F04.1 retry behavior to a batch and show the original receipt after an uncertain save. | Losing the confirmation response and retrying returns one batch and a single set of leads. |
 | [Read-only and full-access keys](https://docs.outpero.com/#api/authentication) | For future connectors, use separate grants for reading outcomes and importing records. Keep calling authority independent. | A reporting client can read permitted results and cannot add contacts or initiate calls. |
 | [Delivery history and retries](https://docs.outpero.com/#api/webhooks/retries) | Start with a masked internal event history. Add external delivery status and retries only when an integration is approved. | Staff can tell if a booking was confirmed while its notification failed. Retrying the notification cannot repeat the booking. |
 
@@ -169,7 +173,7 @@ A future all-in variable cost near ₹3.25 could support matching Premium under 
 | [1 · Business foundation](../../PROGRESS.md#phase-1) | Compare three Flex seats and five Growth seats. Check owner-only recharge and manager spending limits. |
 | [2 · AI employee management](../../PROGRESS.md#phase-2) | Saving a draft triggers no paid call or model request. |
 | [3 · LLM and text chat](../../PROGRESS.md#phase-3) | Measure input and output tokens, streaming time and cost per completed text conversation. |
-| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Compare [Stage 3 text search with Stages 5 and 6](../../PROGRESS.md#phase-4-rag-subtasks) on the same questions. Count file processing, indexing, storage, optional embeddings and search. Re-index only changed content. |
+| [4 · Knowledge base and RAG](../../PROGRESS.md#phase-4) | Compare [Stage 3 text search with Stages 5 and 6](../../FEATURE_LIST.md#72-business-knowledge) on the same questions. Count file processing, indexing, storage, optional embeddings and search. Re-index only changed content. |
 | [5 · Tool calling and actions](../../PROGRESS.md#phase-5) | Measure tool calls, failed requests and duplicate prevention. Set time and spend limits. |
 | [6 · Connectors, plugins and MCP](../../PROGRESS.md#phase-6) | Check calendar and CRM terms, scoped MCP hosting and support costs. Count each shared account once. |
 | [7 · Agentic RAG and memory](../../PROGRESS.md#phase-7) | Measure extra retrieval and reasoning steps. Stop at the approved per-session and business limits. |
@@ -186,4 +190,4 @@ A future all-in variable cost near ₹3.25 could support matching Premium under 
 
 ## Delivery sequence
 
-Consult the [ReachOut feature list](../../FEATURE_LIST.md) for the adopted behavior and [Roadmap and progress](../../PROGRESS.md#phases) for order and acceptance. This comparison describes design intent only. It changes no assignments and authorizes no live activity.
+Consult the [ReachOut feature list](../../FEATURE_LIST.md) for the adopted behavior and [Roadmap and progress](../../PROGRESS.md#work-packages-in-build-order) for order and acceptance. This comparison describes design intent only. It changes no assignments and authorizes no live activity.

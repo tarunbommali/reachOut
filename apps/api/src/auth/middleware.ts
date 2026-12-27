@@ -1,3 +1,4 @@
+import { ACCESS_CHANGED } from "@reachout/contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AuthRole, AuthUser, Permission } from "@reachout/contracts";
 import type { AuthRepo } from "@reachout/db";
@@ -14,24 +15,40 @@ declare module "fastify" {
   }
 }
 
+export function signedSession(req: FastifyRequest, secret: string) {
+  const cookieToken = req.cookies?.[ACCESS_COOKIE];
+  const authHeader = req.headers.authorization;
+  const bearerToken = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : undefined;
+  const token = cookieToken || bearerToken;
+  if (!token) {
+    throw new Reject(401, "Authentication required.");
+  }
+
+  const payload = verifyAccessToken(token, secret);
+  if (!payload) {
+    throw new Reject(401, "Invalid or expired session.");
+  }
+
+  return payload;
+}
+
 export function requireAuth(authRepo: AuthRepo, secret: string) {
   return async function authenticate(req: FastifyRequest): Promise<void> {
-    const cookieToken = req.cookies?.[ACCESS_COOKIE];
-    const authHeader = req.headers.authorization;
-    const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined;
-    const token = cookieToken || bearerToken;
-    if (!token) {
-      throw new Reject(401, "Authentication required.");
-    }
-
-    const payload = verifyAccessToken(token, secret);
-    if (!payload) {
-      throw new Reject(401, "Invalid or expired session.");
-    }
-
-    const user = await authRepo.getUserContext(payload.sub, payload.businessId);
+    const payload = signedSession(req, secret);
+    const user = await authRepo.getUserContext(
+      payload.sub,
+      payload.businessId,
+      payload.familyId,
+    );
+    if (
+      req.routeOptions.url === "/v1/auth/me" &&
+      (!user || user.role !== payload.role)
+    )
+      throw new Reject(403, ACCESS_CHANGED);
     if (!user) {
-      throw new Reject(401, "Session is no longer active.");
+      throw new Reject(401, ACCESS_CHANGED);
     }
     req.authUser = user;
   };
@@ -53,7 +70,9 @@ export function requirePermission(
   authRepo: AuthRepo,
   ...required: Permission[]
 ) {
-  return async function authorizePermission(req: FastifyRequest): Promise<void> {
+  return async function authorizePermission(
+    req: FastifyRequest,
+  ): Promise<void> {
     const user = req.authUser;
     if (!user) {
       throw new Reject(401, "Authentication required.");
@@ -81,9 +100,14 @@ export async function requireBusinessScope(req: FastifyRequest): Promise<void> {
   if (!user.businessId) {
     throw new Reject(403, "Business workspace context is required.");
   }
-  const paramBiz = (req.params as Record<string, string | undefined> | undefined)
-    ?.businessId;
-  if (paramBiz && paramBiz !== user.businessId && user.role !== "PLATFORM_ADMIN") {
+  const paramBiz = (
+    req.params as Record<string, string | undefined> | undefined
+  )?.businessId;
+  if (
+    paramBiz &&
+    paramBiz !== user.businessId &&
+    user.role !== "PLATFORM_ADMIN"
+  ) {
     throw new Reject(403, "Cross-tenant access denied.");
   }
 }
@@ -94,7 +118,11 @@ export async function verifyCsrf(req: FastifyRequest): Promise<void> {
 
   const cookieCsrf = req.cookies?.[CSRF_COOKIE];
   const headerCsrf = req.headers["x-csrf-token"];
-  if (!cookieCsrf || typeof headerCsrf !== "string" || cookieCsrf !== headerCsrf) {
+  if (
+    !cookieCsrf ||
+    typeof headerCsrf !== "string" ||
+    cookieCsrf !== headerCsrf
+  ) {
     throw new Reject(403, "Invalid CSRF token.");
   }
 }
@@ -102,7 +130,10 @@ export async function verifyCsrf(req: FastifyRequest): Promise<void> {
 export function createRateLimiter(options: { max: number; windowMs: number }) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
 
-  return async function rateLimit(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+  return async function rateLimit(
+    req: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> {
     const key = `${req.ip}:${req.routeOptions.url ?? req.url}`;
     const now = Date.now();
     const existing = buckets.get(key);

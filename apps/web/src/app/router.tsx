@@ -1,3 +1,8 @@
+import { SampleDocument } from "../features/pages/SampleDocument";
+import Project from "../features/project/ProjectPage";
+import { Enquiries } from "../features/leads/Enquiries";
+import { Team } from "../features/team/TeamPage";
+import { useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Navigate,
@@ -28,7 +33,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AuthUser, Permission } from "@reachout/contracts";
-import { api } from "../shared/api/client";
+import { ACCESS_CHANGED } from "@reachout/contracts";
+import {
+  api,
+  getActiveSessionToken,
+  RequestError,
+  readCsrfFromCookie,
+  setCsrfToken,
+} from "../shared/api/client";
 import { useOnlineStatus } from "../shared/lib/use-ui-hooks";
 import { BrandMark, Loading } from "../shared/ui/BrandMark";
 import { Button, ButtonLink } from "../shared/ui/Button";
@@ -39,6 +51,7 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { SignupPage } from "../features/auth/SignupPage";
 import { useEmployees } from "../features/employees/useEmployees";
 import { SessionProvider } from "./session-context";
+import { AssignedWork, CustomerTask } from "../features/tasks/AssignedWork";
 
 const StaffTeamPage = lazy(() =>
   import("../features/team/StaffTeamPage").then((m) => ({
@@ -64,22 +77,100 @@ type MenuItem = {
 };
 
 const BUSINESS_MENU: MenuItem[] = [
-  { path: "dashboard", label: "Dashboard", icon: LayoutDashboard, section: "WORKSPACE", anyPermission: ["dashboard:view"] },
-  { path: "tasks", label: "Today’s work", icon: ClipboardList, section: "WORKSPACE", anyPermission: ["tasks:read"] },
-  { path: "leads", label: "Leads", icon: UserCheck, section: "WORKSPACE", anyPermission: ["leads:read_all", "leads:read_assigned"] },
-  { path: "employees", label: "AI employees", icon: Bot, section: "WORKSPACE", anyPermission: ["employees:read"] },
-  { path: "campaigns", label: "Campaigns", icon: Megaphone, section: "CALLING", anyPermission: ["campaigns:read"] },
-  { path: "calls", label: "Calls", icon: Phone, section: "CALLING", anyPermission: ["calls:read"] },
-  { path: "reports", label: "Reports", icon: ChartColumn, section: "CALLING", anyPermission: ["reports:read"] },
-  { path: "settings/team", label: "Team & Roles", icon: Users, section: "ACCOUNT", anyPermission: ["team:read"] },
-  { path: "settings/billing", label: "Billing", icon: Wallet, section: "ACCOUNT", anyPermission: ["billing:manage"] },
-  { path: "settings", label: "Settings", icon: Settings, section: "ACCOUNT", anyPermission: ["settings:read"] },
+  {
+    path: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    section: "WORKSPACE",
+    anyPermission: ["dashboard:view"],
+  },
+  {
+    path: "tasks",
+    label: "Today’s work",
+    icon: ClipboardList,
+    section: "WORKSPACE",
+    anyPermission: ["tasks:read"],
+  },
+  {
+    path: "leads",
+    label: "Leads",
+    icon: UserCheck,
+    section: "WORKSPACE",
+    anyPermission: ["leads:read_all", "leads:read_assigned"],
+  },
+  {
+    path: "employees",
+    label: "AI employees",
+    icon: Bot,
+    section: "WORKSPACE",
+    anyPermission: ["employees:read"],
+  },
+  {
+    path: "campaigns",
+    label: "Campaigns",
+    icon: Megaphone,
+    section: "CALLING",
+    anyPermission: ["campaigns:read"],
+  },
+  {
+    path: "calls",
+    label: "Calls",
+    icon: Phone,
+    section: "CALLING",
+    anyPermission: ["calls:read"],
+  },
+  {
+    path: "reports",
+    label: "Reports",
+    icon: ChartColumn,
+    section: "CALLING",
+    anyPermission: ["reports:read"],
+  },
+  {
+    path: "settings/members",
+    label: "Team & Roles",
+    icon: Users,
+    section: "ACCOUNT",
+    anyPermission: ["team:read"],
+  },
+  {
+    path: "settings/billing",
+    label: "Billing",
+    icon: Wallet,
+    section: "ACCOUNT",
+    anyPermission: ["billing:manage"],
+  },
+  {
+    path: "settings",
+    label: "Settings",
+    icon: Settings,
+    section: "ACCOUNT",
+    anyPermission: ["settings:read"],
+  },
 ];
 
 const PLATFORM_MENU: MenuItem[] = [
-  { path: "dashboard", label: "Overview", icon: LayoutDashboard, section: "PLATFORM", anyPermission: ["admin:platform"] },
-  { path: "businesses", label: "Businesses", icon: Building2, section: "PLATFORM", anyPermission: ["admin:platform"] },
-  { path: "plans", label: "Plans & Pricing", icon: ClipboardList, section: "PLATFORM", anyPermission: ["admin:platform"] },
+  {
+    path: "dashboard",
+    label: "Overview",
+    icon: LayoutDashboard,
+    section: "PLATFORM",
+    anyPermission: ["admin:platform"],
+  },
+  {
+    path: "businesses",
+    label: "Businesses",
+    icon: Building2,
+    section: "PLATFORM",
+    anyPermission: ["admin:platform"],
+  },
+  {
+    path: "plans",
+    label: "Plans & Pricing",
+    icon: ClipboardList,
+    section: "PLATFORM",
+    anyPermission: ["admin:platform"],
+  },
 ];
 
 function hasAnyPermission(user: AuthUser, required: Permission[]): boolean {
@@ -119,6 +210,9 @@ function BusinessDashboard({
         title={`Welcome, ${user.name}`}
         subtitle={`${user.businessName ?? "Workspace"} · ${user.role}`}
       />
+      {user.permissions.includes("tasks:read") && (
+        <AssignedWork user={user} view="dashboard" />
+      )}
       <Panel>
         <Stack gap="sm">
           <h2>Workspace ready</h2>
@@ -158,15 +252,15 @@ function PlatformDashboard({ user }: { user: AuthUser }) {
   return (
     <Stack>
       <PageHeader
-        title="Platform Admin Console"
+        title="Platform overview"
         subtitle={`Signed in as ${user.email}`}
       />
       <Panel>
         <Stack gap="sm">
           <h2>Platform administration</h2>
           <p>
-            Protected by PLATFORM_ADMIN role. Business inspection, plans, and number
-            approvals are enabled in Step 5.
+            Protected by PLATFORM_ADMIN role. Business inspection, plans, and
+            number approvals are enabled in Step 5.
           </p>
         </Stack>
       </Panel>
@@ -222,23 +316,73 @@ function Shell({
     hasAnyPermission(user, item.anyPermission),
   );
 
+  const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState(true);
+  useEffect(() => setExpanded(true), [pathname]);
   const sections = Array.from(new Set(menu.map((item) => item.section)));
 
   const renderNav = (entries: MenuItem[]) =>
-    entries.map(({ path, label, icon: Icon }) => (
-      <NavLink
-        key={path}
-        to={base + path}
-        end={path === "settings"}
-        className="ui-nav-link"
-        onClick={() => setMore(false)}
-        aria-label={label}
-        title={collapsed ? label : undefined}
-      >
-        <Icon size={19} />
-        <span>{label}</span>
-      </NavLink>
-    ));
+    entries.map(({ path, label, icon: Icon }) =>
+      path === "employees" ? (
+        <div
+          key={path}
+          role="group"
+          aria-label="AI employees"
+          hidden={collapsed && !more}
+        >
+          <NavLink
+            to="/app/employees"
+            className="ui-nav-link"
+            aria-label="All employees"
+            onClick={() => setMore(false)}
+          >
+            <Bot size={19} /> All employees <small>{activeEmployeeCount}</small>
+          </NavLink>
+          <button
+            aria-label="Employee shortcuts"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "−" : "+"}
+          </button>
+          {expanded &&
+            employeesState.employees
+              .filter((e) => !e.archived)
+              .map((e) => (
+                <NavLink
+                  key={e.id}
+                  className="ui-nav-link"
+                  to={"/app/employees/" + e.id + "/overview"}
+                  onClick={() => setMore(false)}
+                >
+                  {e.name}
+                </NavLink>
+              ))}
+          {user.permissions.includes("employees:write") && (
+            <NavLink
+              className="ui-nav-link"
+              to="/app/employees/new"
+              onClick={() => setMore(false)}
+            >
+              Hire an employee
+            </NavLink>
+          )}
+        </div>
+      ) : (
+        <NavLink
+          key={path}
+          to={base + path}
+          end={path === "settings"}
+          className="ui-nav-link"
+          onClick={() => setMore(false)}
+          aria-label={label}
+          title={collapsed ? label : undefined}
+        >
+          <Icon size={19} />
+          <span>{label}</span>
+        </NavLink>
+      ),
+    );
 
   const home = <Navigate to={`${base}dashboard`} replace />;
 
@@ -268,7 +412,9 @@ function Shell({
         {sections.map((section) => (
           <div key={section}>
             <span className="ui-rail-label">{section}</span>
-            <nav>{renderNav(menu.filter((item) => item.section === section))}</nav>
+            <nav>
+              {renderNav(menu.filter((item) => item.section === section))}
+            </nav>
           </div>
         ))}
         <div className="ui-rail-bottom">{accountButton}</div>
@@ -286,7 +432,11 @@ function Shell({
               aria-expanded={!collapsed}
               onClick={() => setCollapsed(!collapsed)}
             >
-              {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+              {collapsed ? (
+                <PanelLeftOpen size={19} />
+              ) : (
+                <PanelLeftClose size={19} />
+              )}
             </Button>
             <BrandMark compact className="ui-topbar-brand" />
             <b>{user.businessName ?? "Platform admin"}</b>
@@ -295,10 +445,14 @@ function Shell({
             <Button
               variant="ghost"
               aria-label={
-                theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+                theme === "dark"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
               }
               title={
-                theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+                theme === "dark"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
               }
               onClick={toggleTheme}
             >
@@ -311,7 +465,8 @@ function Shell({
         <main className="ui-main">
           {!online && (
             <Notice tone="warning" role="status">
-              You appear to be offline. Changes cannot be saved until your connection returns.
+              You appear to be offline. Changes cannot be saved until your
+              connection returns.
             </Notice>
           )}
           <Suspense fallback={<Loading>Loading view…</Loading>}>
@@ -327,6 +482,14 @@ function Shell({
                     element={<PlatformDashboard user={user} />}
                   />
                   <Route
+                    path="/admin/payments"
+                    element={
+                      <div className="ui-billing">
+                        <SampleDocument business="reachOut" />
+                      </div>
+                    }
+                  />
+                  <Route
                     path="/admin/plans"
                     element={<PlatformDashboard user={user} />}
                   />
@@ -336,31 +499,29 @@ function Shell({
                   <Route
                     path="/app/dashboard"
                     element={
-                      <BusinessDashboard
-                        user={user}
-                        employeeCount={activeEmployeeCount}
-                      />
+                      <Enquiries user={user} view="dashboard">
+                        <BusinessDashboard
+                          user={user}
+                          employeeCount={activeEmployeeCount}
+                        />
+                      </Enquiries>
                     }
                   />
                   <Route
                     path="/app/tasks"
-                    element={
-                      <ModuleReadyPage
-                        title="Today’s work"
-                        subtitle="Assigned callbacks, tasks, and follow-ups"
-                        description="No tasks or callbacks are queued yet. Leads and task records are backed by PostgreSQL in Step 6."
-                      />
-                    }
+                    element={<Enquiries user={user} view="tasks" />}
                   />
                   <Route
                     path="/app/leads"
-                    element={
-                      <ModuleReadyPage
-                        title="Leads"
-                        subtitle="Customer enquiries and opt-out records"
-                        description="No leads added yet. Lead intake, CSV upload, and DNC enforcement are wired in Step 6."
-                      />
-                    }
+                    element={<Enquiries user={user} view="leads" />}
+                  />
+                  <Route
+                    path="/app/tasks/:id"
+                    element={<CustomerTask user={user} view="tasks" />}
+                  />
+                  <Route
+                    path="/app/leads/:id"
+                    element={<Enquiries user={user} view="leads" />}
                   />
                   <Route
                     path="/app/employees"
@@ -387,16 +548,7 @@ function Shell({
                           />
                         )
                       ) : (
-                        <Panel>
-                          <Stack>
-                            <h1>
-                              Only owners or managers can view AI employees.
-                            </h1>
-                            <ButtonLink to="/app/dashboard">
-                              Back to dashboard
-                            </ButtonLink>
-                          </Stack>
-                        </Panel>
+                        home
                       )
                     }
                   />
@@ -406,16 +558,7 @@ function Shell({
                       user.permissions.includes("employees:write") ? (
                         <EmployeeHirePage onCreate={employeesState.add} />
                       ) : (
-                        <Panel>
-                          <Stack>
-                            <h1>
-                              Only owners or managers can create AI employees.
-                            </h1>
-                            <ButtonLink to="/app/dashboard">
-                              Back to dashboard
-                            </ButtonLink>
-                          </Stack>
-                        </Panel>
+                        home
                       )
                     }
                   />
@@ -434,16 +577,7 @@ function Shell({
                           />
                         )
                       ) : (
-                        <Panel>
-                          <Stack>
-                            <h1>
-                              Only owners or managers can view AI employees.
-                            </h1>
-                            <ButtonLink to="/app/dashboard">
-                              Back to dashboard
-                            </ButtonLink>
-                          </Stack>
-                        </Panel>
+                        home
                       )
                     }
                   />
@@ -478,15 +612,56 @@ function Shell({
                     }
                   />
                   <Route
+                    path="/app/progress"
+                    element={
+                      canReadEmployees ? <Project view="progress" /> : home
+                    }
+                  />
+                  <Route
+                    path="/app/assignments"
+                    element={
+                      user.role === "OWNER" ? (
+                        <Project view="assignments" />
+                      ) : (
+                        home
+                      )
+                    }
+                  />
+                  <Route
+                    path="/app/calls/:id"
+                    element={<Enquiries user={user} view="calls" />}
+                  />
+                  <Route
                     path="/app/settings/team"
                     element={
+                      user.role === "OWNER" ? (
+                        <Team token={user.id} />
+                      ) : (
+                        <Stack>
+                          <h1>Only the business owner can manage this team.</h1>
+                          <ButtonLink to="/app/dashboard">
+                            Back to workspace
+                          </ButtonLink>
+                        </Stack>
+                      )
+                    }
+                  />
+                  <Route
+                    path="/app/settings/members"
+                    element={
                       user.permissions.includes("team:read") ? (
-                        <StaffTeamPage isOwner={user.permissions.includes("team:write")} />
+                        <StaffTeamPage
+                          isOwner={user.permissions.includes("team:write")}
+                        />
                       ) : (
                         <Panel>
                           <Stack>
-                            <h1>Only owners or managers can view team members.</h1>
-                            <ButtonLink to="/app/dashboard">Back to dashboard</ButtonLink>
+                            <h1>
+                              Only owners or managers can view team members.
+                            </h1>
+                            <ButtonLink to="/app/dashboard">
+                              Back to dashboard
+                            </ButtonLink>
                           </Stack>
                         </Panel>
                       )
@@ -496,20 +671,21 @@ function Shell({
                     path="/app/settings/billing"
                     element={
                       user.permissions.includes("billing:manage") ? (
-                        <Panel>
-                          <Stack gap="sm">
+                        <div className="ui-billing">
+                          <Panel>
                             <h1>Billing & Wallet</h1>
-                            <p>
-                              Plans, wallet balance, and Razorpay checkout are wired in
-                              Steps 3–4.
-                            </p>
-                          </Stack>
-                        </Panel>
+                            <p>Example allowance</p>
+                            <strong>300 min</strong>
+                          </Panel>
+                          <SampleDocument business={user.businessName ?? ""} />
+                        </div>
                       ) : (
                         <Panel>
                           <Stack>
                             <h1>Only the business owner can view billing.</h1>
-                            <ButtonLink to="/app/dashboard">Back to dashboard</ButtonLink>
+                            <ButtonLink to="/app/dashboard">
+                              Back to dashboard
+                            </ButtonLink>
                           </Stack>
                         </Panel>
                       )
@@ -518,10 +694,21 @@ function Shell({
                   <Route
                     path="/app/settings"
                     element={
-                      <BusinessDashboard
-                        user={user}
-                        employeeCount={activeEmployeeCount}
-                      />
+                      <Stack>
+                        <h1>Settings</h1>
+                        <h2>Phone setup</h2>
+                        <p>No number connected.</p>
+                        {user.role === "OWNER" && (
+                          <>
+                            <ButtonLink to="/app/settings/team">
+                              Team
+                            </ButtonLink>
+                            <ButtonLink to="/app/settings/billing">
+                              Billing and usage
+                            </ButtonLink>
+                          </>
+                        )}
+                      </Stack>
                     }
                   />
                 </>
@@ -534,14 +721,18 @@ function Shell({
 
       {more && (
         <div className="ui-more-drawer">
-          <nav>{renderNav(menu.slice(2))}</nav>
+          <nav>{renderNav(menu.slice(3))}</nav>
           {accountButton}
         </div>
       )}
 
       <nav className="ui-mobile-nav">
-        {renderNav(menu.slice(0, 2))}
-        <button type="button" onClick={() => setMore(!more)} aria-expanded={more}>
+        {renderNav(menu.slice(0, 3))}
+        <button
+          type="button"
+          onClick={() => setMore(!more)}
+          aria-expanded={more}
+        >
           <Ellipsis size={20} />
           More
         </button>
@@ -553,16 +744,41 @@ function Shell({
 export function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
+  const [changed, change] = useState(false);
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     let mounted = true;
     async function restoreSession() {
+      const csrf = readCsrfFromCookie();
       try {
         const me = await api.me();
-        if (mounted) setUser(me);
-      } catch {
+        if (mounted) {
+          if (!csrf || csrf !== readCsrfFromCookie()) {
+            change(true);
+            sessionStorage.removeItem("lead-context");
+            return;
+          }
+          setCsrfToken(csrf);
+          setUser(me);
+        }
+      } catch (e) {
+        if (
+          e instanceof RequestError &&
+          e.status === 403 &&
+          e.message === ACCESS_CHANGED
+        ) {
+          if (mounted) {
+            change(true);
+            sessionStorage.removeItem("lead-context");
+            if (csrf && csrf === readCsrfFromCookie())
+              void api.logout().catch(() => {});
+          }
+          return;
+        }
+        if (!(e instanceof RequestError) || e.status !== 401) return;
+        if (!mounted || csrf !== readCsrfFromCookie()) return;
         try {
           const refreshed = await api.refresh();
           if (mounted) setUser(refreshed.user);
@@ -579,10 +795,13 @@ export function App() {
     };
   }, []);
 
-  const logout = (message = "") => {
-    void api.logout().catch(() => {});
+  const logout = async (message = "") => {
+    setChecking(true);
+    await api.logout().catch(() => setCsrfToken(null));
+    setChecking(false);
     setUser(null);
     setNotice(message);
+    sessionStorage.removeItem("lead-context");
     queryClient.clear();
     navigate("/login", { replace: true });
   };
@@ -592,11 +811,49 @@ export function App() {
     const onExpired = () => {
       setUser(null);
       setNotice("Your session has expired. Sign in again.");
+      sessionStorage.removeItem("lead-context");
       queryClient.clear();
       navigate("/login", { replace: true });
     };
+    const clearAccess = () => {
+      change(true);
+      setUser(null);
+      sessionStorage.removeItem("lead-context");
+      queryClient.clear();
+    };
+    const lost = () => {
+      clearAccess();
+      void api.logout().catch(() => {});
+    };
+    const recheck = () => {
+      if (document.hidden) return;
+      const token = getActiveSessionToken();
+      void api.me().then((current) => {
+        if (!token || token !== getActiveSessionToken()) return;
+        if (
+          current.id !== user.id ||
+          current.businessId !== user.businessId ||
+          current.role !== user.role ||
+          current.permissions.length !== user.permissions.length ||
+          current.permissions.some((permission) => !user.permissions.includes(permission))
+        ) {
+          setCsrfToken(null);
+          clearAccess();
+        }
+      }).catch(() => {});
+    };
+    const tick = setInterval(recheck, 3000);
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("focus", recheck);
+    window.addEventListener("session-replaced", clearAccess);
+    window.addEventListener("access-changed", lost);
     window.addEventListener("session-expired", onExpired);
     return () => {
+      clearInterval(tick);
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("focus", recheck);
+      window.removeEventListener("session-replaced", clearAccess);
+      window.removeEventListener("access-changed", lost);
       window.removeEventListener("session-expired", onExpired);
     };
   }, [user, navigate]);
@@ -620,6 +877,29 @@ export function App() {
     );
   }
 
+  if (changed)
+    return (
+      <main className="ui-signin">
+        <h1
+          role="alert"
+          ref={(node) => {
+            node?.focus();
+          }}
+          tabIndex={-1}
+        >
+          {ACCESS_CHANGED}
+        </h1>
+        <Button
+          onClick={() => {
+            setCsrfToken(null);
+            change(false);
+            navigate("/login", { replace: true });
+          }}
+        >
+          Choose account
+        </Button>
+      </main>
+    );
   if (!user) {
     return (
       <Routes>

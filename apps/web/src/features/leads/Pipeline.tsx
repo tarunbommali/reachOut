@@ -35,16 +35,10 @@ const initial: Filters = { search: "", grouped: false, cursors: [] };
 type Position = { id: string; y: number };
 const storageKey = "lead-context";
 export function usePipelineFilters(account: string) {
-  const tab = sessionStorage.getItem("demo-tab");
   const [saved] = useState<{ value: Filters; position?: Position }>(() => {
     try {
       const old = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
-      if (
-        tab &&
-        old?.tab === tab &&
-        old.account === account &&
-        Array.isArray(old.value?.cursors)
-      )
+      if (old?.account === account && Array.isArray(old.value?.cursors))
         return old;
     } catch {
       /* Unreadable tab context starts at the directory. */
@@ -55,11 +49,10 @@ export function usePipelineFilters(account: string) {
   const [value, set] = useState(saved.value);
   const heading = useRef(false);
   function save(anchor?: Position) {
-    if (tab)
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify({ account, tab, value, position: anchor }),
-      );
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({ account, value, position: anchor }),
+    );
   }
   useLayoutEffect(() => save(position.current), [value]);
   function filter(change: Partial<Filters>) {
@@ -139,7 +132,7 @@ export function Pipeline({
   const query = { search, stage, batchId, size: 25, cursor: cursors.at(-1) };
   const results = useQuery({
     queryKey: ["workspace", token, "leads", "pipeline", query],
-    queryFn: ({ signal }) => api.pipeline(token, query, signal),
+    queryFn: ({ signal }) => api.pipeline(query, signal),
     gcTime: 0,
     enabled: !pending,
     refetchInterval: data.account.role === "representative" ? 5000 : false,

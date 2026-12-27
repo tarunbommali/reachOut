@@ -1,6 +1,5 @@
 import { settings } from "@reachout/config";
-import { openStore } from "@reachout/db";
-import { seeds } from "@reachout/fixtures";
+import { openApplicationStore } from "@reachout/db";
 import { hashPassword } from "./auth/password.js";
 
 const cfg = settings();
@@ -16,12 +15,11 @@ if (!email || !password) {
 
 if (!cfg.DATABASE_URL) {
   throw new Error(
-    "Set DATABASE_URL in the root .env for reachout_local before seeding PostgreSQL. " +
-      "For in-memory simulation mode, set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD in .env and start the API server.",
+    "Set DATABASE_URL in the root .env for reachout_local before seeding PostgreSQL.",
   );
 }
 
-const store = await openStore(cfg, seeds);
+const store = await openApplicationStore(cfg);
 try {
   const passwordHash = await hashPassword(password);
   const admin = await store.auth.seedPlatformAdmin({

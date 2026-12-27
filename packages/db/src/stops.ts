@@ -6,7 +6,6 @@ import {
   type StopRecord,
 } from "@reachout/domain";
 import type { Receipt } from "@reachout/contracts";
-import { mockWorker } from "./mock.js";
 import {
   digest,
   operation,
@@ -26,8 +25,8 @@ export function inherit(state: BusinessState) {
     ) {
       (state.stops ??= []).push({
         phoneId: p.phoneId,
-        operationId: "legacy-" + p.phoneId,
-        source: "legacy",
+        operationId: "existing-" + p.phoneId,
+        source: "existing",
         number: p.number,
         at: null,
       });
@@ -140,7 +139,7 @@ export function protectedStore(raw: Primary, ledger: Journal) {
           ? update(state)
           : {
               message:
-                "Simulation only. Sales calls blocked for this number across the business.",
+                "Sales calls blocked for this number across the business.",
               version: ++state.version,
             };
         if (!update) state.audit.unshift("Sales stop · recovered");
@@ -256,7 +255,7 @@ export function protectedStore(raw: Primary, ledger: Journal) {
     }
   }
   // Trusted synthetic intake is separate from staff HTTP. It only accepts an
-  // already resolved fixture phone reference, never a suffix or customer name.
+  // already resolved business phone reference, never a suffix or customer name.
   function emergency(
     businessId: string,
     phoneId: string,
@@ -264,7 +263,7 @@ export function protectedStore(raw: Primary, ledger: Journal) {
     key: string,
   ) {
     if (
-      !/^(phone-\d{3}|manual-[a-f0-9]{64})$/.test(phoneId) ||
+      !/^manual-[a-f0-9]{64}$/.test(phoneId) ||
       !/^\+91 ••••• ••\d{3}$/.test(number) ||
       !key ||
       !businessId
@@ -290,7 +289,7 @@ export function protectedStore(raw: Primary, ledger: Journal) {
           operationId: id,
           source: "emergency",
           actorRef: "system",
-          authority: "fixture",
+          authority: "system",
           at: new Date(ledger.clock()).toISOString(),
         },
       });
@@ -352,12 +351,12 @@ export function protectedStore(raw: Primary, ledger: Journal) {
           state.contacts.map((p) => [p.id, JSON.stringify(p)]),
         );
         const r = update(state);
-        if (c.action.type !== "mock")
+        if (c.action.type !== "authorizeContact")
           for (const a of state.attempts ?? []) {
             const contact = state.contacts.find((p) => p.id === a.contactId);
             if (
               a.phase === "authorized" &&
-              (["restart", "remove", "emergency", "changeRole"].includes(
+              (["remove", "emergency", "changeRole"].includes(
                 c.action.type,
               ) ||
                 before.get(a.contactId) !== JSON.stringify(contact))
@@ -380,11 +379,17 @@ export function protectedStore(raw: Primary, ledger: Journal) {
   const recovery = {
     ledger,
     emergency,
-    async drain() {
+    async drain(queuedOnly = false) {
       try {
         if (ledger.faults.has("queueRead"))
           throw new Error("Queue unavailable");
-        const list = ledger.all();
+        const control = ledger.read();
+        const queued = new Set(control.queue.map((d) => d.id));
+        // Automatic retries must never race an in-flight API capture or
+        // apply a rejected request. Full history replay is a restore action.
+        const list = ledger.all(control).filter(
+          (item) => !queuedOnly || queued.has(item.record.operationId),
+        );
         for (const item of list) {
           const deliveries = ledger
             .read()
@@ -416,15 +421,15 @@ export function protectedStore(raw: Primary, ledger: Journal) {
         for (const [business, phones] of Object.entries(control.baseline)) {
           const state = await raw.read(business, true);
           inherit(state);
-          const legacy =
+          const existing =
             state.stops
-              ?.filter((s) => s.source === "legacy")
+              ?.filter((s) => s.source === "existing")
               .map((s) => scope(business, s.phoneId)) ?? [];
           if (
-            phones.length !== legacy.length ||
-            phones.some((p) => !legacy.includes(p)) ||
+            phones.length !== existing.length ||
+            phones.some((p) => !existing.includes(p)) ||
             state.stops?.some(
-              (s) => s.source !== "legacy" && !control.registry[s.operationId],
+              (s) => s.source !== "existing" && !control.registry[s.operationId],
             )
           )
             throw new Error("Checkpoint mismatch");
@@ -449,5 +454,5 @@ export function protectedStore(raw: Primary, ledger: Journal) {
       }
     },
   };
-  return { ...store, recovery, mock: mockWorker(store, ledger) };
+  return { ...store, recovery };
 }

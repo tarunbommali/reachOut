@@ -1,16 +1,20 @@
 # Build readiness · Decisions, setup and release checks
 
-**Release checklist.** [Progress](../../PROGRESS.md) owns implementation status. Record evidence under the current ID and check its linked [feature requirements](../../FEATURE_LIST.md). Treat approvals for managed phone service, messaging and paid service independently. The [F05 review](TEAM_ASSIGNMENTS.md#f05-review-decision) records local evidence. Production capacity, recovery and provider behavior need separate proof.
+Before implementing a route, match the [phase and feature ID](../04-engineering/API_SPECIFICATIONS.md#package-contracts) to the [owning use case](../04-engineering/REACHOUT_LLD.md#backend-delivery-sequence). Confirm the authorization policy, contract, repository, failure path and acceptance case.
 
-The [historical design checklist](#6-pre-development-enhancement-roadmap) preserves the 23 December 2026 review. The [current roadmap](../../PROGRESS.md#phases) replaces the old delivery sequence. Review [business rules](../02-domain/BUSINESS_RULES.md), [provider evidence](../05-operations/THIRD_PARTY_APPS.md) and [recovery](../05-operations/RUNBOOK_RECOVERY.md) before any pilot. The 42 design states remain references.
+**Release checklist.** [Feature list](../../FEATURE_LIST.md) owns implementation status. Record evidence under the current ID and check its linked [feature requirements](../../FEATURE_LIST.md). Treat approvals for managed phone service, messaging and paid service independently. The [review log](TEAM_ASSIGNMENTS.md#review-record) records local evidence. Production capacity, recovery and provider behavior need separate proof.
+
+The [historical design checklist](#6-pre-development-enhancement-roadmap) preserves the 23 December 2026 review. The [current roadmap](../../PROGRESS.md#work-packages-in-build-order) replaces the old delivery sequence. Review [business rules](../02-domain/BUSINESS_RULES.md), [provider evidence](../05-operations/THIRD_PARTY_APPS.md) and [recovery](../05-operations/RUNBOOK_RECOVERY.md) before any pilot.
 
 **Start here.** [V1 scope](../01-product/V1_SCOPE.md) controls release boundaries. [Service quality](../05-operations/SERVICE_QUALITY.md) defines how to evaluate the service. [Integrations](../04-engineering/INTEGRATIONS.md) defines what must remain replaceable. [Project status](PROJECT_STATUS.md) holds the release tests. Where the original implementation or cost plan assumes a wider rollout, use the current V1 scope.
 
-**Current readiness.** [Phase 1](../../PROGRESS.md#phase-1-build) needs signed-in task and lead access before the F04 privacy retest. Test local password login separately from production readiness. [Phase 2](../../PROGRESS.md#phase-2-build) supports local draft checks. Verify the migration and restart on standalone PostgreSQL before claiming deployment readiness. No provider or paid phase has passed through these checks. Use [one text workflow](../../PROGRESS.md#phase-3) through Phase 8 before browser speech. Verify the Phase 6 connector owner, granted fields and revocation first.
+**Current readiness.** [Phase 1](../../PROGRESS.md#phase-1) requires independent review of signed-in callback privacy on the [current schema](../../packages/db/schema.sql). [WP02 verification](PROJECT_STATUS.md#wp02-verification) passed 122 Vitest and 66 Chrome tests using disposable PostgreSQL. Independent QA, technical review and [manual approval](MANUAL_TESTING.md#callback-privacy-review) remain pending. Keep WP07 on hold. Test local password login separately from production readiness. [Phase 2](../../PROGRESS.md#phase-2) passed the [PostgreSQL 17.12 setup and restart checks](PROJECT_STATUS.md#employee-build-evidence). Deployment and recovery remain unverified. No provider or paid phase has passed through these checks. Use [one text workflow](../../PROGRESS.md#phase-3) through Phase 8 before browser speech. Verify the Phase 6 connector owner, granted fields and revocation first. Complete the [manual employee walkthrough](MANUAL_TESTING.md#standalone-employee-persistence) before sign-off.
 
-**First chat demonstration.** Follow the [chat tasks](../../PROGRESS.md#chat-readiness) after the relevant access checks. Use one model and calendar, approved course facts and an isolated lead. Require a verified event and matching lead outcome. The [text decision](MANUAL_TESTING.md#chat-acceptance) allows browser speech testing only.
+**Platform review.** Follow [the platform checks](MANUAL_TESTING.md#platform-console-checks). Verify the first owner, grant separation, audit history and continued stop capture under suspension before enabling service controls. Repeat health and incident recovery with real routes in Phase 10.
 
-**F05E prerequisites.** Prepare fictional documents with known answers, a permitted test site, an isolated private store and two employees with separate grants. Confirm the worker can retry and the tester can inspect citations. Run the [17 checks](MANUAL_TESTING.md#phase-4-knowledge-checks) in [stage order](../../PROGRESS.md#phase-4-rag-subtasks). Establish the Stage 3 full-text result before comparing vectors or hybrid search. Start recording expected answers and costs in Stage 1.
+**First chat demonstration.** Follow the [chat tasks](../../FEATURE_LIST.md#chat-ready-employee) after the relevant access checks. Use one model and calendar, approved course facts and an isolated lead. Require a verified event and matching lead outcome. The [text decision](MANUAL_TESTING.md#chat-acceptance) allows browser speech testing only.
+
+**F07.2 prerequisites.** Prepare fictional documents with known answers, a permitted test site, an isolated private store and two employees with separate grants. Confirm the worker can retry and the tester can inspect citations. Run the [17 checks](MANUAL_TESTING.md#phase-4-knowledge-checks) in [stage order](../../FEATURE_LIST.md#72-business-knowledge). Establish the Stage 3 full-text result before comparing vectors or hybrid search. Start recording expected answers and costs in Stage 1.
 
 ## 1. Decision register
 
@@ -32,21 +36,21 @@ The [historical design checklist](#6-pre-development-enhancement-roadmap) preser
 
 ### A. Controlled validation
 
-The checkboxes below record release prerequisites. Check [the earlier evidence](PROJECT_STATUS.md) before repeating a drill. Use Progress for feature status.
+The checkboxes below record release prerequisites. Check [the earlier evidence](PROJECT_STATUS.md) before repeating a drill. Use [the feature register](../../FEATURE_LIST.md) for feature status.
 
-- [ ] Validate configuration and CI from a clean checkout. Check the API process, storage readiness and worker heartbeat independently. Run [all applicable checks](../../README.md#checks) and retain results.
+- [ ] Validate configuration and CI from a clean checkout. Check the API process, storage readiness and worker heartbeat independently. Run [all applicable checks](../../README.md#checks--useful-commands) and retain results.
 - [ ] ARC07 · Put the [ordered lock plan](../04-engineering/DATABASE_DESIGN.md) in packages/db. Test shared phones, callback changes and concurrent stop versus dispatch.
 - [ ] ARC08 · Expose [narrow Kysely transaction views](../04-engineering/ADR_001_MODULAR_MONOLITH.md). Require type fixtures, dependency-cruiser and ESLint checks in CI.
 - [ ] ARC09 · Configure [per-process pool caps](../05-operations/CONFIGURATION.md). Verify normal and rollout peak budgets, acquisition deadlines and emergency capacity.
 - [ ] ARC10 · Start workers with [dispatch closed](../04-engineering/SYSTEM_DESIGN.md#45-dispatch-recovery-gate). Provision an isolated recovery queue, dead-letter queue, shared gate storage and independent outbound stop. Run failure and stale-generation drills. Use fixtures locally.
 
-- [ ] Verify [F11M and F11N](MANUAL_TESTING.md#f11m--provider-settings) first with staff email, then with each [service by phase](../../PROGRESS.md#providers-by-phase). Check the [account prerequisites](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase). Record masked account, scope, approval expiry, verified rates, peak limits, test evidence and rollback result. Compare [same-workload costs](COSTS.md#monthly-comparison) only after service checks pass. Keep unverified options disabled.
-- [ ] Assign product, engineering, voice, sales, privacy, finance, support and native-language reviewers. One person may cover multiple project duties. Verify the [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) independently. Keep required independent approvals separate and record who may enable or stop a workflow.
-- [ ] Establish source control, local/staging/production separation, dependency lockfile, code review, CI, migration checks and rollback ownership. Use the proposed layout in [System design](../04-engineering/SYSTEM_DESIGN.md).
-- [ ] Baseline the [API](../04-engineering/API_DESIGN.md) and [entity model](../04-engineering/DATABASE_DESIGN.md). Agree on IDs, IST display and UTC storage, paise, enums, masked fields, version conflicts, request keys, event revisions and error behavior. Define one source of truth per field.
-- [ ] Define public module interfaces, table ownership, a shared transaction context and migration order. Start the API and worker independently in staging. Prove duplicate claim, opt-out and recovery behavior using real PostgreSQL and verified receipts from approved provider test accounts.
+- [ ] Verify [F18.19 and F18.20](MANUAL_TESTING.md#f1819--provider-settings) first with staff email, then with each [service by phase](../../FEATURE_LIST.md#providers-by-phase). Check the [account prerequisites](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase). Record masked account, scope, approval expiry, verified rates, peak limits, test evidence and rollback result. Compare [same-workload costs](COSTS.md#monthly-comparison) only after service checks pass. Keep unverified options disabled.
+- [ ] Assign product, engineering, voice, sales, privacy, finance, support and native-language reviewers. One person may cover multiple project duties. Verify the [role permissions by phase](../../FEATURE_LIST.md#separate-permissions-by-phase) independently. Keep required independent approvals separate and record who may enable or stop a workflow.
+- [ ] Establish source control, local/staging/production separation, dependency lockfile, code review, CI, schema checks and rollback ownership. Use the proposed layout in [System design](../04-engineering/SYSTEM_DESIGN.md).
+- [ ] Baseline the [phase contract](../04-engineering/API_SPECIFICATIONS.md#package-contracts) against the [registered operations](../04-engineering/API_SPECIFICATIONS.md#registered-routes) and [entity model](../04-engineering/DATABASE_DESIGN.md). Agree on IDs, IST display and UTC storage, paise, enums, masked fields, version conflicts, request keys, event revisions and error behavior. Define one source of truth per field.
+- [ ] Define public module interfaces, table ownership, a shared transaction context and safe schema upgrades. Start the API and worker independently in staging. Prove duplicate claim, opt-out and recovery behavior using real PostgreSQL and verified receipts from approved provider test accounts.
 - [ ] Verify [local access](MANUAL_TESTING.md#local-access-checks) with Owner, Manager and Staff in isolated businesses. Check a configured Platform Admin separately. Repeat with persisted memberships after restart.
-- [ ] Before customer access, retire public signup, test invitation acceptance and verify email OTP, privileged MFA, recovery, business switching and access loss. Keep F04 pending until reassignment works through the current login.
+- [ ] Before customer access, retire public signup, test invitation acceptance and verify email OTP, privileged MFA, recovery, business switching and access loss. Keep F13.4 pending until independent and manual reviews pass.
 - [ ] Prepare two fictional tenants. Include an owner, manager, representative, reviewer and platform-only account. Include a shared phone, previous stop, conflicting source, already-booked caller, stale owner and a cross-tenant access attempt.
 - [ ] Turn off live calls, real billing, recordings and messaging locally. Keep test doubles inside isolated automated tests. Never ship an account picker, demo dashboard or simulated success path. Do not copy live credentials or customer exports into development.
 - [ ] Turn D01–D06 into the first acceptance walkthrough. Confirm E02 uncertain booking, E03 blocked number and E04 failed transfer alongside the happy path. Use the same business clock in all fixtures.
@@ -76,7 +80,7 @@ Store only references to secrets. Document who can rotate each credential, what 
 
 ## 3. Implementation order
 
-Read [Roadmap and progress](../../PROGRESS.md#phases) for order and status. Every feature includes its user journey, API, models, database, validation, permissions, monitoring and recovery. Follow the [completion checklist](../../PROGRESS.md#when-a-feature-is-complete) on one build.
+Read [Roadmap and progress](../../PROGRESS.md#work-packages-in-build-order) for order and status. Every feature includes its user journey, API, models, database, validation, permissions, monitoring and recovery. Follow the [completion checklist](../../PROGRESS.md#manual-test-results) on one build.
 
 Apply the [review process](../04-engineering/REVIEWER.md) at each feature boundary. A missing provider, staffing or permission check leaves the feature open.
 
@@ -94,10 +98,9 @@ Use one row per decision or test. Attach redacted evidence in the team’s appro
 |---|---|---|---|---|---|---|
 | 23 Dec 2026 | Planning baseline | Fictional pilot | Product role | V1 scope, service quality and integration guides | Proposed | Assign owners and confirm the first pilot inputs |
 | 23 Dec 2026 | D05, D11, D06 design direction | Fictional pilot | Product design | User delegated lower-risk verification, simple calendar and pricing comparison | Staff proof for sensitive actions, one shared slot at a time, compare metered vs fixed | Verify procedure, hours, fees and customer willingness. No live approval |
-| 23 Dec 2026 | Phase 1, M07, L01 | Local documentation | Documentation review | [Status §12](PROJECT_STATUS.md#12-evidence-gates-and-challenge-review) | Inventory, register and prompt text inspected | UI execution and external evidence pending |
+| 23 Dec 2026 | Phase 1, L01 | Local documentation | Documentation review | [Status §12](PROJECT_STATUS.md#12-evidence-gates-and-challenge-review) | Inventory and register inspected | UI execution and external evidence pending |
 | 23 Dec 2026 | BD08 · decision 23 | Pilot policy | Product owner | Owner reply during V2/V3 reconciliation | Staffed team and named backup required, host may follow | Prove coverage, competing slots and moves. No live approval |
 | 23 Dec 2026 | BD13 · pilot reporting | Proposed | Product owner | Owner deferred measure to pilot review | Window, denominator and repeat exclusion remain provisional | Sales and pilot owner review before enrolment |
-| 23 Dec 2026 | REC-42 · inventory and content | Existing Stitch project | Documentation review | [Screen observations](../03-design/STITCH_SCREENS.md#14-existing-project-review--23-december-2026) | 42 active prefixes found among 62 entries | Rendered review and interaction tests open |
 
 ## 6. Pre-development enhancement roadmap
 
@@ -112,17 +115,17 @@ Baseline reviewed on 23 December 2026, 23 local files plus the independent revie
 | [V1 scope](../01-product/V1_SCOPE.md), [PRD](../01-product/PRD.md) | Pilot and paid boundaries, customer outcomes, actors, T01–T12. Keep unsolicited first contact outside the product. |
 | [README](../README.md), [Product guide](../01-product/reachOut%20%E2%80%94%20Product%20Guide.md) | Onboarding and example journey. Identify fictional data and distinguish enquiry from acquisition by unsolicited calls. |
 | [ADR 001](../04-engineering/ADR_001_MODULAR_MONOLITH.md), [System](../04-engineering/SYSTEM_DESIGN.md), [Configuration](../05-operations/CONFIGURATION.md) | Preserve D03. Check trust at entry, AI authority, recovery and deployment capacity. |
-| [Database](../04-engineering/DATABASE_DESIGN.md), [API](../04-engineering/API_DESIGN.md), [Integrations](../04-engineering/INTEGRATIONS.md) | Physical sketches and interfaces. Reconcile against approved domain ownership before freezing. Keep future connectors out of pilot. |
+| [Database](../04-engineering/DATABASE_DESIGN.md), [API](../04-engineering/API_SPECIFICATIONS.md), [Integrations](../04-engineering/INTEGRATIONS.md) | Physical sketches and interfaces. Reconcile against approved domain ownership before freezing. Keep future connectors out of pilot. |
 | [Call scripts](../03-design/CALL_SCRIPTS.md), [Service quality](../05-operations/SERVICE_QUALITY.md), [Costs](COSTS.md) | Reviewable copy, service measures and experiments. No approved tariff or recorded performance implied. |
-| [UX](../03-design/UX_DESIGN.md), [Screen index](../03-design/STITCH_SCREENS.md), [Gemini brief](../03-design/STITCH_GEMINI_MASTER.md), [Prompt library](../03-design/STITCH_PROMPTS.html) | Check authorization, failure and recovery in existing states. Keep the embedded prompt synchronized. |
+| [UI/UX specification](../03-design/UX_DESIGN.md) | Check permissions, failures and recovery for each workflow on desktop and mobile. |
 | [Build readiness](BUILD_READINESS.md), [Project status](PROJECT_STATUS.md) | Decisions, acceptance, evidence and the forward plan. A listed test is not a pass. |
-| [Original PRD](../99-archive/PRD_%20reachOut%20MVP%20%28Telugu%20and%20Hindi%29.md), [Original implementation plan](../99-archive/Implementation%20plan%20%E2%80%94%20Telugu%20and%20Hindi%20AI%20sales%20calls.md), [India pilot research](../99-archive/AI%20sales%20calls%20in%20Telugu%20and%20Hindi%20%E2%80%94%20India%20pilot%20research.md), [48-state archive](../99-archive/STITCH_REFERENCE_48.md) | Historical references only. Superseded for live cold calls, delivery estimates, current tenant model and six excluded screens. Preserve original context. |
+| [Original PRD](../99-archive/PRD_%20reachOut%20MVP%20%28Telugu%20and%20Hindi%29.md), [Original implementation plan](../99-archive/Implementation%20plan%20%E2%80%94%20Telugu%20and%20Hindi%20AI%20sales%20calls.md), [India pilot research](../99-archive/AI%20sales%20calls%20in%20Telugu%20and%20Hindi%20%E2%80%94%20India%20pilot%20research.md) | Historical references only. Superseded for live cold calls, delivery estimates, current tenant model and six excluded screens. Preserve original context. |
 
 The main dependency is trusted tenant and caller identity. It controls access to history and which commitment can be closed. Suppression needs independent recovery and works even when identity is unknown. Phone concurrency and calendar capacity are separate decisions. Commercial viability needs both measured costs and a comparison group. A polished dashboard cannot resolve these dependencies.
 
 ### Historical review plan and exit criteria
 
-This table tracks the earlier documentation review. Use [Progress](../../PROGRESS.md#phases) for delivery order and record each feature ID separately in build evidence.
+This table tracks the earlier documentation review. Use [Progress](../../PROGRESS.md#work-packages-in-build-order) for delivery order and record each feature ID separately in build evidence.
 
 | Review step and finding | Recommendation and decision | Alternative and cost | Documents affected | Exit evidence |
 |---|---|---|---|---|
@@ -133,7 +136,7 @@ This table tracks the earlier documentation review. Use [Progress](../../PROGRES
 | 5 · Unsafe AI promises | D05, D12. Constrain actions to verified receipts, rehearse bilingual exceptions | Human-only sensitive operations reduce automation and exposure | System, scripts, UX, quality | Native reviewers approve both languages and staff accept escalation ownership |
 | 6 · External effects and restore gaps | D03, D09, D14. Keep modular monolith and prove recovery against independent evidence | Managed coordination adds cost and enables multiple hosts | ADR, system, configuration, integrations, recovery runbook | Threat walkthrough, lock review, agreed recovery objectives and observed staging drills |
 | 7 · Provider and margin uncertainty | D04, D06–07. Compare like-for-like outcomes, receipts and full-use cost | A single supplier trial is cheaper but weakens comparison | Provider matrix, costs, quality | Dated account tests and quote, approved route, data policy and sensitivity review for each enabled capability |
-| 8 · Contract drift | After relevant business approvals, reconcile each action across contracts | Freezing first would bake unresolved choices into interfaces | API, database, integration, PRD, UX, Stitch documents | Actor, rule, entity, state, receipt, job, error and test trace for every enabled action, reviewed by each owner |
+| 8 · Contract drift | After relevant business approvals, reconcile each action across contracts | Freezing first would bake unresolved choices into interfaces | API, database, integration, PRD, UX | Actor, rule, entity, state, receipt, job, error and test trace for every enabled action, reviewed by each owner |
 | 9 · Delivery estimates incomplete | Re-estimate five slices and verify dependencies per gate | One fixed launch date couples unrelated risks | Readiness, status, costs | Owners, estimates, evidence requirements and rollback responsibility accepted per slice |
 | 10 · Readiness mixes plans and results | Have a reviewer outside the implementation team challenge each gate | Self-review is faster but cannot provide independent sign-off | Status, decision and evidence logs | Signed residual risks, separate documentation, feasibility, customer and production assessments with evidence |
 
@@ -152,7 +155,7 @@ Phases 10–7 can prepare options and test designs while approvals are pending. 
 
 ### Business-rule decision crosswalk
 
-The 23 [confirmed choices](../02-domain/BUSINESS_RULES.md#21-confirmed-decision-register) supersede conflicting drafts. The BD identifiers below correspond to the supplied rules’ D numbers. They are distinct from project decisions and screen IDs. BD07 cardinality is settled. Remaining details need the named owners in [the business decision register](../02-domain/BUSINESS_RULES.md#22-outstanding-decisions-and-release-evidence).
+The 23 [confirmed choices](../02-domain/BUSINESS_RULES.md#21-confirmed-decision-register) supersede conflicting drafts. The BD identifiers below correspond to the supplied rules’ D numbers. They are distinct from project decisions. BD07 cardinality is settled. Remaining details need the named owners in [the business decision register](../02-domain/BUSINESS_RULES.md#22-outstanding-decisions-and-release-evidence).
 
 | Business policy | Related project decision | Evidence before freeze or enablement |
 |---|---|---|
@@ -181,7 +184,7 @@ REC numbers refer to the V2 review with the V3 corrections. Use §5 for the actu
 | 19–20, 31–32, 37 | Engineering · approved policy for each operation | Freeze scoped interfaces, lock order and receipts after walkthrough. Verify unauthorized replay denial, isolation, concurrency and event redrive. |
 | 23, 27, 40 | Content and QA · BD05/15 | Sign off current offer authority, withdrawal and every selected language per workflow. Require zero critical failures. |
 | 25–26, 35–36 | Pilot owner and finance · BD13/17–18 | Approve attribution, baseline and staffing. Supply quotes, named effort, sale corrections and same-source comparison. |
-| 38–39, 41–44 | Product and design · scope, BD16 if enabled | Verify canonical links, isolated examples, optional send limit and rendered 42-state walkthrough. Historical and future designs stay excluded. |
+| 38–39, 41–44 | Product and design · scope, BD16 if enabled | Verify canonical links, isolated examples, optional send limit and desktop and mobile workflows. Historical and future designs stay excluded. |
 
 For each slice, first record policy and design sign-off, then separately record implementation tests and any account or live approvals. [Stage checks](PROJECT_STATUS.md#14-stage-acceptance) define the minimum applicable cases.
 

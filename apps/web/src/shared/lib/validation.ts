@@ -3,7 +3,7 @@ import {
   AccessReason,
   CSV_BYTES,
   CsvError,
-  DemoPhone,
+  BusinessPhone,
   LeadDraft,
   Slot,
   StaffRole,
@@ -41,20 +41,27 @@ export function validateLeadDraftInput(raw: {
   objective: string;
 }):
   | { success: true; data: LeadDraftType }
-  | { success: false; fieldErrors: Partial<Record<"name" | "phone" | "language" | "objective", string>> } {
-  const fieldErrors: Partial<Record<"name" | "phone" | "language" | "objective", string>> = {};
+  | {
+      success: false;
+      fieldErrors: Partial<
+        Record<"name" | "phone" | "language" | "objective", string>
+      >;
+    } {
+  const fieldErrors: Partial<
+    Record<"name" | "phone" | "language" | "objective", string>
+  > = {};
   const trimmedName = raw.name.trim();
   const normalizedPhone = normalizeIndianPhone(raw.phone);
 
   if (!trimmedName) {
     fieldErrors.name = "Enter a name.";
   } else if (!LeadDraft.shape.name.safeParse(trimmedName).success) {
-    fieldErrors.name = "Enter a valid name (letters, spaces, hyphens, up to 80 characters).";
+    fieldErrors.name =
+      "Enter a valid name (letters, spaces, hyphens, up to 80 characters).";
   }
 
-  if (!normalizedPhone || !DemoPhone.safeParse(normalizedPhone).success) {
-    fieldErrors.phone =
-      "Enter a valid 10-digit Indian mobile number (+91) from the demo set (9000000xxx or 9000001xxx).";
+  if (!normalizedPhone || !BusinessPhone.safeParse(normalizedPhone).success) {
+    fieldErrors.phone = "Enter a valid 10-digit Indian mobile number (+91).";
   }
 
   if (!LeadDraft.shape.language.safeParse(raw.language).success) {
@@ -79,7 +86,12 @@ export function validateLeadDraftInput(raw: {
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       const key = issue.path[0];
-      if (key === "name" || key === "phone" || key === "language" || key === "objective") {
+      if (
+        key === "name" ||
+        key === "phone" ||
+        key === "language" ||
+        key === "objective"
+      ) {
         fieldErrors[key] = issue.message;
       }
     }
@@ -95,7 +107,7 @@ export const TaskReassignSchema = z.strictObject({
 });
 
 export const TeamInviteSchema = z.strictObject({
-  memberId: z.string().trim().min(1, "Choose a demo identity.").max(50),
+  memberId: z.string().trim().min(1, "Choose a staff account.").max(50),
   role: StaffRole,
 });
 

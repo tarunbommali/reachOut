@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { TransferReason, type Contact } from "@reachout/contracts";
+import { TransferReason, type TaskDetail } from "@reachout/contracts";
 import { formatIstDateTime } from "../../shared/lib/format";
-import type { TransferReasonValue } from "../../shared/lib/use-workspace-actions";
+import type { TaskTransfer } from "@reachout/contracts";
 import { TaskReassignSchema } from "../../shared/lib/validation";
 import { Button } from "../../shared/ui/Button";
 import { Field } from "../../shared/ui/Field";
@@ -12,9 +12,12 @@ export function TaskAssignmentPanel({
   busy,
   onReassign,
 }: {
-  contact: Contact;
+  contact: Pick<
+    TaskDetail | import("@reachout/contracts").Contact,
+    "owner" | "assignees" | "transfers"
+  >;
   busy: boolean;
-  onReassign: (assigneeId: string, reason: TransferReasonValue) => void;
+  onReassign: (assigneeId: string, reason: TaskTransfer["reason"]) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [assigneeId, setAssigneeId] = useState("");
@@ -36,7 +39,8 @@ export function TaskAssignmentPanel({
     if (!parsed.success) {
       const nextErrors: { assigneeId?: string; reason?: string } = {};
       for (const issue of parsed.error.issues) {
-        if (issue.path[0] === "assigneeId") nextErrors.assigneeId = "Choose a teammate.";
+        if (issue.path[0] === "assigneeId")
+          nextErrors.assigneeId = "Choose a teammate.";
         if (issue.path[0] === "reason") nextErrors.reason = "Choose a reason.";
       }
       setFieldErrors(nextErrors);
@@ -63,8 +67,8 @@ export function TaskAssignmentPanel({
         {editing && (
           <form className="ui-stack" noValidate onSubmit={handleSubmit}>
             <p>
-              Only the owner changes. Deadlines, bookings and call preferences stay the
-              same.
+              Only the owner changes. Deadlines, bookings and call preferences
+              stay the same.
             </p>
             {summaryError && (
               <Notice tone="danger" role="alert">
@@ -83,11 +87,16 @@ export function TaskAssignmentPanel({
                   value={assigneeId}
                   aria-invalid={Boolean(fieldErrors.assigneeId)}
                   aria-describedby={
-                    fieldErrors.assigneeId ? "reassign-assignee-error" : undefined
+                    fieldErrors.assigneeId
+                      ? "reassign-assignee-error"
+                      : undefined
                   }
                   onChange={(e) => {
                     setAssigneeId(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, assigneeId: undefined }));
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      assigneeId: undefined,
+                    }));
                     setSummaryError("");
                   }}
                 >
@@ -99,7 +108,11 @@ export function TaskAssignmentPanel({
                   ))}
                 </select>
               </Field>
-              <Field id="reassign-reason" label="Reason" error={fieldErrors.reason}>
+              <Field
+                id="reassign-reason"
+                label="Reason"
+                error={fieldErrors.reason}
+              >
                 <select
                   id="reassign-reason"
                   name="reason"

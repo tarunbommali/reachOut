@@ -6,7 +6,7 @@ import {
   CSV_PREVIEW_MS,
   CSV_ROWS,
   CsvError,
-  DemoPhone,
+  BusinessPhone,
   ImportStatus,
   ObjectType,
   SourceAccount,
@@ -138,7 +138,8 @@ function RowEditor({
               {key === "phone" && !editingPhone ? (
                 <div className="ui-masked-number">
                   <span>
-                    {normalizedPhone && DemoPhone.safeParse(normalizedPhone).success
+                    {normalizedPhone &&
+                    BusinessPhone.safeParse(normalizedPhone).success
                       ? `+91 ••••• ••${normalizedPhone.slice(-3)}`
                       : "Invalid number"}
                   </span>
@@ -147,7 +148,9 @@ function RowEditor({
                     onClick={() => {
                       setEdit({ ...edit, phone: "" });
                       setEditingPhone(true);
-                      requestAnimationFrame(() => document.getElementById(id)?.focus());
+                      requestAnimationFrame(() =>
+                        document.getElementById(id)?.focus(),
+                      );
                     }}
                   >
                     Change number
@@ -200,7 +203,7 @@ export function CsvImport({
 }: {
   data: Workspace;
   token: string;
-  close: (saved: boolean,batchId?:string) => void;
+  close: (saved: boolean, batchId?: string) => void;
 }) {
   const client = useQueryClient();
   const [step, setStep] = useState<Step>("choose");
@@ -256,7 +259,7 @@ export function CsvImport({
     return () => {
       activeRef.current = false;
       if (batchRef.current && !commandRef.current) {
-        void api.discardCsv(token, batchRef.current).catch(() => {});
+        void api.discardCsv(batchRef.current).catch(() => {});
       }
     };
   }, [token]);
@@ -299,7 +302,9 @@ export function CsvImport({
       validateCsvFile(file);
       let csv: string;
       try {
-        csv = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+        csv = new TextDecoder("utf-8", { fatal: true }).decode(
+          await file.arrayBuffer(),
+        );
       } catch {
         throw new CsvError("Choose a valid UTF-8 CSV file.");
       }
@@ -335,15 +340,15 @@ export function CsvImport({
         ownerId: nextOwner,
       };
       const response = preview
-        ? await api.recheckCsv(token, preview.id, {
+        ? await api.recheckCsv(preview.id, {
             ...input,
             revision: preview.revision,
             distinct: nextDistinct,
           })
-        : await api.previewCsv(token, input);
+        : await api.previewCsv(input);
 
       if (!activeRef.current) {
-        void api.discardCsv(token, response.id).catch(() => {});
+        void api.discardCsv(response.id).catch(() => {});
         return;
       }
       batchRef.current = response.id;
@@ -352,7 +357,9 @@ export function CsvImport({
       setRows(nextRows);
       setDistinct(nextDistinct);
       setTable(undefined);
-      setSelected(response.rows.filter((r) => r.status === "ready").map((r) => r.row));
+      setSelected(
+        response.rows.filter((r) => r.status === "ready").map((r) => r.row),
+      );
       setEditing(undefined);
       setMatching(undefined);
       setStep("review");
@@ -383,7 +390,9 @@ export function CsvImport({
       void checkRows(
         mapCsv(
           table,
-          table.headers.map((h) => csvColumns.find((k) => mapping[k] === h) ?? ""),
+          table.headers.map(
+            (h) => csvColumns.find((k) => mapping[k] === h) ?? "",
+          ),
         ),
       );
     } catch (err) {
@@ -408,7 +417,6 @@ export function CsvImport({
     setRetry(false);
     try {
       const receipt = await api.commitCsv(
-        token,
         preview.id,
         commandRef.current.input,
         commandRef.current.key,
@@ -462,7 +470,7 @@ export function CsvImport({
     if (id && !retry && !expired) {
       setBusyMessage("Discarding preview…");
       try {
-        await api.discardCsv(token, id);
+        await api.discardCsv(id);
       } catch (err) {
         if (!(err instanceof RequestError && err.status === 404)) {
           handleFailure(err);
@@ -498,7 +506,9 @@ export function CsvImport({
               disabled={Boolean(busyMessage)}
               onClick={() => void cancelImport()}
             >
-              {retry || expired || step === "denied" ? "Back to leads" : "Cancel import"}
+              {retry || expired || step === "denied"
+                ? "Back to leads"
+                : "Cancel import"}
             </Button>
           )}
         </Row>
@@ -509,8 +519,8 @@ export function CsvImport({
 
         {step !== "result" && step !== "denied" && (
           <p>
-            Ready means this row can be imported. Importing gives no permission to call or
-            message anyone.
+            Ready means this row can be imported. Importing gives no permission
+            to call or message anyone.
           </p>
         )}
 
@@ -525,16 +535,16 @@ export function CsvImport({
         {step === "choose" && (
           <Stack>
             <p>
-              Fictional data only. Choose one UTF-8 CSV with a header row. Maximum{" "}
-              {CSV_BYTES / 1024} KiB and {CSV_ROWS} data rows. Use up to 16 columns and
-              512 bytes per cell.
+              Choose one UTF-8 CSV with a header row. Maximum {CSV_BYTES / 1024}{" "}
+              KiB and {CSV_ROWS} data rows. Use up to 16 columns and 512 bytes
+              per cell.
             </p>
             <div className="ui-actions">
               {(["template", "example"] as const).map((kind) => (
                 <Button
                   key={kind}
                   disabled={locked}
-                  onClick={() => api.csvFile(token, kind).catch(handleFailure)}
+                  onClick={() => api.csvFile(kind).catch(handleFailure)}
                 >
                   {kind === "template"
                     ? "Download template"
@@ -548,10 +558,10 @@ export function CsvImport({
                 <p>{requiredColumns.join(", ")}</p>
                 <p>Optional headers · source_record_id, evidence_ref</p>
                 <p>
-                  Use Telugu or Hindi, Demo or Fees, dates in YYYY-MM-DD, the current
-                  offer and purpose “Staff review”. Use a fictional source ID such as form
-                  and optional EV- references. Demo numbers start with 9000000 or 9000001
-                  followed by three digits.
+                  Use Telugu or Hindi, Demo or Fees, dates in YYYY-MM-DD, the
+                  current offer and purpose “Staff review”. Use the original
+                  source ID such as form and optional EV- references. Use
+                  ten-digit Indian mobile numbers.
                 </p>
               </Stack>
             </Panel>
@@ -574,8 +584,8 @@ export function CsvImport({
         {step === "map" && table && mapping && (
           <Stack>
             <p>
-              {table.rows.length} rows · Match each required field once. Unmapped columns
-              are ignored.
+              {table.rows.length} rows · Match each required field once.
+              Unmapped columns are ignored.
             </p>
             <div className="ui-form-grid">
               <Field id="map-source-account" label="Source account">
@@ -583,7 +593,9 @@ export function CsvImport({
                   id="map-source-account"
                   disabled={locked}
                   value={source}
-                  onChange={(e) => setSource(SourceAccount.parse(e.target.value))}
+                  onChange={(e) =>
+                    setSource(SourceAccount.parse(e.target.value))
+                  }
                 >
                   <option value="centre">Training centre</option>
                   <option value="events">Events</option>
@@ -615,7 +627,9 @@ export function CsvImport({
                     id={`map-${k}`}
                     disabled={locked}
                     value={mapping[k]}
-                    onChange={(e) => setMapping({ ...mapping, [k]: e.target.value })}
+                    onChange={(e) =>
+                      setMapping({ ...mapping, [k]: e.target.value })
+                    }
                   >
                     <option value="">
                       {requiredColumns.some((c) => c === k)
@@ -632,7 +646,11 @@ export function CsvImport({
               ))}
             </div>
             <div className="ui-actions">
-              <Button disabled={locked} variant="primary" onClick={applyMapping}>
+              <Button
+                disabled={locked}
+                variant="primary"
+                onClick={applyMapping}
+              >
                 Preview rows
               </Button>
               <Button
@@ -683,8 +701,10 @@ export function CsvImport({
 
             {preview.rows.map((p) => {
               const v = rows[p.row - 1]!;
-              const action = p.status === "missingSource" ? "Review source" : "Edit row";
-              const rowDisabled = locked || Boolean(editing) || Boolean(matching);
+              const action =
+                p.status === "missingSource" ? "Review source" : "Edit row";
+              const rowDisabled =
+                locked || Boolean(editing) || Boolean(matching);
               return (
                 <div
                   key={p.row}
@@ -723,8 +743,10 @@ export function CsvImport({
                       {sanitizeCsvCell(v.source_id)}
                       <small>{sanitizeCsvCell(v.date_obtained)}</small>
                       <small>
-                        {v.source_record_id ? "Record supplied" : "No record ID"} ·{" "}
-                        {v.evidence_ref ? "Evidence supplied" : "No evidence"}
+                        {v.source_record_id
+                          ? "Record supplied"
+                          : "No record ID"}{" "}
+                        · {v.evidence_ref ? "Evidence supplied" : "No evidence"}
                       </small>
                     </div>
 
@@ -815,13 +837,21 @@ export function CsvImport({
                             <Button
                               disabled={locked}
                               onClick={() =>
-                                void checkRows(rows, [...distinct, p.row], owner, p.row)
+                                void checkRows(
+                                  rows,
+                                  [...distinct, p.row],
+                                  owner,
+                                  p.row,
+                                )
                               }
                             >
                               Different household member
                             </Button>
                           )}
-                          <Button disabled={locked} onClick={() => setMatching(undefined)}>
+                          <Button
+                            disabled={locked}
+                            onClick={() => setMatching(undefined)}
+                          >
                             Leave for review
                           </Button>
                         </div>
@@ -832,7 +862,9 @@ export function CsvImport({
               );
             })}
 
-            {!ready && <p>No rows are ready. Correct the flagged rows or cancel.</p>}
+            {!ready && (
+              <p>No rows are ready. Correct the flagged rows or cancel.</p>
+            )}
 
             <Row>
               <strong>
@@ -847,7 +879,10 @@ export function CsvImport({
                 </Button>
                 <Button
                   disabled={
-                    locked || !selected.length || Boolean(editing) || Boolean(matching)
+                    locked ||
+                    !selected.length ||
+                    Boolean(editing) ||
+                    Boolean(matching)
                   }
                   variant="primary"
                   onClick={() => {
@@ -868,8 +903,8 @@ export function CsvImport({
               Save {formatLeadCount(selected.length)} for {preview.owner}?
             </h2>
             <p>
-              {rows.length - selected.length} rows will be left out. No calls or messages
-              will be scheduled.
+              {rows.length - selected.length} rows will be left out. No calls or
+              messages will be scheduled.
             </p>
             <Totals values={preview.counts} />
             {selected.length < ready && (
@@ -882,11 +917,15 @@ export function CsvImport({
                   disabled={Boolean(busyMessage) || !selected.length}
                   onClick={() => void commitImport()}
                 >
-                  {retry ? "Retry import" : `Save ${formatLeadCount(selected.length)}`}
+                  {retry
+                    ? "Retry import"
+                    : `Save ${formatLeadCount(selected.length)}`}
                 </Button>
               )}
               {!locked && (
-                <Button onClick={() => setStep("review")}>Back to review</Button>
+                <Button onClick={() => setStep("review")}>
+                  Back to review
+                </Button>
               )}
             </div>
           </Stack>
@@ -895,8 +934,8 @@ export function CsvImport({
         {result && (
           <Stack>
             <Notice tone="success" role="status">
-              {formatLeadCount(result.imported)} saved. {result.skipped} left out. No
-              contact scheduled.
+              {formatLeadCount(result.imported)} saved. {result.skipped} left
+              out. No contact scheduled.
             </Notice>
             <h2>
               {result.total} rows ·{" "}
@@ -906,20 +945,22 @@ export function CsvImport({
             <Totals values={result.counts} />
             {result.counts.ready > result.imported && (
               <p>
-                {result.counts.ready - result.imported} ready rows left out by choice.
+                {result.counts.ready - result.imported} ready rows left out by
+                choice.
               </p>
             )}
             <div>
               {result.imported > 0 ? (
-                <Button variant="primary" onClick={() => close(true, result.id)}>
+                <Button
+                  variant="primary"
+                  onClick={() => close(true, result.id)}
+                >
                   View imported enquiries
                 </Button>
               ) : (
                 <p>No enquiries were saved in this import.</p>
               )}
-              <Button onClick={() => close(true)}>
-                View leads
-              </Button>
+              <Button onClick={() => close(true)}>View leads</Button>
             </div>
           </Stack>
         )}

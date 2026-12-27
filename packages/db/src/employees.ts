@@ -1,16 +1,8 @@
-import { migrations, migrationSql } from "./migrations.js";
-import { existsSync } from "node:fs";
-import { mkdtemp, rename } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { CompiledQuery } from "kysely";
-import {
-  EmployeeRecord,
-  initialEmployee,
-  type Employee,
-} from "@reachout/contracts";
+import { EmployeeRecord, type Employee } from "@reachout/contracts";
 import {
   Reject,
-  type BusinessState,
   type EmployeeStore,
   type EmployeeAccess,
 } from "@reachout/domain";
@@ -46,10 +38,6 @@ const presetCodes: Record<string, string> = {
 // Maintain the queryable current configuration in the very same transaction.
 async function write(q: Query, business: string, actor: string, e: Employee) {
   const key = [business, e.id];
-  await q("INSERT INTO workspace_users VALUES ($1,$2) ON CONFLICT DO NOTHING", [
-    business,
-    actor,
-  ]);
   const params = [
     ...key,
     e.name,
@@ -194,38 +182,26 @@ async function authorized<T>(
   access: EmployeeAccess,
   q: Query,
   work: (q: Query) => Promise<T>,
-  local?: () => BusinessState,
 ) {
-  const [row] = await q(
-    "SELECT snapshot FROM simulation_workspaces WHERE business_id=$1 FOR UPDATE",
-    [access.businessId],
+  const { businessId, actorId } = access;
+  // Serialize revision checks per business and ensure the role authorized by
+  // the API is still current for the duration of this transaction.
+  const [member] = await q(
+    `SELECT b.id FROM businesses b
+       JOIN memberships m ON m.business_id=b.id
+       JOIN users u ON u.id=m.user_id
+       WHERE b.id=$1 AND m.user_id=$2 AND m.role=$3
+         AND b.status='active' AND m.status='active' AND u.status='active'
+       FOR NO KEY UPDATE OF b FOR SHARE OF m,u`,
+    [businessId, actorId, access.role],
   );
-  if (!row) throw new Reject(404, "Workspace unavailable.");
-  const team = local
-    ? (() => {
-        try {
-          return local().team;
-        } catch {
-          return undefined;
-        }
-      })()
-    : (row.snapshot as BusinessState).team;
-  access.check(team);
-  // Keep the original sample scoped to the existing demonstration business.
-  if (
-    access.businessId === "sahaja" &&
-    !(
-      await q(
-        "SELECT 1 FROM ai_employees WHERE business_id=$1 AND employee_id='farhan'",
-        [access.businessId],
-      )
-    ).length
-  )
-    await write(q, access.businessId, access.actorId, initialEmployee);
+  if (!member) throw new Reject(403, "Business access required.");
   return work(q);
 }
 
-export function postgresEmployees(pool: ReturnType<typeof processPool>) {
+export function postgresEmployees(
+  pool: Pick<ReturnType<typeof processPool>, "use">,
+) {
   return repository((access, work) =>
     pool.use(false, (db) =>
       db
@@ -244,77 +220,4 @@ export function postgresEmployees(pool: ReturnType<typeof processPool>) {
         ),
     ),
   );
-}
-
-async function openEmbedded(path?: string) {
-  const { PGlite } = await import("@electric-sql/pglite");
-  // Publish a fresh cluster only after initialization has finished. A dev
-  // server restart during initdb must not leave a partially created PGDATA.
-  if (path && !existsSync(path)) {
-    const staging = await mkdtemp(path + "-init-");
-    const fresh = new PGlite(staging);
-    await fresh.waitReady;
-    await fresh.close();
-    await rename(staging, path);
-  }
-  const db = new PGlite(path);
-  try {
-    await db.transaction(async (tx) => {
-      await tx.exec(
-        "CREATE TABLE IF NOT EXISTS reachout_migrations (name text PRIMARY KEY,applied_at timestamptz DEFAULT now())",
-      );
-      for (const name of migrations) {
-        if (
-          (
-            await tx.query(
-              "SELECT name FROM reachout_migrations WHERE name=$1",
-              [name],
-            )
-          ).rows.length
-        )
-          continue;
-        await tx.exec(await migrationSql(name));
-        await tx.query("INSERT INTO reachout_migrations(name) VALUES ($1)", [
-          name,
-        ]);
-      }
-    });
-    return db;
-  } catch (error) {
-    await db.close();
-    throw error;
-  }
-}
-
-export function embeddedEmployees(
-  read: (id: string) => BusinessState,
-  path?: string,
-) {
-  let pending: ReturnType<typeof openEmbedded> | undefined;
-  const employees = repository(async (access, work) => {
-    const db = await (pending ??= openEmbedded(path).catch((error) => {
-      pending = undefined;
-      throw error;
-    }));
-    return db.transaction(async (tx) => {
-      const id = access.businessId;
-      await tx.query(
-        "INSERT INTO simulation_workspaces VALUES ($1,$2::jsonb) ON CONFLICT DO NOTHING",
-        [id, JSON.stringify({ company: { id } })],
-      );
-      return authorized(
-        access,
-        async (statement, params) =>
-          (await tx.query<Record<string, unknown>>(statement, params)).rows,
-        work,
-        () => read(id),
-      );
-    });
-  });
-  return {
-    employees,
-    async close() {
-      if (pending) await (await pending).close();
-    },
-  };
 }

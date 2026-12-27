@@ -48,15 +48,7 @@ function Status({ value }: { value: string }) {
   );
 }
 
-const shortStatus = {
-  "Privacy retest first": "Retest",
-  "Local session checks only": "Sessions only",
-  "Correction needed": "Needs fix",
-  "Pending verification": "Unverified",
-  Planned: "Planned",
-  Local: "Local",
-  Incomplete: "Incomplete",
-};
+const shortStatus = (status: string) => status.split(" · ")[0];
 
 function Progress() {
   return (
@@ -64,7 +56,7 @@ function Progress() {
       {progress.map(([id, name, feature, status]) => (
         <li key={id} title={`${id} · ${feature} — ${status}`}>
           <strong>{name}</strong>
-          <span data-status={shortStatus[status]}>{shortStatus[status]}</span>
+          <span data-status={shortStatus(status)}>{shortStatus(status)}</span>
         </li>
       ))}
     </ul>

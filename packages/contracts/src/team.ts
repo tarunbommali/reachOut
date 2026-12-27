@@ -69,7 +69,7 @@ const event = z.strictObject({
   at: stamp,
   outcome: label,
 });
-// Complete, business-scoped snapshot. A missing section denotes a legacy workspace.
+// Complete, business-scoped snapshot. A missing section denotes a new business.
 export const TeamState = z.strictObject({
   schema: z.literal(1),
   members: z.array(

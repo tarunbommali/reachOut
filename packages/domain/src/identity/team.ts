@@ -11,7 +11,6 @@ import {
   Reject,
   type BusinessState,
   type Member,
-  type Person,
   type Store,
 } from "../model.js";
 import { businessOf, eligible, openWork } from "./index.js";
@@ -74,41 +73,76 @@ function record(
   return { version: ++state.version, message: outcome };
 }
 function items(state: BusinessState, id: string) {
-  return state.contacts.filter((p) => p.assignedTo === id && openWork(p));
+  return [
+    ...state.contacts.filter((p) => p.assignedTo === id && openWork(p)),
+    ...(state.callbacks ?? []).filter((p) => p.assignedTo === id),
+  ];
 }
 function inventory(state: BusinessState, id: string) {
+  const now = new Date();
+  const timeZone = state.company.timezone ?? "Asia/Kolkata";
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+  const display = new Intl.DateTimeFormat("en-IN", {
+    timeZone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const minutes = (clock: string) =>
+    Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
   return items(state, id)
     .map((p) => {
-      const hold = p.booking === "pending";
+      const ref = masked(state.company.id, p.id);
+      if ("dueAt" in p)
+        return {
+          ref,
+          type: "Callback",
+          deadline: Date.parse(p.dueAt),
+          due: display.format(new Date(p.dueAt)) + " " + timeZone,
+          overdue: Date.parse(p.dueAt) < now.getTime(),
+        };
       const due = p.reviewDue ?? p.time;
       return {
-        ref: masked(state.company.id, p.id),
-        type: hold
-          ? "Calendar hold · 26 Dec " + p.slot + " IST"
-          : p.status === "new"
-            ? p.enquiry?.source === "csv"
-              ? "CSV enquiry"
-              : "Manual enquiry"
-            : p.status === "open"
-              ? "Callback"
-              : "Staff review",
-        due: due ? "23 Dec " + due + " IST" : null,
-        // Same simulation clock as the work dashboard.
-        overdue: !!due && due < "15:55",
+        ref,
+        type:
+          p.booking === "pending"
+            ? ["Calendar hold", state.company.bookingDate, p.slot]
+                .filter(Boolean)
+                .join(" · ")
+            : p.status === "new"
+              ? p.enquiry?.source === "csv"
+                ? "CSV enquiry"
+                : "Manual enquiry"
+              : p.status === "open"
+                ? "Callback"
+                : "Staff review",
+        deadline: due
+          ? now.getTime() + (minutes(due) - minutes(clock)) * 60000
+          : Number.POSITIVE_INFINITY,
+        due: due ? due + " " + timeZone : null,
+        overdue: !!due && due < clock,
       };
     })
-    .sort((a, b) => (a.due ?? "z").localeCompare(b.due ?? "z"));
+    .sort((a, b) => a.deadline - b.deadline)
+    .map(({ ref, type, due, overdue }) => ({ ref, type, due, overdue }));
 }
 function backup(list: Member[], m: Member) {
   return list.find((b) => b.id !== m.id && b.id === m.backupId && eligible(b));
 }
 function move(
-  work: Person[],
+  work: ReturnType<typeof items>,
   next: Member | undefined,
   actor: Member,
   at: string,
 ) {
   for (const p of work) {
+    if ("dueAt" in p) {
+      p.assignedTo = next?.id ?? queue;
+      continue;
+    }
     const to = next?.name ?? "Staff recovery";
     (p.transfers ??= []).push({
       from: p.owner,
@@ -121,23 +155,77 @@ function move(
     p.owner = to;
   }
 }
-export function coverReset(
+// Both staff APIs use the same ownership and access transition.
+export function transitionMember(
   state: BusinessState,
-  list: Member[],
   actor: Member,
+  list: Member[],
+  action:
+    | Extract<TeamAction, { type: "changeRole" | "remove" | "emergency" }>
+    | { type: "reactivate"; memberId: string; reason: string },
 ) {
+  owner(state, actor);
+  const m = list.find((v) => v.id === action.memberId);
+  const row = state.team!.members.find((v) => v.id === action.memberId);
+  if (
+    !m ||
+    !row ||
+    m.role === "owner" ||
+    m.role === "platform" ||
+    m.id === actor.id
+  )
+    throw new Reject(403, "Staff change unavailable.");
+  const changing = action.type === "changeRole",
+    restoring = action.type === "reactivate";
+  if (restoring === m.active || (changing && action.role === m.role))
+    throw new Reject(409, conflict);
+  const work =
+    restoring || (changing && action.role !== "reviewer")
+      ? []
+      : items(state, m.id);
+  const emergency = action.type === "emergency";
+  const successor = "successorId" in action ? action.successorId : undefined;
+  const next = emergency
+    ? backup(list, m)
+    : list.find((s) => s.id === successor && s.id !== m.id && eligible(s));
+  if (!emergency && (work.length ? !next : !!successor))
+    throw new Reject(409, "Choose an eligible teammate for the open work.");
   const at = new Date().toISOString();
-  for (const p of state.contacts) {
-    const m = list.find((m) => m.id === p.assignedTo);
-    if (openWork(p) && !(m && eligible(m)))
-      move([p], m && backup(list, m), actor, at);
-  }
+  move(work, next, actor, at);
+  row.active = changing || restoring;
+  if (changing) row.role = action.role;
+  row.generation++;
+  row.changedAtVersion = state.version + 1;
+  const outcome = changing
+    ? "Role updated. The member must sign in again."
+    : restoring
+      ? "Access restored. The member must sign in again."
+      : emergency
+        ? "Access revoked."
+        : "Access removed.";
+  return record(
+    state,
+    actor,
+    m.id,
+    action.type,
+    m.active ? m.role : "Revoked",
+    row.active ? row.role : "Revoked",
+    action.reason,
+    outcome +
+      (work.length
+        ? " " +
+          work.length +
+          " moved to " +
+          (next ? masked(state.company.id, next.id) : "staff recovery") +
+          "."
+        : ""),
+    at,
+  );
 }
-
-export function staff(store: Store, fixtures: Member[]) {
+export function staff(store: Store, directory: Member[]) {
   async function identities(accountId?: string) {
     const result: { member: Member; invitation?: Offer }[] = [];
-    const matching = fixtures.filter((f) => !accountId || f.id === accountId);
+    const matching = directory.filter((f) => !accountId || f.id === accountId);
     for (const id of new Set(matching.map((m) => m.businessId))) {
       if (!id) {
         for (const f of matching)
@@ -146,7 +234,7 @@ export function staff(store: Store, fixtures: Member[]) {
         continue;
       }
       const state = await store.read(id);
-      const list = roster(state, fixtures);
+      const list = roster(state, directory);
       for (const member of list) {
         if (accountId && accountId !== member.id) continue;
         if (member.active) result.push({ member });
@@ -169,7 +257,7 @@ export function staff(store: Store, fixtures: Member[]) {
       if (
         !actor.active ||
         actor.businessId !== null ||
-        !fixtures.some(
+        !directory.some(
           (m) =>
             m.id === actor.id &&
             m.active &&
@@ -187,7 +275,7 @@ export function staff(store: Store, fixtures: Member[]) {
   async function view(actor: Member): Promise<TeamView> {
     const state = await store.read(businessOf(actor));
     owner(state, actor);
-    const list = roster(state, fixtures);
+    const list = roster(state, directory);
     const team = state.team!;
     const now = Date.now();
     const invitations = team.invitations.filter((i) => pending(i, now));
@@ -255,7 +343,7 @@ export function staff(store: Store, fixtures: Member[]) {
       (state) => owner(state, actor),
       (state) => {
         const team = state.team!;
-        const list = roster(state, fixtures);
+        const list = roster(state, directory);
         const now = Date.now(),
           at = new Date(now).toISOString();
         const log = (
@@ -340,53 +428,7 @@ export function staff(store: Store, fixtures: Member[]) {
             "Invitation created. Access starts only after acceptance.",
           );
         }
-        if (
-          !m.active ||
-          (action.type === "changeRole" && action.role === m.role)
-        )
-          throw new Reject(409, conflict);
-        const changing = action.type === "changeRole";
-        const work =
-          changing && action.role !== "reviewer" ? [] : items(state, m.id);
-        const next =
-          action.type === "emergency"
-            ? backup(list, m)
-            : list.find(
-                (s) =>
-                  s.id === action.successorId && s.id !== m.id && eligible(s),
-              );
-        if (
-          action.type !== "emergency" &&
-          (work.length ? !next : !!action.successorId)
-        )
-          throw new Reject(
-            409,
-            "Choose an eligible teammate for the open work.",
-          );
-        move(work, next, actor, at);
-        row.active = changing;
-        if (changing) row.role = action.role;
-        row.generation++;
-        row.changedAtVersion = state.version + 1;
-        const outcome = changing
-          ? "Role updated. The member must sign in again."
-          : action.type === "emergency"
-            ? "Access revoked."
-            : "Access removed.";
-        return log(
-          m.id,
-          m.role,
-          changing ? row.role : "Revoked",
-          action.reason,
-          outcome +
-            (work.length
-              ? " " +
-                work.length +
-                " moved to " +
-                (next ? masked(businessId, next.id) : "staff recovery") +
-                "."
-              : ""),
-        );
+        return transitionMember(state, actor, list, action);
       },
     );
   }

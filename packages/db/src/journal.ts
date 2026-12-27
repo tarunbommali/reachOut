@@ -37,6 +37,7 @@ type Control = {
   leader?: string;
   until: number;
   sampled?: number;
+  windowStart?: number;
   samples: number;
   ready: boolean;
   checking?: boolean;
@@ -55,6 +56,7 @@ function close(c: Control) {
   c.generation++;
   c.samples = 0;
   delete c.sampled;
+  delete c.windowStart;
   delete c.verified;
   c.ready = false;
 }
@@ -73,6 +75,7 @@ export interface JournalOptions {
   directory?: string;
   environment?: string;
   initialize?: boolean;
+  attach?: boolean;
   clock?: () => number;
 }
 export function journal(options: JournalOptions = {}) {
@@ -177,7 +180,7 @@ export function journal(options: JournalOptions = {}) {
     try {
       pause();
     } catch {
-      /* No mock boundary can run without the switch. */
+      /* Outbound work requires a working safety switch. */
     }
     try {
       change((c) => {
@@ -335,7 +338,7 @@ export function journal(options: JournalOptions = {}) {
     }
     const holds: NonNullable<BusinessState["holds"]> = [];
     for (const s of state.stops ?? []) {
-      if (s.source !== "legacy" && !c.registry[s.operationId]) {
+      if (s.source !== "existing" && !c.registry[s.operationId]) {
         holds.push({ ...s, state: "unconfirmed" });
         issue = true;
       }
@@ -426,11 +429,12 @@ export function journal(options: JournalOptions = {}) {
         (now < c.sampled || now - c.sampled > 30000)
       )
         close(c);
-      if (c.sampled === undefined || now - c.sampled >= 30000) {
-        c.sampled = now;
-        c.samples++;
-      }
-      c.ready = c.samples >= 7;
+      // Track freshness independently of elapsed quiet time. Faster polls
+      // tolerate timer jitter but cannot shorten the three-minute window.
+      c.windowStart ??= now;
+      c.sampled = now;
+      c.samples++;
+      c.ready = c.samples >= 7 && now - c.windowStart >= 180000;
       if (c.ready) c.checking = false;
       if (c.ready) c.verified = now;
       return c.ready;
@@ -449,10 +453,10 @@ export function journal(options: JournalOptions = {}) {
         ?.engaged === 0
     );
   }
-  function submit(generation: number, phone: string, attempt: string) {
+  function reserveAttempt(generation: number, phone: string, attempt: string) {
     return change((c) => {
       if (!allowed(c, generation) || c.uncertain[phone]) return false;
-      // This write IS the local mock submission. It serializes with registration.
+      // Reserve an uncertain attempt once, serialized with stop registration.
       c.uncertain[phone] = attempt;
       return true;
     });
@@ -483,7 +487,7 @@ export function journal(options: JournalOptions = {}) {
         const b = state.company.id;
         c.baseline[b] ??=
           state.stops
-            ?.filter((s) => s.source === "legacy")
+            ?.filter((s) => s.source === "existing")
             .map((s) => scope(b, s.phoneId)) ?? [];
         for (const m of state.team?.members ?? []) {
           const key = scope(b, m.id);
@@ -497,13 +501,18 @@ export function journal(options: JournalOptions = {}) {
   // Revoke the shared lease and pause before exposing any worker or reader.
   // Keep all pending positions, deliveries and access floors intact.
   try {
-    change((c) => {
-      close(c);
-      if (c.high > 0) c.checking = true;
-      delete c.leader;
-      c.until = 0;
-    });
-    pause();
+    if (options.attach) {
+      // A worker joining an existing API must respect its active lease.
+      read();
+    } else {
+      change((c) => {
+        close(c);
+        if (c.high > 0) c.checking = true;
+        delete c.leader;
+        c.until = 0;
+      });
+      pause();
+    }
   } catch (error) {
     log.close();
     external.close();
@@ -529,7 +538,7 @@ export function journal(options: JournalOptions = {}) {
     faults,
     missing,
     checkpoint,
-    submit,
+    reserveAttempt,
     close() {
       log.close();
       external.close();

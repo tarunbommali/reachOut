@@ -3,6 +3,7 @@ import type { AuthRole } from "@reachout/contracts";
 
 export interface AccessTokenPayload {
   sub: string;
+  familyId: string;
   role: AuthRole;
   businessId: string | null;
   exp: number;
@@ -56,7 +57,7 @@ export function verifyAccessToken(
 
   try {
     const parsed = JSON.parse(base64UrlDecode(body)) as AccessTokenPayload;
-    if (typeof parsed.sub !== "string" || typeof parsed.exp !== "number") {
+    if (typeof parsed.familyId !== "string" || !parsed.familyId || typeof parsed.sub !== "string" || typeof parsed.exp !== "number") {
       return null;
     }
     if (parsed.exp <= Math.floor(Date.now() / 1000)) {

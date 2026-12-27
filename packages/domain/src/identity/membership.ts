@@ -6,11 +6,11 @@ import {
   type Store,
 } from "../model.js";
 
-// Read legacy snapshots without saving until the next successful locked write.
-export function membershipStore(store: Store, fixtures: Member[]): Store {
+// Validate business membership before reads and recheck before writes.
+export function membershipStore(store: Store, directory: Member[]): Store {
   function load(state: BusinessState, id: string, partial = false) {
     if (state.company.id !== id) throw new Reject(403, ACCESS_CHANGED);
-    const local = fixtures.filter((m) => m.businessId === id);
+    const local = directory.filter((m) => m.businessId === id);
     if (!Object.hasOwn(state, "team")) {
       state.team = {
         schema: 1,
@@ -67,9 +67,9 @@ export function membershipStore(store: Store, fixtures: Member[]): Store {
     close: () => store.close(),
   };
 }
-export function roster(state: BusinessState, fixtures: Member[]): Member[] {
+export function roster(state: BusinessState, directory: Member[]): Member[] {
   return state.team!.members.map((m) => ({
-    ...fixtures.find(
+    ...directory.find(
       (f) => f.businessId === state.company.id && f.id === m.id,
     )!,
     ...m,

@@ -8,37 +8,23 @@ import {
   EmployeeRecord,
   NewEmployee,
   createEmployee,
-  type Employee,
-  type Hire,
 } from "@reachout/contracts";
 import type { AuthRepo } from "@reachout/db";
 import {
   Reject,
-  type EmployeeAccess,
   type EmployeeStore,
-  type Member,
 } from "@reachout/domain";
 import {
-  ACCESS_COOKIE,
   requireAuth,
   requireBusinessScope,
   requirePermission,
   verifyCsrf,
 } from "../auth/middleware.js";
 
-export interface LegacyEmployeeService {
-  list: () => Promise<Employee[]>;
-  create: (id: string, hire: Hire) => Promise<Employee>;
-  update: (draft: Employee) => Promise<Employee>;
-}
-
 export interface EmployeeRouteDeps {
   authRepo: AuthRepo;
   tokenSecret: string;
   employeeStore?: EmployeeStore;
-  legacyEmployees?: (actor: Member) => LegacyEmployeeService;
-  legacyAuthorize?: (authHeader?: string) => Member;
-  legacyCheckTeam?: (actor: Member) => Promise<void>;
 }
 
 export function registerEmployeeRoutes(
@@ -52,32 +38,7 @@ export function registerEmployeeRoutes(
     req: FastifyRequest,
     permission: "employees:read" | "employees:write",
     isMutation: boolean,
-  ): Promise<
-    | { legacy: LegacyEmployeeService; realUserId?: undefined }
-    | {
-        legacy?: undefined;
-        store: EmployeeStore;
-        access: EmployeeAccess;
-        realUserId: string;
-      }
-  > {
-    const hasRealCookieOrJwt =
-      Boolean(req.cookies?.[ACCESS_COOKIE]) ||
-      (req.headers.authorization?.startsWith("Bearer ") &&
-        req.headers.authorization.slice(7).includes("."));
-
-    if (
-      !hasRealCookieOrJwt &&
-      process.env.NODE_ENV === "test" &&
-      deps.legacyAuthorize &&
-      deps.legacyEmployees &&
-      deps.legacyCheckTeam
-    ) {
-      const actor = deps.legacyAuthorize(req.headers.authorization);
-      await deps.legacyCheckTeam(actor);
-      return { legacy: deps.legacyEmployees(actor) };
-    }
-
+  ) {
     await authenticate(req);
     if (isMutation) {
       await verifyCsrf(req);
@@ -95,7 +56,8 @@ export function registerEmployeeRoutes(
       access: {
         businessId: user.businessId!,
         actorId: user.id,
-        check: () => {},
+        businessName: user.businessName,
+        role: user.role,
       },
       realUserId: user.id,
     };
@@ -108,7 +70,6 @@ export function registerEmployeeRoutes(
     },
     async (req) => {
       const resolved = await resolveEmployeeAccess(req, "employees:read", false);
-      if (resolved.legacy) return resolved.legacy.list();
       return resolved.store.list(resolved.access);
     },
   );
@@ -124,9 +85,6 @@ export function registerEmployeeRoutes(
     },
     async (req) => {
       const resolved = await resolveEmployeeAccess(req, "employees:write", true);
-      if (resolved.legacy) {
-        return resolved.legacy.create(req.body.id, req.body.hire);
-      }
       const draft = createEmployee(req.body.id, req.body.hire);
       const saved = await resolved.store.save(resolved.access, draft, true);
       await deps.authRepo.recordAudit({
@@ -155,9 +113,6 @@ export function registerEmployeeRoutes(
       const resolved = await resolveEmployeeAccess(req, "employees:write", true);
       if (req.params.id !== req.body.id) {
         throw new Reject(422, "Check the employee ID.");
-      }
-      if (resolved.legacy) {
-        return resolved.legacy.update(req.body);
       }
       const saved = await resolved.store.save(resolved.access, req.body, false);
       await deps.authRepo.recordAudit({
@@ -188,9 +143,7 @@ export function registerEmployeeRoutes(
     async (req) => {
       const started = Date.now();
       const resolved = await resolveEmployeeAccess(req, "employees:read", true);
-      const list = resolved.legacy
-        ? await resolved.legacy.list()
-        : await resolved.store.list(resolved.access);
+      const list = await resolved.store.list(resolved.access);
       const employee = list.find((e) => e.id === req.params.id);
       if (!employee) {
         throw new Reject(404, "AI employee not found.");
@@ -206,7 +159,7 @@ export function registerEmployeeRoutes(
       if (stopRequested) {
         return {
           reply:
-            "Understood. I have noted your request to stop future sales calls to this number immediately. You will not receive follow-up sales calls from us.",
+            "Stop request detected. This chat has no caller number. Record the stop against the customer before any further sales contact.",
           citations: [],
           matchedOutcome: "Not interested",
           stopRequested: true,

@@ -1,5 +1,11 @@
 import {
   ACCESS_CHANGED,
+  Offer,
+  TaskSummary,
+  TaskDetail,
+  TaskReceipt,
+  type CallbackInput,
+  type TaskTransfer,
   AuthResponse,
   AuthUser,
   EmployeeChatResponse,
@@ -13,7 +19,7 @@ import {
   StaffMemberView,
   TeamView,
   Workspace,
-  type Action,
+  type EnquiryAction,
   type CommitImport,
   type CreateLead,
   type Employee,
@@ -45,13 +51,23 @@ export function getActiveSessionToken(): string | null {
 
 export function setCsrfToken(token: string | null): void {
   csrfTokenValue = token;
+  setActiveSessionToken(token ? crypto.randomUUID() : null);
 }
 
-function readCsrfFromCookie(): string | null {
-  if (csrfTokenValue) return csrfTokenValue;
+export function readCsrfFromCookie(): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(/(?:^|;\s*)reachout_csrf=([^;]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+// Tabs share cookies but keep independent React state and query caches.
+// Never use a replacement session to read, mutate or log out from an old tab.
+function checkTabSession() {
+  if (activeSessionToken && csrfTokenValue !== readCsrfFromCookie()) {
+    setCsrfToken(null);
+    window.dispatchEvent(new Event("session-replaced"));
+    throw new RequestError(403, ACCESS_CHANGED);
+  }
 }
 
 export class RequestError extends Error {
@@ -73,11 +89,18 @@ interface ApiErrorBody {
 function parseErrorBody(raw: unknown): ApiErrorBody | null {
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
-  const message = typeof record.message === "string" ? record.message : undefined;
+  const message =
+    typeof record.message === "string" ? record.message : undefined;
   let errors: Record<string, string> | undefined;
-  if (record.errors && typeof record.errors === "object" && !Array.isArray(record.errors)) {
+  if (
+    record.errors &&
+    typeof record.errors === "object" &&
+    !Array.isArray(record.errors)
+  ) {
     const mapped: Record<string, string> = {};
-    for (const [key, value] of Object.entries(record.errors as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      record.errors as Record<string, unknown>,
+    )) {
       if (typeof value === "string") mapped[key] = value;
     }
     if (Object.keys(mapped).length > 0) errors = mapped;
@@ -86,44 +109,67 @@ function parseErrorBody(raw: unknown): ApiErrorBody | null {
 }
 
 function checkSession(
-  token: string | undefined,
+  token: string | null,
   response: Response,
   result: ApiErrorBody | null,
 ): void {
-  if (token && activeSessionToken !== token) {
+  if (activeSessionToken !== token) {
     throw new RequestError(403, ACCESS_CHANGED);
+  }
+  checkTabSession();
+  if (
+    token &&
+    result?.message === ACCESS_CHANGED &&
+    (response.status === 401 || response.status === 403)
+  ) {
+    activeSessionToken = null;
+    window.dispatchEvent(new CustomEvent("access-changed", { detail: token }));
+    throw new RequestError(response.status, ACCESS_CHANGED);
   }
   if (response.status === 401) {
     activeSessionToken = null;
     csrfTokenValue = null;
-    window.dispatchEvent(new CustomEvent("session-expired", { detail: token ?? null }));
-    throw new RequestError(401, result?.message || "Your session has expired. Sign in again.");
-  }
-  if (!token) return;
-  if (response.status === 403 && result?.message === ACCESS_CHANGED) {
-    activeSessionToken = null;
-    window.dispatchEvent(new CustomEvent("access-changed", { detail: token }));
+    window.dispatchEvent(
+      new CustomEvent("session-expired", { detail: token ?? null }),
+    );
+    throw new RequestError(
+      401,
+      result?.message || "Your session has expired. Sign in again.",
+    );
   }
 }
 
-function getSafeErrorMessage(status: number, body: ApiErrorBody | null): string {
-  if (status === 401) return body?.message || "Your session has expired. Sign in again.";
+function getSafeErrorMessage(
+  status: number,
+  body: ApiErrorBody | null,
+): string {
+  if (status === 401)
+    return body?.message || "Your session has expired. Sign in again.";
   if (status === 403) {
-    return body?.message || "You do not have permission to perform this action.";
+    return (
+      body?.message || "You do not have permission to perform this action."
+    );
   }
   if (status === 409) {
-    return body?.message || "This record changed. Refresh and review before trying again.";
+    return (
+      body?.message ||
+      "This record changed. Refresh and review before trying again."
+    );
   }
   if (status === 422) {
     return body?.message || "Check the highlighted fields and try again.";
   }
   if (status === 429) {
-    return body?.message || "Too many requests. Please wait a moment and try again.";
+    return (
+      body?.message || "Too many requests. Please wait a moment and try again."
+    );
   }
   if (status === 503) {
     return "The service is temporarily unavailable. Your changes are kept—please retry.";
   }
-  return body?.message || "Cannot reach the local API. Check that it is running.";
+  return (
+    body?.message || "Cannot reach the local API. Check that it is running."
+  );
 }
 
 async function fetchWithTimeout(
@@ -137,7 +183,8 @@ async function fetchWithTimeout(
   const onExternalAbort = () => controller.abort();
   if (externalSignal) {
     if (externalSignal.aborted) controller.abort();
-    else externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    else
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
   }
   try {
     return await fetch(input, {
@@ -149,7 +196,10 @@ async function fetchWithTimeout(
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new RequestError(503, "The request timed out. Please try again.");
     }
-    throw new RequestError(503, "Cannot reach the local API. Check that it is running.");
+    throw new RequestError(
+      503,
+      "Cannot reach the local API. Check that it is running.",
+    );
   } finally {
     clearTimeout(timer);
     if (externalSignal) {
@@ -160,12 +210,13 @@ async function fetchWithTimeout(
 
 async function request(
   path: string,
-  token?: string,
   body?: unknown,
   method = body ? "POST" : "GET",
   key?: string,
   signal?: AbortSignal,
 ): Promise<unknown> {
+  const token = activeSessionToken;
+  checkTabSession();
   const isMutation = method !== "GET" && method !== "HEAD";
   const csrf = isMutation ? readCsrfFromCookie() : null;
 
@@ -173,7 +224,6 @@ async function request(
     method,
     signal,
     headers: {
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...(body ? { "content-type": "application/json" } : {}),
       ...(key ? { "idempotency-key": key } : {}),
       ...(csrf ? { "x-csrf-token": csrf } : {}),
@@ -205,140 +255,163 @@ async function request(
 export const api = {
   // Real Auth & RBAC endpoints
   signup: async (input: SignupInput) => {
-    const res = AuthResponse.parse(await request("auth/signup", undefined, input, "POST"));
+    const res = AuthResponse.parse(await request("auth/signup", input, "POST"));
     setCsrfToken(res.csrfToken);
     return res;
   },
   login: async (input: LoginInput) => {
-    const res = AuthResponse.parse(await request("auth/login", undefined, input, "POST"));
+    const res = AuthResponse.parse(await request("auth/login", input, "POST"));
     setCsrfToken(res.csrfToken);
     return res;
   },
   refresh: async () => {
-    const res = AuthResponse.parse(await request("auth/refresh", undefined, undefined, "POST"));
+    const res = AuthResponse.parse(
+      await request("auth/refresh", undefined, "POST"),
+    );
     setCsrfToken(res.csrfToken);
     return res;
   },
   logout: async () => {
-    await request("auth/logout", undefined, undefined, "POST");
+    await request("auth/logout", undefined, "POST");
     setCsrfToken(null);
   },
   me: async () => AuthUser.parse(await request("auth/me")),
-  teamMembers: async () => StaffMemberView.array().parse(await request("team/members")),
+  teamMembers: async () =>
+    StaffMemberView.array().parse(await request("team/members")),
   createTeamMember: async (input: StaffCreateInput) =>
-    StaffMemberView.parse(await request("team/members", undefined, input, "POST")),
+    StaffMemberView.parse(await request("team/members", input, "POST")),
   updateTeamMember: async (membershipId: string, input: StaffUpdateInput) =>
     StaffMemberView.parse(
       await request(
         `team/members/${encodeURIComponent(membershipId)}`,
-        undefined,
         input,
         "PATCH",
       ),
     ),
 
-  // Legacy workspace & employee endpoints (migrated incrementally)
-  employees: async (token?: string) =>
-    EmployeeRecord.array().parse(await request("employees", token)),
-  hire: async (token: string | undefined, id: string, hire: Hire) =>
-    EmployeeRecord.parse(await request("employees", token, { id, hire }, "POST")),
-  saveEmployee: async (token: string | undefined, draft: Employee) =>
+  assignedWork: async (
+    view: "dashboard" | "tasks" | "leads",
+    signal: AbortSignal,
+  ) =>
+    TaskSummary.array().parse(
+      await request(view, undefined, "GET", undefined, signal),
+    ),
+  customerTask: async (
+    view: "tasks" | "leads",
+    id: string,
+    signal: AbortSignal,
+  ) =>
+    TaskDetail.parse(
+      await request(
+        `${view}/${encodeURIComponent(id)}`,
+        undefined,
+        "GET",
+        undefined,
+        signal,
+      ),
+    ),
+  createCallback: async (input: CallbackInput, key: string) =>
+    TaskReceipt.parse(await request("tasks", input, "POST", key)),
+  transferCallback: async (id: string, input: TaskTransfer, key: string) =>
+    TaskReceipt.parse(
+      await request(`tasks/${encodeURIComponent(id)}`, input, "PATCH", key),
+    ),
+
+  employees: async () =>
+    EmployeeRecord.array().parse(await request("employees")),
+  hire: async (id: string, hire: Hire) =>
+    EmployeeRecord.parse(await request("employees", { id, hire }, "POST")),
+  saveEmployee: async (draft: Employee) =>
     EmployeeRecord.parse(
-      await request(`employees/${encodeURIComponent(draft.id)}`, token, draft, "PUT"),
+      await request(`employees/${encodeURIComponent(draft.id)}`, draft, "PUT"),
     ),
   chatWithEmployee: async (id: string, input: EmployeeChatInput) =>
     EmployeeChatResponse.parse(
-      await request(`employees/${encodeURIComponent(id)}/chat`, undefined, input, "POST"),
+      await request(`employees/${encodeURIComponent(id)}/chat`, input, "POST"),
     ),
-  pipeline: async (token: string, query: PipelineQuery, signal?: AbortSignal) =>
+  pipeline: async (query: PipelineQuery, signal?: AbortSignal) =>
     PipelinePage.parse(
-      await request("demo/pipeline", token, query, "POST", undefined, signal),
+      await request("leads/search", query, "POST", undefined, signal),
     ),
-  directory: async (token: string, id?: string, page = 0) =>
+  directory: async (id?: string, page = 0) =>
     Workspace.parse(
       await request(
         id
-          ? `demo/pipeline/enquiries/${encodeURIComponent(id)}?page=${page}`
-          : "demo/pipeline/context",
-        token,
+          ? `leads/records/${encodeURIComponent(id)}?page=${page}`
+          : "leads/context",
       ),
     ),
   stopStatus: async (
-    token: string,
     command: { type: "stop"; id: string; version: number },
     key: string,
   ) => {
     const res = (await request(
-      "demo/stop-status",
-      token,
+      "enquiries/stop-status",
       command,
       "POST",
       key,
     )) as { state: "pending" | "confirmed" | "unconfirmed" | "absent" };
     return res.state;
   },
-  access: (token: string) => request("demo/access", token),
-  team: async (token: string) => TeamView.parse(await request("demo/team", token)),
-  staff: async (token: string, action: TeamAction, key: string) =>
-    Receipt.parse(await request("demo/team", token, action, "POST", key)),
-  accept: async (token: string, invitationId: string, key: string) =>
-    Receipt.parse(
-      await request("demo/invitations/accept", token, { invitationId }, "POST", key),
-    ),
-  csvFile: async (token: string, kind: "template" | "example") => {
-    const response = await fetchWithTimeout(`/v1/demo/leads/imports/files/${kind}`, {
-      headers: { authorization: `Bearer ${token}` },
+  team: async () => TeamView.parse(await request("team/access")),
+  staff: async (action: TeamAction, key: string) =>
+    Receipt.parse(await request("team/access", action, "POST", key)),
+  reviewInvite: (input: LoginInput) =>
+    request("team/invitations/review", input).then((x) => Offer.parse(x)),
+  accept: (input: LoginInput, invitationId: string, key: string) =>
+    request(
+      "team/invitations/accept",
+      { ...input, invitationId },
+      "POST",
+      key,
+    ).then((x) => Receipt.parse(x)),
+  reschedule: (id: string, oldDue: string, newDue: string, key: string) =>
+    request("tasks/" + id + "/reschedule", { oldDue, newDue }, "POST", key),
+  csvFile: async (kind: "template" | "example") => {
+    checkTabSession();
+    const session = activeSessionToken;
+    const response = await fetchWithTimeout(`/v1/leads/imports/files/${kind}`, {
+      credentials: "same-origin",
     });
     if (!response.ok) {
       const raw = await response.json().catch(() => null);
-      checkSession(token, response, parseErrorBody(raw));
+      checkSession(session, response, parseErrorBody(raw));
       throw new RequestError(response.status, "Could not download the CSV.");
     }
     const blob = await response.blob();
-    checkSession(token, response, null);
+    checkSession(session, response, null);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `reachout-${kind}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   },
-  previewCsv: async (token: string, draft: ImportDraft) =>
-    ImportPreview.parse(await request("demo/leads/imports", token, draft)),
-  recheckCsv: async (token: string, id: string, draft: RecheckImport) =>
+  previewCsv: async (draft: ImportDraft) =>
+    ImportPreview.parse(await request("leads/imports", draft)),
+  recheckCsv: async (id: string, draft: RecheckImport) =>
     ImportPreview.parse(
-      await request(`demo/leads/imports/${encodeURIComponent(id)}`, token, draft, "PUT"),
+      await request(`leads/imports/${encodeURIComponent(id)}`, draft, "PUT"),
     ),
-  discardCsv: (token: string, id: string) =>
-    request(`demo/leads/imports/${encodeURIComponent(id)}`, token, undefined, "DELETE"),
-  commitCsv: async (token: string, id: string, input: CommitImport, key: string) =>
+  discardCsv: (id: string) =>
+    request(`leads/imports/${encodeURIComponent(id)}`, undefined, "DELETE"),
+  commitCsv: async (id: string, input: CommitImport, key: string) =>
     ImportReceipt.parse(
       await request(
-        `demo/leads/imports/${encodeURIComponent(id)}/commit`,
-        token,
+        `leads/imports/${encodeURIComponent(id)}/commit`,
         input,
         "POST",
         key,
       ),
     ),
-  preview: async (token: string, draft: LeadDraft) =>
-    LeadPreview.parse(await request("demo/leads/preview", token, draft)),
-  createLead: async (token: string, draft: CreateLead, key: string) =>
-    LeadReceipt.parse(await request("demo/leads", token, draft, "POST", key)),
-  read: async (token: string) => Workspace.parse(await request("workspace", token)),
-  change: async (token: string, command: Action, customKey?: string) => {
+  preview: async (draft: LeadDraft) =>
+    LeadPreview.parse(await request("leads/preview", draft)),
+  createLead: async (draft: CreateLead, key: string) =>
+    LeadReceipt.parse(await request("leads", draft, "POST", key)),
+  read: async () => Workspace.parse(await request("enquiries")),
+  change: async (command: EnquiryAction, customKey?: string) => {
     const key = customKey ?? crypto.randomUUID();
-    if (command.type === "reassign") {
-      const { id, version, reason, assigneeId } = command;
-      return Receipt.parse(
-        await request(
-          `demo/tasks/${encodeURIComponent(id)}`,
-          token,
-          { version, reason, assigneeId },
-          "PATCH",
-          key,
-        ),
-      );
-    }
-    return Receipt.parse(await request("demo/actions", token, command, "POST", key));
+    return Receipt.parse(
+      await request("enquiries/actions", command, "POST", key),
+    );
   },
 };

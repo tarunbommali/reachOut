@@ -9,9 +9,7 @@
   },
   "dependencies": {
     "@reachout/config": "*",
-    "@reachout/db": "*",
-    "@reachout/providers": "*",
-    "@reachout/domain": "*"
+    "@reachout/db": "*"
   },
   "devDependencies": {}
 }

@@ -1,3 +1,5 @@
+import { Invitation } from "../team/TeamPage";
+import type { Offer } from "@reachout/contracts";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
@@ -28,10 +30,22 @@ export function LoginPage({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
 
+  const [offer, setOffer] = useState<Offer>();
+  const [notice, setNotice] = useState(initialNotice);
   const loginMutation = useMutation({
     mutationFn: api.login,
     onSuccess: (res) => onAuthenticated(res.user),
-    onError: (err) => setFormError(err.message),
+    onError: async (err, input) => {
+      if (err.message === "No active workspace membership found.") {
+        try {
+          setOffer(await api.reviewInvite(input));
+          return;
+        } catch {
+          /* Keep the sign-in error. */
+        }
+      }
+      setFormError(err.message);
+    },
   });
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -54,6 +68,18 @@ export function LoginPage({
     loginMutation.mutate(parsed.data);
   }
 
+  if (offer)
+    return (
+      <Invitation
+        offer={offer}
+        token={{ email, password }}
+        exit={(message) => {
+          setOffer(undefined);
+          setNotice(message);
+          setPassword("");
+        }}
+      />
+    );
   const rightPanel = (
     <div className="space-y-6">
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-6 shadow-lg shadow-black/5">
@@ -120,13 +146,13 @@ export function LoginPage({
       subtitle="Sign in to open your reachOut workspace."
       rightPanel={rightPanel}
     >
-      {initialNotice && (
+      {notice && (
         <div
           role="status"
           className="mb-5 flex items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--tone-warning-bg)] px-4 py-3 text-sm text-[var(--tone-warning-fg)]"
         >
           <AlertCircle size={17} className="mt-0.5 shrink-0" />
-          <span>{initialNotice}</span>
+          <span>{notice}</span>
         </div>
       )}
 
@@ -155,7 +181,9 @@ export function LoginPage({
             placeholder="you@company.com"
             value={email}
             aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+            aria-describedby={
+              fieldErrors.email ? "login-email-error" : undefined
+            }
             onChange={(e) => {
               setEmail(e.target.value);
               setFieldErrors((prev) => ({ ...prev, email: "" }));
@@ -229,8 +257,8 @@ export function LoginPage({
           {showForgotHelp && (
             <p className="mt-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-ink-muted)]">
               Ask your workspace owner to update your access under{" "}
-              <strong className="text-[var(--color-ink)]">Team & Roles</strong>, or
-              reach out to your account administrator.
+              <strong className="text-[var(--color-ink)]">Team & Roles</strong>,
+              or reach out to your account administrator.
             </p>
           )}
         </div>

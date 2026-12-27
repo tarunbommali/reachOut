@@ -1,14 +1,18 @@
 # reachOut · CRM, connectors, plugins and MCP
 
+**Platform controls.** F18.19 and F18.20 select and change verified provider accounts. The [capability settings](../../FEATURE_LIST.md#f18--platform-administration-and-finance) narrow the permitted models, indexing, tools, connectors and voices (F18.23–F18.27). Operations checks masked service evidence and handles incidents (F18.31–F18.32). A connection test grants no access to business content.
+
+**Contract boundaries.** [Tool decisions](API_SPECIFICATIONS.md#package-contracts), [connector authorization](API_SPECIFICATIONS.md#package-contracts) and [telephony events](API_SPECIFICATIONS.md#package-contracts) have separate grants. Resolve provider accounts server-side. A connected account or discovered MCP capability alone cannot authorize execution. Apply the [webhook rules](API_SPECIFICATIONS.md#contract-review) for the configured account. An unsigned provider notification can trigger a verified lookup only. Use approved views for database reads. The [current adapter](../../packages/providers/src/index.ts) has a fixture calendar and disabled dispatch. Verify one authorized calendar and revocation before CRM and MCP connections.
+
 **Architecture decision · 23 December 2026.** Keep V1 independently usable with manual leads, CSV and the required provider adapters. Design stable integration boundaries now. Only implement additional connections against a named customer workflow and a tested provider account. This is a design contract. No connector or MCP server is running.
 
-**Phase 2 boundary.** The [employee editor](../../PROGRESS.md#phase-2-build) saves preferences for API requests, webhooks, CRM updates, transfers, bookings, WhatsApp and SMS. The current choices are Google Calendar, Gmail, Zoho CRM, HubSpot and a custom HTTPS webhook. No connector is activated by these settings. A training URL is a reference only.
+**Phase 2 boundary.** The [employee editor](../../PROGRESS.md#phase-2) saves preferences for API requests, webhooks, CRM updates, transfers, bookings, WhatsApp and SMS. The current choices are Google Calendar, Gmail, Zoho CRM, HubSpot and a custom HTTPS webhook. No connector is activated by these settings. A training URL is a reference only.
 
 ## Phase 6 connection checklist
 
 Start with a dedicated Google Calendar for one test business. Add the pilot CRM and approved read-only MCP checks after the first verified calendar booking. Keep other options disabled until a real workflow, provider account and named support owner justify them. [Business permissions](../../FEATURE_LIST.md#ai-employee-permissions) apply to every connection.
 
-**Phase 4 sources.** Stored URLs are references today. [Stage 4](../../PROGRESS.md#phase-4-rag-subtasks) introduces one approved page before a wider crawl. A manager may import a permitted page without a live business-action connector. Restrict page fetches to approved public destinations, recheck each redirect and block private network access. Honor site terms, exclusions and page limits. Snapshot the readable content privately. For later Drive or SharePoint connections, keep the original document permissions and withdraw access immediately on disconnect. See the [17 Phase 4 subtasks](../../PROGRESS.md#phase-4-rag-subtasks).
+**Phase 4 sources.** Stored URLs are references today. [Stage 4](../../FEATURE_LIST.md#72-business-knowledge) introduces one approved page before a wider crawl. A manager may import a permitted page without a live business-action connector. Restrict page fetches to approved public destinations, recheck each redirect and block private network access. Honor site terms, exclusions and page limits. Snapshot the readable content privately. For later Drive or SharePoint connections, keep the original document permissions and withdraw access immediately on disconnect. See the [17 Phase 4 subtasks](../../FEATURE_LIST.md#72-business-knowledge).
 
 | Possible source or destination | Access boundary |
 |---|---|
@@ -25,10 +29,10 @@ Connect one account, store its credential securely, test access, approve scopes,
 
 ## Provider selection
 
-Use the [account and credential checklist](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase) with the [providers by phase](../../PROGRESS.md#providers-by-phase). Keep provider names and supported connections in **Platform Admin → Providers**. The application resolves the verified account for the environment, service and approved scope before starting work. One implemented provider can be replaced by another only after the same contract, privacy and account checks pass.
+Use the [account and credential checklist](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase) with the [providers by phase](../../FEATURE_LIST.md#providers-by-phase). Keep provider names and supported connections in **Platform Admin → Providers**. The application resolves the verified account for the environment, service and approved scope before starting work. One implemented provider can be replaced by another only after the same contract, privacy and account checks pass.
 
-- F11M starts with staff email. Operations prepares the initial verified sender before the first OTP login. Platform Admin can then choose approved senders. Preserve the last working sign-in path during a change. Before considering [Amazon SES](../05-operations/THIRD_PARTY_APPS.md#phase-1), compare actual delivery time and signed events at peak load. Isolate environment credentials and preserve single-use codes, bounce handling and MFA. Never retry an uncertain send through the other service.
-- F11N records a new choice for future work. Store the actual account and revision with the request. Continue reconciliation through the original account. Do not silently route an unresolved operation elsewhere.
+- F18.19 starts with staff email. Operations prepares the initial verified sender before the first OTP login. Platform Admin can then choose approved senders. Preserve the last working sign-in path during a change. Before considering [Amazon SES](../05-operations/THIRD_PARTY_APPS.md#phase-1), compare actual delivery time and signed events at peak load. Isolate environment credentials and preserve single-use codes, bounce handling and MFA. Never retry an uncertain send through the other service.
+- F18.20 records a new choice for future work. Store the actual account and revision with the request. Continue reconciliation through the original account. Do not silently route an unresolved operation elsewhere.
 - Add voice, carrier, calendar, messaging, screening, staff alerts and payment options as their phases arrive. A disabled service blocks only affected actions. ReachOut owns consent, scheduling, reports, credits and billing decisions.
 
 ## Staff email through Resend
@@ -39,13 +43,13 @@ The production plan starts with [Resend](https://resend.com/docs/send-with-nodej
 
 | Trigger | Email | Access rule |
 |---|---|---|
-| F04A email login | Six-digit code, five-minute expiry and a warning never to share it | Deliver only for an eligible attempt. Replacement cancels the previous code. A delayed delivery cannot extend expiry. |
-| F04O app MFA and F04P recovery | No app code by email. Send a notice after an approved reset. | Require the [privileged role checks](../../FEATURE_LIST.md#15-authenticator-app-mfa). Email alone cannot reset or satisfy app MFA. |
-| F04D first owner and F04C staff invitation | Business, intended role, expiry and a single-use link to the approved app origin | Save the invitation first. Opening it or receiving a delivery event grants nothing. Require a matching email OTP, any required MFA and explicit acceptance. |
-| F04C replacement | Send the new invitation after withdrawing the old one | Recheck authority and seats. Invalidate the old link even if the previous email arrives later. |
-| F04C role change and F04H removal | Notify only the affected member of the saved change | Apply access changes immediately. Email delays or failures cannot preserve old permissions. |
+| F01.1 email login | Six-digit code, five-minute expiry and a warning never to share it | Deliver only for an eligible attempt. Replacement cancels the previous code. A delayed delivery cannot extend expiry. |
+| F01.5 app MFA and F01.6 recovery | No app code by email. Send a notice after an approved reset. | Require the [privileged role checks](../../FEATURE_LIST.md#f15--notifications-and-delivery). Email alone cannot reset or satisfy app MFA. |
+| F18.2 first owner and F02.1, F02.2 staff invitation | Business, intended role, expiry and a single-use link to the approved app origin | Save the invitation first. Opening it or receiving a delivery event grants nothing. Require a matching email OTP, any required MFA and explicit acceptance. |
+| F02.1, F02.2 replacement | Send the new invitation after withdrawing the old one | Recheck authority and seats. Invalidate the old link even if the previous email arrives later. |
+| F02.1, F02.2 role change and F02.3 removal | Notify only the affected member of the saved change | Apply access changes immediately. Email delays or failures cannot preserve old permissions. |
 
-- For login, record the protected [challenge](DATABASE_DESIGN.md#staff-sign-in-records) and limit requests before sending. Keep the plaintext code out of general event queues, logs, message metadata and tracking links. Never retry an expired or superseded code. A deliberate replacement uses a new message key.
+- For login, record the protected [challenge](DATABASE_DESIGN.md#saved-employee-configurations) and limit requests before sending. Keep the plaintext code out of general event queues, logs, message metadata and tracking links. Never retry an expired or superseded code. A deliberate replacement uses a new message key.
 - For invitations and notices, save the change and its email job together. Before sending, skip obsolete invitations and notices. Use one [idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) per message across retries. Keep the recorded result beyond the provider retry window. Resolve uncertain sends before issuing a replacement.
 - Use a verified sending domain and a restricted server-side key. Send only the minimum information. Exclude customer records, internal reasons and all credentials except the requested one-time email code in its dedicated message. Disable click tracking on invitation links. Keep link secrets out of logs and analytics.
 - Verify [Resend webhook signatures](https://resend.com/docs/webhooks/verify-webhooks-requests) before accepting events. Match the provider message and environment, ignore duplicate events and handle delayed events without overwriting newer evidence. Show queued, sent, delivered, delayed, bounced or failed status separately from membership. A delivery receipt does not prove the person accepted.
@@ -53,7 +57,7 @@ The production plan starts with [Resend](https://resend.com/docs/send-with-nodej
 
 ## 1. What to build and when
 
-For each [route language](DATABASE_DESIGN.md#46-language-schema), verify recognition, voice, model and approved content on the intended provider account and environment. Show unsupported combinations as unavailable. A missing optional message template affects only that send. Recheck expiry before switching or dispatch.
+For each [route language](DATABASE_DESIGN.md#101-core-er-diagram), verify recognition, voice, model and approved content on the intended provider account and environment. Show unsupported combinations as unavailable. A missing optional message template affects only that send. Recheck expiry before switching or dispatch.
 
 Use the [twelve phases](../../PROGRESS.md#phases). Connect an approved text model in Phase 3. Add document ingestion and retrieval in Phase 4, then narrow internal tools in Phase 5. Phase 6 connects a calendar and a pilot CRM using isolated accounts and tests a reviewed read-only MCP tool. Phases 7–8 exercise memory, fallback and approval. In Phase 9 reuse the same agent through browser audio. In Phase 10 verify staff calls, numbers and funding before customer routes. Phase 11 reconciles billing and Phase 12 measures outcomes. No phase opens arbitrary webhooks or public developer APIs.
 
@@ -146,9 +150,9 @@ All tenant references must match the parent business. A global definition grants
 
 **Current scope.** Phase 12 covers authorized internal delivery history. Customer lead webhooks, public API keys, arbitrary actions and customer-defined destinations are deferred. Before enabling them, require scoped, revocable credentials, signed events, replay checks and destination validation that rejects private network targets and unsafe redirects.
 
-**V1 lead intake.** F06H uses an approved business source and a verified request to call now. A staff member can record the request in ReachOut. F08B takes reviewed enquiries or saved batches. Both use the [Phase 10 trigger checks](DATABASE_DESIGN.md#v1-phase-10--instant-and-bulk). Neither requires a public developer API.
+**V1 lead intake.** F11.10 uses an approved business source and a verified request to call now. A staff member can record the request in ReachOut. F11.11 takes reviewed enquiries or saved batches. Both use the [Phase 10 trigger checks](DATABASE_DESIGN.md#101-core-er-diagram). Neither requires a public developer API.
 
-For the [later Developers step](../../PROGRESS.md#workspace-flow-checks), let authorized staff connect an approved source, check the last lead received and inspect masked result delivery status. Disconnecting stops future deliveries. Repeated events must not duplicate an enquiry, call or charge. Keep manual entry, CSV intake and inbound routing independent of this optional setup.
+For the [later Developers step](../../FEATURE_LIST.md#required-workspace-flow), let authorized staff connect an approved source, check the last lead received and inspect masked result delivery status. Disconnecting stops future deliveries. Repeated events must not duplicate an enquiry, call or charge. Keep manual entry, CSV intake and inbound routing independent of this optional setup.
 
 Check current official documentation before integrating a provider. Use isolated adapters for automated tests of telephony, speech, model, email and payment behavior. Verify live provider behavior separately in an approved environment.
 
@@ -205,7 +209,7 @@ For remote authorization use scoped credentials bound to the intended resource. 
 
 **First calendar check.** Read two available slots, correct the selection and confirm once. Match the event reference and time in the destination calendar. Disconnect before a new action and verify it cannot run. If the lead update fails, recover that update against the existing booking. Keep the broader checks below for connector acceptance. See the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance).
 
-Run against two isolated test businesses. Include duplicated phone formats, two people sharing one phone, a suppressed record, an owner mapping failure, a calendar timeout, stale updates, a revoked credential and a write accepted before timeout. Replaying the same batch must yield no extra actions. A simulated CRM outage must leave direct calling protections and booking integrity intact. Before enabling writes, show the owner the exact fields, downstream automations, cost, last sync, failure queue, rollback and disconnect results.
+Run against two isolated test businesses. Include duplicated phone formats, two people sharing one phone, a suppressed record, an owner mapping failure, a calendar timeout, stale updates, a revoked credential and a write accepted before timeout. Replaying the same batch must yield no extra actions. A CRM outage must leave direct calling protections and booking integrity intact. Before enabling writes, show the owner the exact fields, downstream automations, cost, last sync, failure queue, rollback and disconnect results.
 
 ## 8. Cross-domain event checks for V1
 
@@ -234,7 +238,7 @@ Quarantine invalid signatures or ambiguous ownership. On delivery exhaustion ass
 
 ## 9. Managed phone provider adapter
 
-Keep vendor-specific credentials, IDs, status names and supported operations behind the telephony adapter. The domain authorizes every action. See [assisted provisioning](API_DESIGN.md#13-assisted-number-provisioning). The following is a Plivo evaluation sequence, subject to account and contract tests.
+Keep vendor-specific credentials, IDs, status names and supported operations behind the telephony adapter. The domain authorizes every action. See [assisted provisioning](API_SPECIFICATIONS.md#package-contracts). The following is a Plivo evaluation sequence, subject to account and contract tests.
 
 1. Resolve the approved parent and tenant subaccount. Obtain current India business verification requirements for the actual number class. Use a secure assisted flow and the provider's required fields. Never hardcode a permanent document list.
 2. Submit in the tenant's scope, track the application and verify its current status independently. Map draft to incomplete, submitted to under review, accepted to verified, rejected to correction required, expired to reverification and suspended to restricted. Unknown states block service. Customer KYC and calling approval remain independent.

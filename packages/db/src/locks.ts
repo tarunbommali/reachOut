@@ -11,8 +11,6 @@ const ranks = [
   "enquiries",
   "callbacks",
   "suppressions",
-  "mock_attempts",
-  "simulation_receipts",
 ] as const;
 type Relation = (typeof ranks)[number];
 export type Lock = {
@@ -78,7 +76,6 @@ export function discover(c: Command, state: BusinessState): Lock[] {
   const business = c.businessId;
   const a = c.action;
   const broad = [
-    "restart",
     "recover",
     "remove",
     "emergency",
@@ -103,15 +100,7 @@ export function discover(c: Command, state: BusinessState): Lock[] {
       ] as const)
         plan.push({ table, business, id: p.id });
     }
-    for (const row of state.attempts ?? [])
-      if (row.phoneId === id)
-        plan.push({ business, id: row.id, table: "mock_attempts" });
   }
-  plan.push({
-    business,
-    table: "simulation_receipts",
-    id: JSON.stringify([c.actorId, c.key]),
-  });
   return new LockOrder().plan(plan);
 }
 export async function acquire(tx: Transaction<Schema>, keys: Lock[]) {
@@ -124,22 +113,16 @@ export async function acquire(tx: Transaction<Schema>, keys: Lock[]) {
       await sql`select pg_advisory_xact_lock_shared(hashtextextended(${ref},0))`.execute(
         tx,
       );
-    } else if (
-      table === "access" ||
-      table === "simulation_receipts" ||
-      table === "phone_numbers"
-    ) {
+    } else if (table === "access" || table === "phone_numbers") {
       await sql`select pg_advisory_xact_lock(hashtextextended(${ref},0))`.execute(
         tx,
       );
     }
-    if (table === "access" || table === "simulation_receipts") continue;
+    if (table === "access") continue;
     const column =
       table === "phone_numbers" || table === "suppressions"
         ? "phone_id"
-        : table === "mock_attempts"
-          ? "attempt_id"
-          : "contact_id";
+        : "contact_id";
     await sql`select 1 from ${sql.table(table)} where business_id=${business} and ${sql.ref(column)}=${id} for update`.execute(
       tx,
     );

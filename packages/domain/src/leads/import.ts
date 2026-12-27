@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 import { restricted } from "./index.js";
 import { z } from "zod";
@@ -6,6 +7,7 @@ import {
   CSV_PREVIEW_MS,
   CsvError,
   LeadDraft,
+  BusinessPhone,
   ImportReceipt,
   mapCsv,
   parseCsv,
@@ -20,7 +22,6 @@ import {
 import {
   Reject,
   type BusinessState,
-  type FixturePhones,
   type Member,
   type Person,
   type Store,
@@ -51,7 +52,7 @@ type Checked = {
   problems: string[];
   missing: boolean;
 };
-type Batch = {
+export type Batch = {
   generation: number;
   businessId: string;
   actorId: string;
@@ -69,19 +70,16 @@ function checkRow(
   row: number,
   draft: ImportDraft,
   state: BusinessState,
-  aliases: FixturePhones,
 ): Checked {
   const problems: string[] = [];
   const check = LeadDraft.shape;
   const name = check.name.safeParse(r.name).data;
   const language = check.language.safeParse(r.language).data;
   const objective = check.objective.safeParse(r.objective).data;
-  const phone = check.phone.safeParse(r.phone).data;
-  const identity = phone
-    ? phoneIdentity(state.company.id, phone, aliases)
-    : undefined;
-  if (!name) problems.push("Enter a fictional name.");
-  if (!phone) problems.push("Enter a supported demo number.");
+  const phone = BusinessPhone.safeParse(r.phone).data;
+  const identity = phone ? phoneIdentity(state.company.id, phone) : undefined;
+  if (!name) problems.push("Enter a valid name.");
+  if (!phone) problems.push("Enter a valid Indian mobile number.");
   if (!language) problems.push("Choose Telugu or Hindi.");
   if (!objective) problems.push("Choose Demo or Fees.");
   if (
@@ -112,7 +110,7 @@ function checkRow(
       /disput|conflict|revok|denied/i.test(r.evidence_ref))
   )
     problems.push(
-      "Check the fictional evidence reference. Use EV- followed by letters or digits.",
+      "Check the evidence reference. Use EV- followed by letters or digits.",
     );
   const source: CsvSource = {
     sourceId: reference(r.source_id) ? r.source_id : "",
@@ -137,16 +135,12 @@ function checkRow(
   };
 }
 
-function readRows(
-  input: ImportDraft,
-  state: BusinessState,
-  aliases: FixturePhones,
-) {
+function readRows(input: ImportDraft, state: BusinessState) {
   if (Buffer.byteLength(input.csv) > CSV_BYTES)
     throw new Reject(413, "Use a CSV file of 32 KiB or less.");
   try {
     return mapCsv(parseCsv(input.csv)).map((row, i) =>
-      checkRow(row, i + 1, input, state, aliases),
+      checkRow(row, i + 1, input, state),
     );
   } catch (error) {
     if (error instanceof CsvError) throw new Reject(422, error.message);
@@ -277,7 +271,7 @@ function evaluate(
       if (candidates.some((p) => sameName(p) && samePhone(p)))
         hold(
           "review",
-          "This name and number already appear together. We can’t distinguish these people in this demo.",
+          "This name and number already appear together. Check the original source before importing.",
         );
       else if (!canSeparate || !distinct.includes(r.row))
         hold("review", "Check the possible match or leave this row out.");
@@ -299,9 +293,8 @@ function evaluate(
 export function imports(
   store: Store,
   members: Member[],
-  aliases?: FixturePhones,
+  drafts = new Map<string, Batch>(),
 ) {
-  const drafts = new Map<string, Batch>();
   function sweep() {
     for (const [id, b] of drafts)
       if (b.expires <= Date.now()) drafts.delete(id);
@@ -353,12 +346,10 @@ export function imports(
     const state = await store.read(businessId);
     checkCurrent(state, member);
     requireManager(member, state.company.id);
-    if (!aliases?.[businessId])
-      throw new Reject(503, "Phone fixtures unavailable.");
     if (!state.company.offer.trim())
       throw new Reject(409, "No current offer is available.");
     const staff = owner(state, input.ownerId);
-    const checked = readRows(input, state, aliases);
+    const checked = readRows(input, state);
     sweep();
     const id = prior?.id ?? randomUUID();
     const distinct = prior?.change.distinct ?? [];
@@ -369,7 +360,10 @@ export function imports(
       if (
         distinct.length &&
         (previous.preview.version !== state.version ||
-          JSON.stringify(previous.checked) !== JSON.stringify(checked) ||
+          !isDeepStrictEqual(
+            previous.checked,
+            JSON.parse(JSON.stringify(checked)),
+          ) ||
           distinct.some((n) => !previous.preview.rows[n - 1]?.canSeparate))
       )
         throw new Reject(

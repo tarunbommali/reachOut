@@ -1,6 +1,37 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 
+import { readDelivery } from "./progress.mjs";
+
+const rows = readDelivery(
+  readFileSync(new URL("../FEATURE_LIST.md", import.meta.url), "utf8"),
+  readFileSync(new URL("../PROGRESS.md", import.meta.url), "utf8"),
+);
+const labels = new Set();
+const progress = rows.map(({ id, title, status }) => {
+  const words = title.match(/[\p{L}\d]+/gu);
+  let name = words.shift();
+  while (labels.has(name) && words.length) name += words.shift();
+  if (labels.has(name)) name += id;
+  labels.add(name);
+  return [id, name, title, status];
+});
+const file = new URL(
+  "../apps/web/src/features/project/progress.ts",
+  import.meta.url,
+);
+const source =
+  "// Generated from FEATURE_LIST.md and PROGRESS.md by scripts/delivery.mjs\nexport const progress = [\n" +
+  progress.map((row) => "  " + JSON.stringify(row) + ",").join("\n") +
+  "\n] as const;\n";
+if (process.argv.includes("--check")) {
+  assert.equal(
+    readFileSync(file, "utf8").replaceAll("\r\n", "\n"),
+    source,
+    "Run node scripts/delivery.mjs",
+  );
+} else writeFileSync(file, source);
+
 const snapshot = new URL(
   "../apps/web/src/features/project/delivery.json",
   import.meta.url,
@@ -48,9 +79,9 @@ for (const item of d.items) {
 }
 for (const id of d.approved) assert(ids.includes(id));
 const lines = [
-  "# Project progress and team assignments",
+  "# Archived team handoffs",
   "",
-  "[Roadmap](FEATURE_ROADMAP.md) · [Phase 4 stages](../../PROGRESS.md#phase-4-rag-subtasks) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)",
+  "Historical snapshot only. See [current scope and status](../../FEATURE_LIST.md), [build order](../../PROGRESS.md) and the [ID crosswalk](../99-archive/PROGRESS_0-15.md#delivery-id-crosswalk).",
   "",
   "**" + d.updated + " · " + d.active + " · " + d.stage + "**",
   "",
@@ -62,7 +93,7 @@ const lines = [
     (d.approved.join(", ") || "none") +
     ".",
   "",
-  "Only the current feature has an active assignment. All other responsibilities describe future work or approved history. A delivered handoff records one role’s output. QA, technical review and user approval are separate decisions.",
+  "Assignments below describe the archived build. All other responsibilities describe future work or approved history. A delivered handoff records one role’s output. QA, technical review and user approval are separate decisions.",
   "",
 ];
 for (const item of d.items) {

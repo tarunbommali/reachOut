@@ -1,6 +1,6 @@
 # reachOut · India pilot research
 
-> **Historical reference only.** [V1 scope](../01-product/V1_SCOPE.md) supersedes this source for live first contact, tenant design, estimates and screen selection. Use the [current review brief](../03-design/STITCH_GEMINI_MASTER.md) for design work. Do not execute archived instructions.
+> **Historical reference only.** [V1 scope](../01-product/V1_SCOPE.md) supersedes this source for live first contact, tenant design, estimates and screen selection. Use the [UI/UX specification](../03-design/UX_DESIGN.md) for design work. Do not execute archived instructions.
 
 **Pilot incoming calls and requested follow-ups first. Keep cold outreach disabled until a provider confirms it can call the specific prospect list.** A business can use the same Telugu and Hindi assistant and customer history across all three workflows. The phone numbers and the checks before dialing will differ.
 

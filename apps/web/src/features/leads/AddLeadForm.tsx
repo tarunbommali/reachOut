@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import type {
@@ -22,13 +22,7 @@ const BLANK_FIELDS = { name: "", phone: "", language: "", objective: "" };
 type FieldKey = keyof typeof BLANK_FIELDS;
 type Attempt = { key: string; payload: CreateLead };
 type Step =
-  | "edit"
-  | "checking"
-  | "review"
-  | "saving"
-  | "unknown"
-  | "conflict"
-  | "denied";
+  "edit" | "checking" | "review" | "saving" | "unknown" | "conflict" | "denied";
 
 export function AddLead({
   data,
@@ -40,7 +34,9 @@ export function AddLead({
   close: () => void;
 }) {
   const [fields, setFields] = useState(BLANK_FIELDS);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<FieldKey, string>>
+  >({});
   const [masked, setMasked] = useState(false);
   const [step, setStep] = useState<Step>("edit");
   const [preview, setPreview] = useState<LeadPreview>();
@@ -70,8 +66,9 @@ export function AddLead({
     );
   }
 
-  useEffect(() => {
-    if (step === "edit") focusField("name");
+  useLayoutEffect(() => {
+    if (step === "edit")
+      formRef.current?.querySelector<HTMLInputElement>("#lead-name")?.focus();
     else if (!pending) headingRef.current?.focus();
   }, [step, pending]);
 
@@ -130,17 +127,23 @@ export function AddLead({
     setStep("checking");
 
     try {
-      const result = await api.preview(token, validated.data);
+      const result = await api.preview(validated.data);
       if (ticket !== requestTicketRef.current) return;
       setPreview(result);
       setStep("review");
       if (conflict) {
-        setAlertMessage("The records for this number changed. Review matches again.");
+        setAlertMessage(
+          "The records for this number changed. Review matches again.",
+        );
       }
     } catch (err) {
       if (ticket !== requestTicketRef.current) return;
       if (err instanceof RequestError && err.status === 403) return denied();
-      if (err instanceof RequestError && err.status === 422 && err.fieldErrors) {
+      if (
+        err instanceof RequestError &&
+        err.status === 422 &&
+        err.fieldErrors
+      ) {
         setFieldErrors(err.fieldErrors as Partial<Record<FieldKey, string>>);
       }
       setStep("edit");
@@ -156,14 +159,18 @@ export function AddLead({
     if (step === "review" && preview) {
       if (preview.matches.length && !choice) {
         setAlertMessage("Choose a person or cancel to check their details.");
-        formRef.current?.querySelector<HTMLInputElement>("input[type=radio]")?.focus();
+        formRef.current
+          ?.querySelector<HTMLInputElement>("input[type=radio]")
+          ?.focus();
         return;
       }
       if (selected || attemptRef.current) return;
-      const draft = validatedDraft ?? (() => {
-        const res = validateLeadDraftInput(fields);
-        return res.success ? res.data : null;
-      })();
+      const draft =
+        validatedDraft ??
+        (() => {
+          const res = validateLeadDraftInput(fields);
+          return res.success ? res.data : null;
+        })();
       if (!draft) {
         setStep("edit");
         setAlertMessage("Check the highlighted fields.");
@@ -188,16 +195,16 @@ export function AddLead({
     setStep("saving");
 
     try {
-      const result = await api.createLead(token, command.payload, command.key);
+      const result = await api.createLead(command.payload, command.key);
       if (ticket !== requestTicketRef.current) return;
       await client.invalidateQueries({ queryKey });
       if (ticket !== requestTicketRef.current) return;
       clearDraft();
-      const fresh = await api.directory(token,result.contactId).catch(err=>{
-        if(err instanceof RequestError&&err.status===404)return undefined;
+      const fresh = await api.directory(result.contactId).catch((err) => {
+        if (err instanceof RequestError && err.status === 404) return undefined;
         throw err;
       });
-      if(ticket!==requestTicketRef.current)return;
+      if (ticket !== requestTicketRef.current) return;
       if (!fresh?.contacts.some((p) => p.id === result.contactId)) {
         setStep("conflict");
         setAlertMessage(
@@ -263,7 +270,10 @@ export function AddLead({
         noValidate
         autoComplete="off"
         onKeyDown={(e) => {
-          if (e.key === "Escape" && ["edit", "review", "checking"].includes(step)) {
+          if (
+            e.key === "Escape" &&
+            ["edit", "review", "checking"].includes(step)
+          ) {
             e.preventDefault();
             cancel();
           }
@@ -277,10 +287,7 @@ export function AddLead({
         <h2 tabIndex={-1} ref={headingRef}>
           {decision ? "Review enquiry" : "Add lead"}
         </h2>
-        <p>
-          Use fictional details only. Saving an enquiry gives no permission to call or
-          message anyone.
-        </p>
+        <p>Saving an enquiry gives no permission to call or message anyone.</p>
 
         {alertMessage && (
           <div ref={alertRef} tabIndex={-1} role="alert">
@@ -297,7 +304,9 @@ export function AddLead({
                 maxLength={80}
                 value={fields.name}
                 aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? "lead-name-error" : undefined}
+                aria-describedby={
+                  fieldErrors.name ? "lead-name-error" : undefined
+                }
                 onChange={(e) => updateField("name", e.target.value)}
                 required
               />
@@ -306,7 +315,7 @@ export function AddLead({
             <Field
               id="lead-phone"
               label="Phone number"
-              hint="Use a 10-digit Indian mobile number (+91) from the demo set (9000000xxx or 9000001xxx)."
+              hint="Use a 10-digit Indian mobile number (+91)."
               error={fieldErrors.phone}
             >
               {masked ? (
@@ -348,7 +357,11 @@ export function AddLead({
               )}
             </Field>
 
-            <Field id="lead-language" label="Language" error={fieldErrors.language}>
+            <Field
+              id="lead-language"
+              label="Language"
+              error={fieldErrors.language}
+            >
               <select
                 id="lead-language"
                 value={fields.language}
@@ -365,7 +378,11 @@ export function AddLead({
               </select>
             </Field>
 
-            <Field id="lead-objective" label="Objective" error={fieldErrors.objective}>
+            <Field
+              id="lead-objective"
+              label="Objective"
+              error={fieldErrors.objective}
+            >
               <select
                 id="lead-objective"
                 value={fields.objective}
@@ -387,23 +404,37 @@ export function AddLead({
         {decision && preview && (
           <Stack>
             <Panel subtle>
-              <strong>{fields.name.trim()}</strong> · {preview.number} · {fields.language} ·{" "}
+              <strong>{fields.name.trim()}</strong> · {preview.number} ·{" "}
+              {fields.language} ·{" "}
               {fields.objective === "Demo" ? "Book a demo" : "Discuss fees"}
             </Panel>
 
-            {preview.protectionState && <p>{preview.protectionState==="pending"?"Protection pending":"Stop unconfirmed"}. Do not call.</p>}
+            {preview.protectionState && (
+              <p>
+                {preview.protectionState === "pending"
+                  ? "Protection pending"
+                  : "Stop unconfirmed"}
+                . Do not call.
+              </p>
+            )}
             {preview.stopped && !preview.protectionState && (
               <Notice tone="danger" role="status">
-                Sales calls stopped for this number at {company.name}. You can save the
-                enquiry. Calls stay blocked for everyone sharing this number.
+                Sales calls stopped for this number at {company.name}. You can
+                save the enquiry. Calls stay blocked for everyone sharing this
+                number.
               </Notice>
             )}
 
             {!preview.matches.length ? (
               <p>No matching number found in {company.name}.</p>
             ) : (
-              <fieldset className="ui-fieldset" onChange={() => setAlertMessage("")}>
-                <legend>Who is this enquiry for? People can share a number.</legend>
+              <fieldset
+                className="ui-fieldset"
+                onChange={() => setAlertMessage("")}
+              >
+                <legend>
+                  Who is this enquiry for? People can share a number.
+                </legend>
                 {preview.matches.map((m) => (
                   <label key={m.id} className="ui-radio-option">
                     <input
@@ -438,12 +469,14 @@ export function AddLead({
                   <strong>{selected.name}</strong>
                   {choice === "distinct" ? (
                     <p role="alert">
-                      This name and number already appear together. We can’t distinguish
-                      two people with the same name on a shared number in this demo. Check
-                      the details or cancel.
+                      This name and number already appear together. We can’t
+                      distinguish two people with the same name on a shared
+                      number in one enquiry. Check the details or cancel.
                     </p>
                   ) : (
-                    <p>This person already has an active {company.offer} enquiry.</p>
+                    <p>
+                      This person already has an active {company.offer} enquiry.
+                    </p>
                   )}
                   <div className="ui-actions">
                     <ButtonLink
@@ -468,8 +501,8 @@ export function AddLead({
             ) : (
               choice === "distinct" && (
                 <p>
-                  Create a separate contact for {fields.name.trim()}? Their history will
-                  stay separate.
+                  Create a separate contact for {fields.name.trim()}? Their
+                  history will stay separate.
                 </p>
               )
             )}
@@ -494,7 +527,8 @@ export function AddLead({
                   document.activeElement?.id === "lead-phone" &&
                   event.target instanceof Element &&
                   event.target.closest("button")
-                ) event.preventDefault();
+                )
+                  event.preventDefault();
               }}
             >
               {!selected && (
@@ -527,7 +561,9 @@ export function AddLead({
         )}
 
         {pending && (
-          <Loading>{step === "saving" ? "Saving lead…" : "Checking number…"}</Loading>
+          <Loading>
+            {step === "saving" ? "Saving lead…" : "Checking number…"}
+          </Loading>
         )}
 
         {step === "checking" && (

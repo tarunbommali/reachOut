@@ -1,5 +1,6 @@
 import type {
   Account,
+  AuthUser,
   Employee,
   Company,
   Contact,
@@ -32,13 +33,13 @@ export interface StopRecord {
   phoneId: string;
   operationId: string;
   number: string;
-  source: "legacy" | "staff" | "emergency";
+  source: "existing" | "staff" | "emergency";
   at: string | null;
   actorRef?: string;
   authority?: string;
   recoveredAt?: string;
 }
-export interface MockAttempt {
+export interface ContactAuthorization {
   id: string;
   phoneId: string;
   contactId: string;
@@ -46,9 +47,18 @@ export interface MockAttempt {
   generation: number;
   phase: "authorized" | "unknown" | "cancelled";
 }
+export interface CallbackObligation {
+  id: string;
+  dueAt: string;
+  version: number;
+  assignedTo: string;
+}
 export interface BusinessState {
+  // Team handoff inventory only. Never expose task data on a workspace response.
+  callbacks?: CallbackObligation[];
+  billing?: Workspace["billing"];
   stops?: StopRecord[];
-  attempts?: MockAttempt[];
+  attempts?: ContactAuthorization[];
   // Transient independent evidence. Never persisted as part of the primary.
   holds?: (StopRecord & { state: "pending" | "unconfirmed" })[];
   recovery?: Workspace["recovery"];
@@ -59,7 +69,6 @@ export interface BusinessState {
   team?: TeamState;
   imports?: { actorId: string; summary: ImportSummary }[];
 }
-export type FixturePhones = Record<string, Record<string, string>>;
 export interface Command {
   businessId: string;
   actorId: string;
@@ -68,7 +77,7 @@ export interface Command {
   authority?: string;
   phoneIds?: string[];
   action:
-    | { type: "mock" | "link"; id: string; nonce: string }
+    | { type: "authorizeContact" | "link"; id: string; nonce: string }
     | Action
     | TeamAction
     | { type: "accept"; invitationId: string }
@@ -78,8 +87,7 @@ export interface Command {
 export type EmployeeAccess = {
   businessId: string;
   actorId: string;
-  check: (team?: TeamState) => void;
-};
+} & Pick<AuthUser, "businessName" | "role">;
 export interface EmployeeStore {
   list(access: EmployeeAccess): Promise<Employee[]>;
   save(
@@ -123,8 +131,4 @@ export class Reject extends Error {
   ) {
     super(message);
   }
-}
-export interface CalendarFixture {
-  // Pure, synchronous test evidence. Never substitute a network write in this transaction.
-  observe(result: "confirmed" | "timeout"): "confirmed" | "pending";
 }

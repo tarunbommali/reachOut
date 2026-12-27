@@ -13,9 +13,11 @@ import { Panel, Row, Stack } from "../../shared/ui/Layout";
 import { StopControls } from "../stops/StopControls";
 
 export function CallbackDetailPanel({
+  zoneLabel,
   contact,
   offerName,
 }: {
+  zoneLabel: string;
   contact: Contact;
   offerName?: string;
 }) {
@@ -24,7 +26,9 @@ export function CallbackDetailPanel({
       <Stack>
         <Row>
           <span className="ui-kicker">Callback details</span>
-          <Badge tone="accent">{formatIstTime(contact.time)} IST</Badge>
+          <Badge tone="accent">
+            {formatIstTime(contact.time)} {zoneLabel}
+          </Badge>
         </Row>
         <Row justify="start">
           <Avatar name={contact.name} />
@@ -44,11 +48,6 @@ export function CallbackDetailPanel({
           label={`Last request · ${contact.language}`}
           language={contact.language}
           text={contact.note}
-          translation={
-            contact.id === "kavya"
-              ? "“Please call me tomorrow at five in the evening.”"
-              : undefined
-          }
         />
         <ButtonLink
           variant="primary"

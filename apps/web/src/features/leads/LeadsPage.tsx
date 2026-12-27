@@ -27,6 +27,14 @@ export function Contacts({ data, token }: { data: Workspace; token: string }) {
     trigger.current?.focus();
   }, [adding, importing]);
 
+  // A slow list response must not move focus back to the last row after
+  // the user has started another action.
+  function cancelReturnFocus() {
+    filters.position.current = undefined;
+    filters.heading.current = false;
+    filters.save();
+  }
+
   const isManager = data.account.role === "manager";
 
   if (isManager && importing) {
@@ -59,7 +67,10 @@ export function Contacts({ data, token }: { data: Workspace; token: string }) {
                 placeholder="Search customers"
                 maxLength={80}
                 value={filters.value.search}
-                onChange={(e) => filters.filter({ search: e.target.value })}
+                onChange={(e) => {
+                  cancelReturnFocus();
+                  filters.filter({ search: e.target.value });
+                }}
               />
             </label>
             {isManager && (
@@ -67,7 +78,10 @@ export function Contacts({ data, token }: { data: Workspace; token: string }) {
                 <Button
                   ref={csvTriggerRef}
                   disabled={adding}
-                  onClick={() => setImporting(true)}
+                  onClick={() => {
+                    cancelReturnFocus();
+                    setImporting(true);
+                  }}
                 >
                   Import CSV
                 </Button>
@@ -75,7 +89,10 @@ export function Contacts({ data, token }: { data: Workspace; token: string }) {
                   ref={addTriggerRef}
                   variant="primary"
                   disabled={adding}
-                  onClick={() => setAdding(true)}
+                  onClick={() => {
+                    cancelReturnFocus();
+                    setAdding(true);
+                  }}
                 >
                   Add lead
                 </Button>

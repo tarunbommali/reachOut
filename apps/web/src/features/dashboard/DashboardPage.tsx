@@ -8,8 +8,12 @@ import {
   Headphones,
   PhoneOutgoing,
 } from "lucide-react";
-import type { Action, Workspace } from "@reachout/contracts";
-import { isCallbackDue } from "../../shared/lib/contact";
+import type {
+  EnquiryAction,
+  Workspace,
+  TaskSummary,
+} from "@reachout/contracts";
+import { isCallbackDue, workCounts } from "../../shared/lib/contact";
 import { Badge } from "../../shared/ui/Display";
 import { Notice, PageHeader, Panel, Stack } from "../../shared/ui/Layout";
 import { CallbackAgenda } from "./CallbackAgenda";
@@ -19,25 +23,37 @@ import { MetricSummary, type MetricItem } from "./MetricSummary";
 
 export type WorkProps = {
   data: Workspace;
-  run: (command: Action) => void;
+  run: (command: EnquiryAction) => void;
   busy: boolean;
 };
 
-export function Dashboard({ data }: WorkProps) {
-  const [chosenId, setChosenId] = useState("kavya");
+export function Dashboard({
+  data,
+  tasks,
+}: {
+  data: Workspace;
+  tasks?: TaskSummary[];
+}) {
+  const [chosenId, setChosenId] = useState<string>();
+  const timeZone = data.company?.timezone ?? "Asia/Kolkata";
+  const now = new Date();
+  const counts = tasks && workCounts(data.contacts, tasks, timeZone, now);
 
   const dueCallbacks = data.contacts
     .filter(isCallbackDue)
     .sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
-  const selected = dueCallbacks.find((p) => p.id === chosenId) ?? dueCallbacks[0];
+  const selected =
+    dueCallbacks.find((p) => p.id === chosenId) ?? dueCallbacks[0];
   const helpRequests = data.contacts.filter((p) => p.status === "help");
   const pendingBookings = data.contacts.filter((p) => p.booking === "pending");
-  const confirmedBookings = data.contacts.filter((p) => p.booking === "confirmed");
+  const confirmedBookings = data.contacts.filter(
+    (p) => p.booking === "confirmed",
+  );
 
   const metrics: MetricItem[] = [
     {
       title: "Callbacks due",
-      count: dueCallbacks.length,
+      count: counts?.due ?? "—",
       icon: PhoneOutgoing,
       href: "/app/tasks",
       actionLabel: "View schedule",
@@ -61,7 +77,7 @@ export function Dashboard({ data }: WorkProps) {
     },
     {
       title: "Overdue tasks",
-      count: 0,
+      count: counts?.overdue ?? "—",
       icon: Clock3,
       href: "/app/tasks",
       actionLabel: "Review tasks",
@@ -73,10 +89,19 @@ export function Dashboard({ data }: WorkProps) {
     <Stack>
       <PageHeader
         title="Today’s work"
-        subtitle="Wednesday, 23 December 2026"
+        subtitle={new Intl.DateTimeFormat("en-IN", {
+          timeZone,
+          dateStyle: "full",
+        }).format(now)}
         aside={
           <Badge>
-            <Clock3 size={14} /> 3:55 pm IST
+            <Clock3 size={14} />{" "}
+            {new Intl.DateTimeFormat("en-IN", {
+              timeZone,
+              hour: "numeric",
+              minute: "2-digit",
+              timeZoneName: "short",
+            }).format(now)}
           </Badge>
         }
       >
@@ -90,7 +115,10 @@ export function Dashboard({ data }: WorkProps) {
       {pendingBookings.map((person) => (
         <Notice key={person.id} tone="warning">
           <span>Calendar pending for {person.name} · Review hold</span>
-          <Link className="ui-link" to={`/app/calls/${encodeURIComponent(person.id)}`}>
+          <Link
+            className="ui-link"
+            to={`/app/calls/${encodeURIComponent(person.id)}`}
+          >
             Open call <ArrowRight size={15} />
           </Link>
         </Notice>
@@ -99,6 +127,7 @@ export function Dashboard({ data }: WorkProps) {
       <div className="ui-split-grid">
         <Stack>
           <CallbackAgenda
+            zoneLabel={timeZone === "Asia/Kolkata" ? "IST" : timeZone}
             contacts={dueCallbacks}
             selectedId={selected?.id}
             onSelect={setChosenId}
@@ -110,6 +139,7 @@ export function Dashboard({ data }: WorkProps) {
 
         {selected ? (
           <CallbackDetailPanel
+            zoneLabel={timeZone === "Asia/Kolkata" ? "IST" : timeZone}
             contact={selected}
             offerName={data.company?.offer}
           />

@@ -25,13 +25,30 @@ export function budget(cfg: Settings, apis: number, workers: number) {
     throw new Error("Missing or inadequate connection budget");
   return required;
 }
-export function processPool(cfg: Settings, role: Role) {
+export function pgConnectionOptions(databaseUrl?: string): {
+  connectionString?: string;
+  ssl?: { rejectUnauthorized: false };
+} {
+  if (!databaseUrl) return {};
+  const url = new URL(databaseUrl);
+  const isLocal = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  if (isLocal) {
+    return { connectionString: databaseUrl };
+  }
+  url.searchParams.delete("sslmode");
+  return {
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: false },
+  };
+}
+
+export function processPool(cfg: Settings, role: Role, application = false) {
   const api = role === "api";
   const max = api ? cfg.DB_API_POOL_MAX : cfg.DB_WORKER_POOL_MAX;
   const reserve = api
     ? cfg.DB_API_VOICE_RESERVE
     : cfg.DB_WORKER_RECOVERY_RESERVE;
-  const timeout = Math.min(cfg.DB_POOL_ACQUIRE_TIMEOUT_MS, 250);
+  const timeout = Math.min(cfg.DB_POOL_ACQUIRE_TIMEOUT_MS, 5000);
   if (
     ![max, reserve, timeout].every((n) => Number.isSafeInteger(n) && n > 0) ||
     reserve >= max ||
@@ -39,11 +56,13 @@ export function processPool(cfg: Settings, role: Role) {
   )
     throw new Error("Invalid pool configuration");
   const pool = new pg.Pool({
-    connectionString: cfg.DATABASE_URL,
+    ...pgConnectionOptions(cfg.DATABASE_URL),
     max,
     application_name: "reachout-local-" + role,
-    connectionTimeoutMillis: timeout,
-    idleTimeoutMillis: 30_000,
+    // A cold TCP connection can outlive a request. Admission still expires
+    // independently at the configured deadline, before user code runs.
+    connectionTimeoutMillis: application ? 5000 : timeout,
+    idleTimeoutMillis: application ? 0 : 30_000,
     statement_timeout: 3000,
   });
   pool.on("error", () => console.error("Idle database connection failed"));
@@ -191,12 +210,63 @@ export function processPool(cfg: Settings, role: Role) {
     }
   }
   return {
-    use,
+    // Retry only an expired admission. A transaction or callback must never be replayed here.
+    async use<T>(
+      priority: boolean,
+      work: (db: Kysely<Schema>) => Promise<T>,
+      signal?: AbortSignal,
+      limit?: number,
+    ) {
+      for (let attempt = 0; ; attempt++) {
+        let started = false;
+        try {
+          return await use(
+            priority,
+            (db) => {
+              started = true;
+              return work(db);
+            },
+            signal,
+            limit,
+          );
+        } catch (error) {
+          if (
+            !application ||
+            started ||
+            signal?.aborted ||
+            limit !== undefined ||
+            attempt >= 3 ||
+            !(
+              error instanceof Error &&
+              error.message.startsWith("Database admission unavailable")
+            )
+          )
+            throw error;
+          await delay(
+            25 * 2 ** attempt + Math.floor(Math.random() * 25),
+            undefined,
+            { signal },
+          );
+        }
+      }
+    },
     // Cold startup has no command, receipt or user transaction to replay.
     // A timed-out checkout is discarded and cannot run the callback later.
     async warm(count = 1) {
       if (!Number.isSafeInteger(count) || count < 1 || count > max || inUse)
         throw Error("Invalid startup capacity");
+      if (application) {
+        // Warm every slot before listen. Hold leases until the last connection
+        // settles, then release even when startup has to fail.
+        const clients = await Promise.allSettled(
+          Array.from({ length: count }, () => pool.connect()),
+        );
+        for (const result of clients)
+          if (result.status === "fulfilled") result.value.release();
+        const failed = clients.find((result) => result.status === "rejected");
+        if (failed) throw failed.reason;
+        return;
+      }
       const leases: Promise<void>[] = [];
       let done!: () => void;
       const hold = new Promise<void>((resolve) => {

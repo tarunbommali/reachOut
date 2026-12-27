@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { Timeline } from "./pipeline.js";
 export * from "./pipeline.js";
-import { Offer } from "./team.js";
 export * from "./team.js";
 import { CsvSource, ImportSummary } from "./csv.js";
 export * from "./csv.js";
@@ -22,14 +21,6 @@ export const Account = z.object({
   invited: z.boolean().optional(),
 });
 export type Account = z.infer<typeof Account>;
-export const Login = z.strictObject({ accountId: z.string().min(1).max(50) });
-export const Session = z.object({
-  tabId: z.uuid().optional(),
-  token: z.string(),
-  account: Account,
-  invitation: Offer.optional(),
-});
-export type Session = z.infer<typeof Session>;
 export const Slot = z.enum(["11:00", "15:00"]);
 const Language = z.enum(["Telugu", "Hindi"]);
 const Objective = z.enum(["Demo", "Fees"]);
@@ -39,18 +30,17 @@ export const LeadName = z
   .min(1)
   .max(80)
   .regex(/^\p{L}[\p{L}\p{M} .'’-]*$/u);
-// Application fixtures only. This is not a claim about carrier-reserved ranges.
-export const DemoPhone = z
+export const BusinessPhone = z
   .string()
   .trim()
   .max(24)
-  .regex(/^(?:\+91[ -]?)?90000[ -]?0[01][0-9]{3}$/);
+  .regex(/^(?:\+91[ -]?)?[6-9](?:[ -]?\d){9}$/);
 export function normalizedPhone(value: string) {
-  return "+91" + DemoPhone.parse(value).replace(/^\+91|[ -]/g, "");
+  return "+91" + BusinessPhone.parse(value).replace(/^\+91|[ -]/g, "");
 }
 export const LeadDraft = z.strictObject({
   name: LeadName,
-  phone: DemoPhone,
+  phone: BusinessPhone,
   language: Language,
   objective: Objective,
 });
@@ -162,6 +152,8 @@ export const Contact = z.object({
 });
 export type Contact = z.infer<typeof Contact>;
 export const Company = z.object({
+  timezone: z.string().optional(),
+  bookingDate: z.iso.date().optional(),
   id: z.string(),
   name: z.string(),
   city: z.string(),
@@ -187,10 +179,8 @@ export const Workspace = z.object({
   unavailable: z.array(Slot),
   billing: z
     .object({
-      minutes: z.number(),
-      used: z.number(),
-      reserved: z.number(),
-      seats: z.number(),
+      balancePaise: z.number().int().nonnegative(),
+      reservedPaise: z.number().int().nonnegative(),
     })
     .nullable(),
 });
@@ -205,12 +195,16 @@ export const Reassignment = z.strictObject({
   assigneeId: z.string().min(1).max(50),
   reason: TransferReason,
 });
-export const DemoAction = z.discriminatedUnion("type", [
+export const StopAction = z.strictObject({
+  ...target,
+  type: z.literal("stop"),
+});
+const workActions = [
   z.strictObject({
     ...target,
     type: z.literal("book"),
     slot: Slot,
-    result: z.enum(["confirmed", "timeout"]),
+    intent: z.enum(["confirm", "hold"]),
   }),
   z.strictObject({ ...target, type: z.literal("reconcile") }),
   z.strictObject({
@@ -219,19 +213,20 @@ export const DemoAction = z.discriminatedUnion("type", [
     time: z.enum(["17:00", "17:30", "18:00", "18:30"]),
   }),
   z.strictObject({ ...target, type: z.literal("cancel") }),
-  z.strictObject({ ...target, type: z.literal("stop") }),
+  StopAction,
   z.strictObject({ ...target, type: z.literal("review") }),
-  z.strictObject({
-    type: z.literal("restart"),
-    version: target.version,
-    scenario: z.enum(["demo", "both"]),
-  }),
+] as const;
+const reassign = Reassignment.extend({
+  type: z.literal("reassign"),
+  id: target.id,
+});
+export const EnquiryAction = z.discriminatedUnion("type", [
+  ...workActions,
+  reassign,
 ]);
-export const Action = z.discriminatedUnion("type", [
-  ...DemoAction.options,
-  Reassignment.extend({ type: z.literal("reassign"), id: target.id }),
-]);
-export type Action = z.infer<typeof Action>;
+export type EnquiryAction = z.infer<typeof EnquiryAction>;
+export const Action = EnquiryAction;
+export type Action = EnquiryAction;
 export const Receipt = z.object({
   stopState: StopState.optional(),
   version: z.number().int(),
@@ -244,3 +239,61 @@ export const ImportReceipt = Receipt.required({ summary: true });
 export type Receipt = z.infer<typeof Receipt>;
 export const Problem = z.object({ message: z.string() });
 export * from "./employees.js";
+
+// Signed-in callbacks. A supervisor's private note never belongs in the
+// customer summary, timeline or a replayed mutation response.
+export const CallbackInput = z.strictObject({
+  name: z.string().trim().min(1).max(100),
+  phoneLast4: z
+    .string()
+    .regex(/^[0-9]{4}$/)
+    .optional(),
+  purpose: z.string().trim().min(1).max(180),
+  privateNote: z.string().trim().max(1000).default(""),
+  dueAt: z.iso.datetime(),
+  assigneeId: z.string().min(1).max(80),
+});
+export type CallbackInput = z.infer<typeof CallbackInput>;
+export const TaskTransfer = z.strictObject({
+  assigneeId: CallbackInput.shape.assigneeId,
+  expected_version: z.number().int().positive(),
+  reason: TransferReason,
+});
+export type TaskTransfer = z.infer<typeof TaskTransfer>;
+export const TaskSummary = z.strictObject({
+  timezone: z.string().optional(),
+  id: z.uuid(),
+  leadId: z.uuid(),
+  enquiryId: z.uuid(),
+  name: z.string(),
+  number: z.string(),
+  purpose: z.string(),
+  dueAt: z.iso.datetime(),
+  owner: z.string(),
+  version: z.number().int().positive(),
+});
+export type TaskSummary = z.infer<typeof TaskSummary>;
+export const AssignmentHistory = z.array(Transfer);
+export const TaskTimeline = z.array(
+  z.strictObject({
+    at: z.iso.datetime(),
+    label: z.literal("Assignment changed"),
+  }),
+);
+export const TaskDetail = TaskSummary.extend({
+  inRecovery: z.boolean().optional(),
+  privateNote: z.string().optional(),
+  assignees: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        name: z.string(),
+        role: z.enum(["manager", "representative"]),
+      }),
+    )
+    .optional(),
+  transfers: AssignmentHistory.optional(),
+  timeline: TaskTimeline,
+});
+export type TaskDetail = z.infer<typeof TaskDetail>;
+export const TaskReceipt = TaskSummary.pick({ id: true, version: true });

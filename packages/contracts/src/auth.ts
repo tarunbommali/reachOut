@@ -124,6 +124,7 @@ export const StaffCreateInput = z.strictObject({
 export type StaffCreateInput = z.infer<typeof StaffCreateInput>;
 
 export const StaffUpdateInput = z.strictObject({
+  successorId: z.string().min(1).max(80).optional(),
   role: AssignableStaffRole.optional(),
   status: z.enum(["active", "deactivated"]).optional(),
 });
@@ -131,6 +132,7 @@ export type StaffUpdateInput = z.infer<typeof StaffUpdateInput>;
 
 export const StaffMemberView = z.object({
   membershipId: z.string(),
+  reviewOnly: z.boolean().optional(),
   userId: z.string(),
   name: z.string(),
   email: z.string(),

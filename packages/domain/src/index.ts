@@ -1,22 +1,13 @@
 import {
   Account,
-  createEmployee,
-  type Hire,
-  type Employee,
-  CreateLead,
   LeadDraft,
+  CreateLead,
   LeadReceipt,
   normalizedPhone,
   type Action,
   type Workspace,
 } from "@reachout/contracts";
-import type {
-  BusinessState,
-  CalendarFixture,
-  FixturePhones,
-  Member,
-  Store,
-} from "./model.js";
+import type { BusinessState, Member, Store } from "./model.js";
 import {
   previewLead,
   recordLead,
@@ -26,7 +17,7 @@ import {
 import { imports, importOwners } from "./leads/import.js";
 import { Reject } from "./model.js";
 import { current, roster, membershipStore } from "./identity/membership.js";
-import { staff, coverReset } from "./identity/team.js";
+import { staff } from "./identity/team.js";
 import {
   availableOwners,
   businessOf,
@@ -39,57 +30,22 @@ import { reserve } from "./calendar/index.js";
 import { requireOpen, resolveDemo } from "./scheduling/index.js";
 
 export * from "./model.js";
+export * from "./assigned-work.js";
+export { transitionMember } from "./identity/team.js";
 import { pipeline } from "./leads/pipeline.js";
+export type { Batch } from "./leads/import.js";
 export { stageOrder } from "./leads/pipeline.js";
 
 export function service(
   repository: Store,
   seeds: BusinessState[],
-  calendar: CalendarFixture,
   members: Member[],
-  aliases?: FixturePhones,
+  drafts?: Map<string, import("./leads/import.js").Batch>,
 ) {
   const store = membershipStore(repository, members);
   const team = staff(store, members);
-  const byId = (id: string) => seeds.find((s) => s.company.id === id);
-  const batches = imports(store, members, aliases);
-  function employees(actor: Member) {
-    const businessId = businessOf(actor);
-    if (!canManage(actor))
-      throw new Reject(403, "Owner or manager access required.");
-    const db = repository.employees;
-    if (!db) throw new Reject(503, "Employee storage unavailable.");
-    const access = {
-      businessId,
-      actorId: actor.id,
-      check(team?: BusinessState["team"]) {
-        // The API checks membership on entry. Recheck against the locked workspace
-        // before reading or writing to catch a concurrent role change.
-        const state = byId(businessId);
-        if (!state) throw new Reject(403, "Business access required.");
-        if (team) current({ ...state, team }, actor);
-        else if (
-          !members.some(
-            (m) =>
-              m.businessId === businessId &&
-              m.id === actor.id &&
-              m.active &&
-              m.role === actor.role &&
-              !actor.generation,
-          )
-        )
-          throw new Reject(403, "Business access required.");
-      },
-    };
-    return {
-      list: () => db.list(access),
-      create: (id: string, hire: Hire) =>
-        db.save(access, createEmployee(id, hire), true),
-      update: (draft: Employee) => db.save(access, draft, false),
-    };
-  }
+  const batches = imports(store, members, drafts);
   return {
-    employees,
     pipeline: pipeline(store, members),
     batches,
     team,
@@ -99,16 +55,12 @@ export function service(
       const state = await store.read(businessId);
       current(state, member);
       requireManager(member, state.company.id);
-      if (!aliases?.[businessId])
-        throw new Reject(503, "Demo phone fixtures unavailable.");
-      return previewLead(state, LeadDraft.parse(draft), aliases);
+      return previewLead(state, LeadDraft.parse(draft));
     },
 
     async createLead(member: Member, key: string, input: CreateLead) {
       const businessId = businessOf(member);
       requireManager(member, businessId);
-      if (!aliases?.[businessId])
-        throw new Reject(503, "Demo phone fixtures unavailable.");
       const draft = CreateLead.parse(input);
       draft.phone = normalizedPhone(draft.phone);
       const receipt = await store.commit(
@@ -118,13 +70,13 @@ export function service(
           generation: member.generation,
           key,
           action: { type: "createLead", ...draft },
-          phoneIds: [phoneIdentity(businessId, draft.phone, aliases).phoneId],
+          phoneIds: [phoneIdentity(businessId, draft.phone).phoneId],
         },
         (state) => {
           current(state, member);
           requireManager(member, state.company.id);
         },
-        (state) => recordLead(state, member, draft, aliases),
+        (state) => recordLead(state, member, draft),
       );
       return LeadReceipt.parse(receipt);
     },
@@ -164,7 +116,7 @@ export function service(
                 ?.summary,
             }
           : {}),
-        // Preserve the stored business key and offer across fixture display-name changes.
+        // Preserve the stored business key and offer across display-name changes.
         company: {
           ...state.company,
           name: account.business ?? state.company.name,
@@ -172,10 +124,7 @@ export function service(
         contacts,
         unavailable: contacts.flatMap((p) => (p.slot ? [p.slot] : [])),
         audit: canManage(member) ? state.audit : [],
-        billing:
-          member.role === "owner"
-            ? { minutes: 1000, used: 620, reserved: 80, seats: 3 }
-            : null,
+        billing: member.role === "owner" ? (state.billing ?? null) : null,
       };
     },
 
@@ -210,12 +159,10 @@ export function service(
         current(state, member);
         if (
           member.role === "reviewer" ||
-          ((action.type === "restart" || action.type === "reassign") &&
-            !canManage(member))
+          (action.type === "reassign" && !canManage(member))
         )
           throw new Reject(403, "This action is unavailable for your role.");
         if (
-          action.type !== "restart" &&
           !state.contacts.some((p) => p.id === action.id && visible(member, p))
         )
           throw new Reject(404, "Record unavailable.");
@@ -238,20 +185,6 @@ export function service(
               "The workspace changed. Review the latest details and try again.",
             );
           const apply = (): string => {
-            if (action.type === "restart") {
-              const seed = byId(businessId);
-              if (!seed) throw new Reject(404, "Unknown scenario.");
-              state.contacts = structuredClone(seed.contacts);
-              for (const s of state.stops ?? [])
-                stopSales(state.contacts, s.phoneId);
-              coverReset(state, roster(state, members), member);
-              delete state.imports;
-              state.audit = [];
-              const kavya = state.contacts.find((p) => p.id === "kavya");
-              if (kavya && action.scenario === "both")
-                kavya.purposes = ["Demo", "Fees"];
-              return "Fictional scenario restarted.";
-            }
             const person = state.contacts.find((p) => p.id === action.id)!;
             if (
               (action.type === "book" || action.type === "reschedule") &&
@@ -305,16 +238,13 @@ export function service(
                 return resolveDemo(person);
               case "book":
                 requireOpen(person);
-                if (
-                  reserve(state.contacts, person, action, calendar) ===
-                  "pending"
-                )
-                  return "Calendar result pending. Slot held and callback paused.";
+                if (reserve(state.contacts, person, action) === "pending")
+                  return "Slot held and callback paused.";
                 return resolveDemo(person);
               case "reschedule":
                 requireOpen(person);
                 person.time = action.time;
-                return "Simulated callback moved to " + action.time + " IST.";
+                return "Callback moved to " + action.time + " IST.";
               case "cancel":
                 requireOpen(person);
                 person.status = "cancelled";
@@ -332,7 +262,6 @@ export function service(
           return { version: state.version, message };
         },
       );
-      if (action.type === "restart") batches.reset(businessId, receipt.version);
       return receipt;
     },
   };

@@ -85,9 +85,9 @@
         "UI/UX Designer": "Design an offer picker and separate histories.",
         "Legal Compliance": "Define purpose, closure and reopening boundaries.",
         "SWE": "Separate enquiry IDs from contacts in APIs and storage. Preserve callbacks and provenance.",
-        "DevOps Engineer": "Rehearse the migration, rollback and record reconciliation.",
+        "DevOps Engineer": "Check schema setup, rollback and record reconciliation.",
         "QA testing": "Check two offers on one contact, shared stops and isolated histories.",
-        "REVIEWER": "Verify migration evidence and approve the lifecycle rules."
+        "REVIEWER": "Verify schema evidence and approve the lifecycle rules."
       }
     },
     {
@@ -136,7 +136,7 @@
       "id": "F07",
       "title": "Bilingual inbound and booking",
       "track": "Roadmap",
-      "goal": "A verified simulated caller switches language and books a demo. A separate fee callback survives. A calendar timeout keeps the hold until reconciled.",
+      "goal": "Staff verify a caller and record a demo booking in the selected language. A separate fee callback survives. A calendar timeout keeps the hold until reconciled.",
       "work": {
         "UI/UX Designer": "Language and booking states",
         "Legal Compliance": "Verification and private actions",
@@ -150,7 +150,7 @@
       "id": "F08",
       "title": "Human handoff",
       "track": "Roadmap",
-      "goal": "A failed mock transfer creates one owned task. Its backup and original deadline survive reassignment.",
+      "goal": "A failed transfer creates one owned task. Its backup and original deadline survive reassignment.",
       "work": {
         "UI/UX Designer": "Staff queue and fallback",
         "Legal Compliance": "Minimal handoff context",
@@ -176,13 +176,13 @@
     },
     {
       "id": "F08B",
-      "title": "Campaign simulator",
+      "title": "Campaign review",
       "track": "Roadmap",
-      "goal": "Preview audience exclusions, hours, pacing and estimated cost. Pause, resume and cancel the simulation. No live queue, permission grant or supplier spend is possible.",
+      "goal": "Preview audience exclusions, hours, pacing and estimated cost. Review a campaign before scheduling. A preview never queues a call, grants permission or spends funds.",
       "work": {
         "UI/UX Designer": "Preview and run controls",
         "Legal Compliance": "Source restrictions and exclusions",
-        "SWE": "Model run states and per-actor limits in the simulator.",
+        "SWE": "Model run states and per-actor limits for campaign review.",
         "DevOps Engineer": "Prove isolation and budget limits",
         "QA testing": "Pause, cancel and prohibited dispatch",
         "REVIEWER": "Confirm zero live effects"
@@ -206,7 +206,7 @@
       "id": "F09A",
       "title": "Internal delivery history",
       "track": "Roadmap",
-      "goal": "Locate a failed synthetic event, see attempts and retry a mock delivery once. Duplicate or late delivery never repeats a booking. No customer-specified destinations or keys.",
+      "goal": "Locate a failed event, see attempts and retry an authorized delivery once. Duplicate or late delivery never repeats a booking. No customer-specified destinations or keys.",
       "work": {
         "UI/UX Designer": "Event detail and retry state",
         "Legal Compliance": "Payload minimization",

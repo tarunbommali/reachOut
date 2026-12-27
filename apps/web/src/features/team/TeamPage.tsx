@@ -57,7 +57,7 @@ export function Invitation({
   exit,
 }: {
   offer: Offer;
-  token: string;
+  token: import("@reachout/contracts").LoginInput;
   exit: (notice?: string) => void;
 }) {
   const [key] = useState(() => crypto.randomUUID());
@@ -89,13 +89,15 @@ export function Invitation({
         <Stack gap="sm">
           <strong>{offer.recipient}</strong>
           <h2>
-            You’re invited to join {offer.business} as {ROLE_LABELS[offer.role]}.
+            You’re invited to join {offer.business} as {ROLE_LABELS[offer.role]}
+            .
           </h2>
           <p>{ROLE_SCOPES[offer.role]} No billing or Team access.</p>
           <p>
-            Invited by {offer.issuer} · Expires {formatIstInstant(offer.expiresAt)}
+            Invited by {offer.issuer} · Expires{" "}
+            {formatIstInstant(offer.expiresAt)}
           </p>
-          <small>Local simulation. No email or text will be sent.</small>
+          <small>No email or text will be sent.</small>
           {accept.error && (
             <Notice tone="danger" role="alert">
               {UNCERTAIN_MESSAGE}
@@ -165,7 +167,9 @@ function TeamDecisionEditor({
   const { version } = view;
   const person = panel.type === "manage" ? panel.member : undefined;
 
-  const [mode, setMode] = useState<"changeRole" | "remove" | "emergency">("changeRole");
+  const [mode, setMode] = useState<"changeRole" | "remove" | "emergency">(
+    "changeRole",
+  );
   const [role, setRole] = useState<StaffRole | "">("");
   const [recipient, setRecipient] = useState("");
   const [reason, setReason] = useState("");
@@ -185,7 +189,8 @@ function TeamDecisionEditor({
 
   const candidates = view.active.filter(
     (m) =>
-      m.id !== person?.id && (m.role === "manager" || m.role === "representative"),
+      m.id !== person?.id &&
+      (m.role === "manager" || m.role === "representative"),
   );
   const next = candidates.find((m) => m.id === successor);
   const work = panel.type === "recover" ? view.recovery : (person?.work ?? []);
@@ -207,7 +212,7 @@ function TeamDecisionEditor({
       if (!parsed.success) {
         const first = parsed.error.issues[0];
         if (first?.path[0] === "memberId") {
-          return setFieldInvalid("identity", "Choose a demo identity.");
+          return setFieldInvalid("identity", "Choose a staff account.");
         }
         return setFieldInvalid("role", "Choose a role.");
       }
@@ -231,7 +236,11 @@ function TeamDecisionEditor({
           `Choose who will take over ${work.length} open items.`,
         );
       }
-      return save({ type: "recover", version, successorId: parsed.data.successorId });
+      return save({
+        type: "recover",
+        version,
+        successorId: parsed.data.successorId,
+      });
     }
 
     if (!person) return;
@@ -325,10 +334,10 @@ function TeamDecisionEditor({
             <>
               <h2>Invite staff</h2>
               <p>
-                {view.business} · Invited by {view.issuer} · Expires {view.validityHours}{" "}
-                hours after creation
+                {view.business} · Invited by {view.issuer} · Expires{" "}
+                {view.validityHours} hours after creation
               </p>
-              <Field id="team-identity" label="Demo identity">
+              <Field id="team-identity" label="Staff account">
                 <select
                   id="team-identity"
                   name="identity"
@@ -336,7 +345,7 @@ function TeamDecisionEditor({
                   value={recipient}
                   onChange={(e) => setRecipient(e.target.value)}
                 >
-                  <option value="">Choose a demo identity</option>
+                  <option value="">Choose a staff account</option>
                   {view.candidates.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
@@ -346,11 +355,12 @@ function TeamDecisionEditor({
               </Field>
               {!view.candidates.length && (
                 <p>
-                  Check Active and Pending invitations before inviting this person again.
+                  Check Active and Pending invitations before inviting this
+                  person again.
                 </p>
               )}
               <p>
-                This invitation works only in the local demo. No email or text will be
+                The recipient can accept at sign-in. No email or text will be
                 sent.
               </p>
             </>
@@ -360,8 +370,8 @@ function TeamDecisionEditor({
             <>
               <h2>Withdraw this invitation?</h2>
               <p>
-                {panel.offer.recipient} · {ROLE_LABELS[panel.offer.role]}. It can no
-                longer be accepted.
+                {panel.offer.recipient} · {ROLE_LABELS[panel.offer.role]}. It
+                can no longer be accepted.
               </p>
             </>
           )}
@@ -378,8 +388,13 @@ function TeamDecisionEditor({
               <WorkList work={work} />
               {mode === "changeRole" ? (
                 <div className="ui-actions">
-                  <Button onClick={() => switchMode("remove")}>Remove access</Button>
-                  <Button variant="stop" onClick={() => switchMode("emergency")}>
+                  <Button onClick={() => switchMode("remove")}>
+                    Remove access
+                  </Button>
+                  <Button
+                    variant="stop"
+                    onClick={() => switchMode("emergency")}
+                  >
                     Revoke immediately
                   </Button>
                 </div>
@@ -387,8 +402,8 @@ function TeamDecisionEditor({
                 <div>
                   <strong>End access now?</strong>
                   <p>
-                    Open work goes to the eligible backup or to staff recovery. Expected
-                    destination · {person.backup ?? "Staff recovery"}
+                    Open work goes to the eligible backup or to staff recovery.
+                    Expected destination · {person.backup ?? "Staff recovery"}
                   </p>
                 </div>
               ) : (
@@ -460,7 +475,8 @@ function TeamDecisionEditor({
           {needsTransfer &&
             (missingCandidate ? (
               <Notice tone="danger" role="alert">
-                No eligible teammate is available. Assign coverage before removing access.
+                No eligible teammate is available. Assign coverage before
+                removing access.
               </Notice>
             ) : (
               <>
@@ -522,14 +538,14 @@ export function Team({ token }: { token: string }) {
 
   const query = useQuery({
     queryKey: ["team", token],
-    queryFn: () => api.team(token),
+    queryFn: () => api.team(),
     refetchInterval: edit ? false : 10_000,
     refetchOnWindowFocus: !edit,
   });
 
   const mutation = useMutation({
     mutationFn: ({ action, key }: { action: TeamAction; key: string }) =>
-      api.staff(token, action, key),
+      api.staff(action, key),
     onSuccess: async (receipt, { action }) => {
       const result = await query.refetch();
       void client.invalidateQueries({ queryKey: ["workspace", token] });
@@ -544,7 +560,8 @@ export function Team({ token }: { token: string }) {
           ? result.data?.pending.find(
               (i) =>
                 i.recipient ===
-                edit?.view.candidates.find((m) => m.id === action.memberId)?.name,
+                edit?.view.candidates.find((m) => m.id === action.memberId)
+                  ?.name,
             )
           : undefined;
       requestAnimationFrame(() => {
@@ -606,7 +623,7 @@ export function Team({ token }: { token: string }) {
           </Link>{" "}
           · {view.business}
           <h1 tabIndex={-1} ref={headingRef}>
-            Team
+            Team &amp; Roles
           </h1>
         </div>
         {(!edit || edit.panel.type === "invite") && (
@@ -623,7 +640,9 @@ export function Team({ token }: { token: string }) {
 
       {(mutation.isPending || message) && (
         <div role="status">
-          <Notice tone="success">{mutation.isPending ? "Saving…" : message}</Notice>
+          <Notice tone="success">
+            {mutation.isPending ? "Saving…" : message}
+          </Notice>
         </div>
       )}
 
@@ -659,7 +678,9 @@ export function Team({ token }: { token: string }) {
           edit={edit}
           cancel={cancelPanel}
           busy={mutation.isPending || unknown}
-          save={(action) => mutation.mutate({ action, key: crypto.randomUUID() })}
+          save={(action) =>
+            mutation.mutate({ action, key: crypto.randomUUID() })
+          }
         />
       )}
 
@@ -668,7 +689,8 @@ export function Team({ token }: { token: string }) {
           <Row>
             <div>
               <h2>
-                <ShieldAlert size={18} /> Work awaiting assignment · {view.recovery.length}
+                <ShieldAlert size={18} /> Work awaiting assignment ·{" "}
+                {view.recovery.length}
               </h2>
               <p>Staff recovery · {view.issuer}</p>
             </div>
@@ -759,8 +781,8 @@ export function Team({ token }: { token: string }) {
                 {h.reason} · {h.outcome}
               </p>
               <small>
-                {formatIstInstant(h.at)} · Actor {h.actor} · Subject {h.subject} ·
-                Business {h.business} · Event {h.ref.slice(0, 8)}
+                {formatIstInstant(h.at)} · Actor {h.actor} · Subject {h.subject}{" "}
+                · Business {h.business} · Event {h.ref.slice(0, 8)}
               </small>
             </div>
           ))}

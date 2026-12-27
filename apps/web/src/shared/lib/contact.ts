@@ -66,3 +66,46 @@ export function findContact(
 ): Contact | undefined {
   return id ? contacts.find((c) => c.id === id) : undefined;
 }
+
+/** Callback instants are absolute. Enquiry clocks are local business times. */
+export function workCounts(
+  contacts: Contact[],
+  tasks: ReadonlyArray<{ dueAt: string }>,
+  timeZone: string,
+  now = new Date(),
+) {
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const today = day.format(now);
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+  let due = 0,
+    overdue = 0;
+  for (const task of tasks) {
+    const instant = new Date(task.dueAt);
+    if (day.format(instant) === today) due++;
+    if (instant < now) overdue++;
+  }
+  for (const person of contacts) {
+    const scheduled = isCallbackDue(person);
+    if (scheduled) due++;
+    const deadline = scheduled
+      ? person.time
+      : !person.stopped &&
+          !person.protection &&
+          (person.status === "help" ||
+            person.status === "reviewed" ||
+            person.booking === "pending")
+        ? person.reviewDue
+        : undefined;
+    if (deadline && deadline < clock) overdue++;
+  }
+  return { due, overdue };
+}
