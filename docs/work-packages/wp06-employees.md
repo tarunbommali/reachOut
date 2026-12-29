@@ -7,7 +7,7 @@
 | Owner | Employee editor |
 | Depends on | WP04 languages and offers. |
 | Feature IDs | F07.1 → F07.3 → F08.3 |
-| Touches | [Employee routes](../../apps/api/src/routes/employees.ts), stored drafts and revisions, AI Employees, [directory tests](../../tests/e2e/employee-directory.spec.ts) and [editor tests](../../tests/e2e/employee-detail.spec.ts) |
+| Touches | [Employee routes](../../backend/api/src/routes/employees.ts), stored drafts and revisions, AI Employees, [directory tests](../../tests/e2e/employee-directory.spec.ts) and [editor tests](../../tests/e2e/employee-detail.spec.ts) |
 | Scope | Show mode-specific readiness, edit draft sections, recover conflicts and compare revisions. |
 | Out of scope | Retrieval, model requests, publication, provider activation and voice tests. |
 

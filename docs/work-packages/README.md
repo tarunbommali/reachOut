@@ -1,5 +1,7 @@
 # Browser-testable work packages
 
+[WP01–02 review, remaining gaps and next implementation steps](WP01-WP02-REVIEW.md) · [Manual walkthrough](../06-planning/MANUAL_TESTING.md#wp01-and-wp02-manual-testing) · [Isolated review setup](GUIDE.md#test-setup)
+
 Follow [build order](../../PROGRESS.md#work-packages-in-build-order) and its prerequisite checks. The first brief verifies tooling. Twelve product briefs own 90 features. The [deferred groups](../../PROGRESS.md#deferred-packages) own the other 32. Ready means the independent work can start once authorized. It grants no approval for dependent operations. Use the [case index](../06-planning/MANUAL_TESTING.md#acceptance-cases) for test IDs. Update briefs in place.
 
 | WP | Title | Owner | Status | Depends on |
@@ -7,7 +9,7 @@ Follow [build order](../../PROGRESS.md#work-packages-in-build-order) and its pre
 | [WP01](wp01-verify-progress-snapshot.md) | Verify the 122-feature progress snapshot | Frontend and tooling | In Progress | None. A named build and independent review are still needed for approval. |
 | [WP02](wp02-callback-privacy.md) | Callback privacy, transfers and access loss | Assigned work | In Progress | Local implementation and [automated checks](../06-planning/PROJECT_STATUS.md#wp02-verification) passed. Independent QA, technical review and manual approval are pending. |
 | [WP07](wp07-platform.md) | Platform console, policy and redacted audit | Platform administration | Blocked | WP09 platform grants and MFA, WP10 stop recovery before suspension, WP03 invitation acceptance for onboarding and WP12 health for the overview. |
-| [WP03](wp03-team.md) | Invitations, staff removal and reason lists | Identity and access | Ready | WP02 ownership and WP07 limits and mandatory reasons. Verify delivery with WP09. |
+| [WP03](wp03-team.md) | Invitations, staff removal and reason lists | Identity and access | In Progress | [Phase 4 complete locally](wp03-team.md#phase-4-invitation-lifecycle). Phase 5 has not started. WP02 ownership, WP07 limits and mandatory reasons, WP09 recipient proof and delivery. |
 | [WP04](wp04-business.md) | Business profile, languages and setup checklist | Business settings | Ready | WP03 staff and WP07 grants and audit. |
 | [WP05](wp05-leads.md) | Leads, household numbers, sources, purposes and closure | Leads and enquiries | Ready | WP02 privacy, WP04 offers and WP07 source policy. |
 | [WP06](wp06-employees.md) | AI employee readiness, section edits and revision comparison | Employee editor | Ready | WP04 languages and offers. |

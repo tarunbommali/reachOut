@@ -7,7 +7,7 @@
 | Owner | Leads and enquiries |
 | Depends on | WP02 privacy, WP04 offers and WP07 source policy. |
 | Feature IDs | F04.7 → F04.8 → F04.1 → F04.2 → F04.4 → F04.5 → F04.6 |
-| Touches | [Lead and CSV routes](../../apps/api/src/routes/enquiries.ts), `lead_sources`, `enquiry_purposes`, Add Lead, CSV review, List, Stages and Enquiry Timeline |
+| Touches | [Lead and CSV routes](../../backend/api/src/routes/enquiries.ts), `lead_sources`, `enquiry_purposes`, Add Lead, CSV review, List, Stages and Enquiry Timeline |
 | Scope | Classify leads, review shared numbers, inspect one enquiry and close it with accountable follow-up. |
 | Out of scope | Creating permission, scheduling callbacks on save, clearing stop evidence or executing outreach. |
 

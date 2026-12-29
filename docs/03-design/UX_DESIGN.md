@@ -42,14 +42,14 @@ Show the selected business, such as reachOut, separately from the product logo. 
 
 ## 1.3 Brand assets
 
-Use the supplied files in [the web brand folder](../../apps/web/public/brand/) at their original aspect ratios. The web app serves them under `/brand/`.
+Use the supplied files in [the web brand folder](../../frontend/public/brand/) at their original aspect ratios. The web app serves them under `/brand/`.
 
 | File | Where it appears |
 |---|---|
-| [`reachout-logo.svg`](../../apps/web/public/brand/reachout-logo.svg) | Sign-in (`/sign-in`), expanded desktop sidebar header in both consoles and email headers |
-| [`favicon.svg`](../../apps/web/public/brand/favicon.svg) | Browser tabs, bookmarks and PWA/mobile home-screen icons |
-| [`reachout-icon.svg`](../../apps/web/public/brand/reachout-icon.svg) | Collapsed sidebar, compact mobile header and loading spinners |
-| [`reachout-logo-mono.svg`](../../apps/web/public/brand/reachout-logo-mono.svg) | Printable invoices and billing receipts, including PDFs, at `/app/settings/billing` and `/admin/payments` |
+| [`reachout-logo.svg`](../../frontend/public/brand/reachout-logo.svg) | Sign-in (`/sign-in`), expanded desktop sidebar header in both consoles and email headers |
+| [`favicon.svg`](../../frontend/public/brand/favicon.svg) | Browser tabs, bookmarks and PWA/mobile home-screen icons |
+| [`reachout-icon.svg`](../../frontend/public/brand/reachout-icon.svg) | Collapsed sidebar, compact mobile header and loading spinners |
+| [`reachout-logo-mono.svg`](../../frontend/public/brand/reachout-logo-mono.svg) | Printable invoices and billing receipts, including PDFs, at `/app/settings/billing` and `/admin/payments` |
 
 Give the product image the accessible name “reachOut”. Keep the loading icon decorative beside a visible status message. Only the surrounding ring rotates, and it stays still with reduced motion. The home-screen PNGs at 180, 192 and 512 px are exports of `favicon.svg`. Refresh them when the favicon changes.
 
@@ -178,7 +178,7 @@ Use Inter throughout the business workspace, platform console and billing screen
 
 ## 6.1 Responsive typography & tokens
 
-The web app implements this visual system through two centralized stylesheets in `apps/web/src/styles/`:
+The web app implements this visual system through two centralized stylesheets in `frontend/src/styles/`:
 - `tokens.css` (single source of truth for palette, `clamp()` typography, spacing, radii, and touch targets)
 - `system.css` (`@layer reset, base, layout, primitives;` consuming `var(--*)` tokens exclusively)
 
@@ -227,7 +227,7 @@ Reserve a future Settings → Connections page for owner-managed accounts. Follo
 
 ## 11. Customer safety and staff continuity
 
-**Current screens.** The [router](../../apps/web/src/app/router.tsx) exposes Login and Sign up. An Owner adds a member directly. Managers can read Team & Roles. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) distinguishes the active form from planned verification steps. Keep the email entry and workspace context familiar as verification changes. Only show a code prompt when the server requires it. Show a workspace load failure separately from a successful empty list. Do not show a confirmed customer action based on a local chat response.
+**Current screens.** The [router](../../frontend/src/app/router.tsx) exposes Login and Sign up. An Owner adds a member directly. Managers can read Team & Roles. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) distinguishes the active form from planned verification steps. Keep the email entry and workspace context familiar as verification changes. Only show a code prompt when the server requires it. Show a workspace load failure separately from a successful empty list. Do not show a confirmed customer action based on a local chat response.
 
 **Sign-in and permissions.** Sign-in establishes identity. Role-based access control (RBAC) determines the screens, actions and fields for this business. Representatives see current work and deadline only within their assignment. Never render a hidden backup as “unassigned”. Clear restricted data on access loss.
 

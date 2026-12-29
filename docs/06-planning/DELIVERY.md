@@ -205,4 +205,4 @@ Replay checkout and renewal events, reconcile protected callback minutes and sho
 | QA testing | Queued | Replay, suspension and renewal |
 | REVIEWER | Queued | Reconcile usage with charges |
 
-Generated from [the project snapshot](../../apps/web/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).
+Generated from [the project snapshot](../../frontend/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).

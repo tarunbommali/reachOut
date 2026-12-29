@@ -7,7 +7,7 @@
 | Owner | Business settings |
 | Depends on | WP03 staff and WP07 grants and audit. |
 | Feature IDs | F18.7 → F03.1 → F03.5 → F03.2 |
-| Touches | `businesses`, [business operations](../../packages/db/schema.sql), `offers`, `business_languages`, platform catalog, Business Settings and Setup Checklist |
+| Touches | `businesses`, [business operations](../../backend/db/schema.sql), `offers`, `business_languages`, platform catalog, Business Settings and Setup Checklist |
 | Scope | Manage enabled languages, business profile, active offer, staffing defaults and setup blockers. |
 | Out of scope | Platform grant management, customer preference changes, provider activation and live scheduling. |
 

@@ -4,8 +4,8 @@
 
 ## Current blockers
 
-- **WP02 implementation and automated checks are complete.** Review F01.3, F13.4, F04.3, F06.2, F06.3 and F06.1 on one identified build. Independent QA and technical review come first, then [your manual walkthrough](docs/06-planning/MANUAL_TESTING.md#callback-privacy-review). All three decisions are pending. Keep WP07 on hold.
-- Verify the [schema checksum](packages/db/schema.sql) after `npm run db:init` on each target database. Keep earlier records separate until ownership and consent are established.
+- **WP02 implementation and automated checks are complete.** Review F01.3, F13.4, F04.3, F06.2, F06.3 and F06.1 on one identified build. Independent QA and technical review come first, then [the WP01 and WP02 walkthrough](docs/06-planning/MANUAL_TESTING.md#wp01-and-wp02-manual-testing). All three decisions are pending. Keep WP07 on hold.
+- Verify the [schema checksum](backend/db/schema.sql) after `npm run db:init` on each target database. Keep earlier records separate until ownership and consent are established.
 - Complete the [signed-in walkthrough](docs/06-planning/MANUAL_TESTING.md#enquiry-work-review) and verify stop recovery, permission evidence and provider readiness before real customer use. Keep outbound calls, messages and payments disabled.
 - Text, retrieval and tools must pass together before voice. Follow the [chat journey](FEATURE_LIST.md#chat-ready-employee).
 
@@ -17,7 +17,7 @@ Use the [assignment index](docs/work-packages/README.md) to choose an owner. Wor
 
 | Package | Scope | Feature IDs in build order | Dependencies and checks |
 |---|---|---|---|
-| WP01 | [Progress snapshot](docs/work-packages/wp01-verify-progress-snapshot.md) | — | Check register parity and Manager and Staff access on the same build as WP02. |
+| WP01 | [Progress snapshot](docs/work-packages/wp01-verify-progress-snapshot.md) | — | [Check register parity and Manager and Staff access](docs/06-planning/MANUAL_TESTING.md#wp01-progress-walkthrough) on the same build as WP02. |
 | WP02 | [Callback privacy and transfers](docs/work-packages/wp02-callback-privacy.md) | F01.3 → F13.4 → F04.3 → F06.2 → F06.3 → F06.1 | Fixes implemented. [Six base cases and 14 regressions](docs/06-planning/MANUAL_TESTING.md#wp02) have local automated evidence. Await independent QA, technical review and manual approval. |
 | WP07 | [Platform console and policy](docs/work-packages/wp07-platform.md) | F18.6 → F18.8 → F18.9 → F18.2 → F18.1 | Verify platform grants and account access before privileged actions. Audit changes and test stop recording before suspension. |
 | WP03 | [Team and invitations](docs/work-packages/wp03-team.md) | F02.1 → F02.2 → F02.3 → F02.4 | Use WP02 ownership and WP07 limits and mandatory reasons. Transfer obligations before removal. |
@@ -57,7 +57,7 @@ All 56 formerly unassigned backlog IDs are now scoped into `WP09`–`WP13` above
 
 ## Phases
 
-The 12 phases below preserve existing references and later checks for features that span several phases. The [package tables](#work-packages-in-build-order) set the order for the [generated Progress view](apps/web/src/features/project/progress.ts). Each ID appears once in those tables. The [register](FEATURE_LIST.md#master-feature-index) owns requirements, package membership and implementation status, including [32 platform features](FEATURE_LIST.md#f18--platform-administration-and-finance). See the [historical crosswalk](docs/99-archive/PROGRESS_0-15.md#delivery-id-crosswalk) for earlier IDs.
+The 12 phases below preserve existing references and later checks for features that span several phases. The [package tables](#work-packages-in-build-order) set the order for the [generated Progress view](frontend/src/features/project/progress.ts). Each ID appears once in those tables. The [register](FEATURE_LIST.md#master-feature-index) owns requirements, package membership and implementation status, including [32 platform features](FEATURE_LIST.md#f18--platform-administration-and-finance). See the [historical crosswalk](docs/99-archive/PROGRESS_0-15.md#delivery-id-crosswalk) for earlier IDs.
 
 Each feature needs a working screen, permission checks, validation, persistence, tests and manual sign-off where applicable.
 
@@ -145,7 +145,7 @@ Use the [case index](docs/06-planning/MANUAL_TESTING.md#acceptance-cases). Recor
 |---|---|---|---|---|
 | WP02 · F01.3, F13.4, F04.3, F06.2, F06.3, F06.1 | Passed locally with authenticated PostgreSQL accounts. Both membership paths, handoff and emergency recovery, session loss, shared-phone privacy, seven transfers, conflicting writes, replay after restart and overdue counts passed. [Case evidence](docs/06-planning/MANUAL_TESTING.md#wp02-regressions) | Pending | Pending | Pending |
 | F07.1 | PostgreSQL passed standalone signup, hire, edit, restart, login and repeat hire. | Pending | Pending | Pending |
-| F01.1, F01.3, F02.1–F02.3, F04.1–F04.5, F05.1–F05.3, F06.1–F06.3, F10.3–F10.4, F13.4 | Fresh [schema.sql](packages/db/schema.sql) and repeat setup passed on PostgreSQL 16.16. Signed-in pipeline, CSV, callback privacy, stop recovery and restart checks passed. | Pending | Pending | Pending |
+| F01.1, F01.3, F02.1–F02.3, F04.1–F04.5, F05.1–F05.3, F06.1–F06.3, F10.3–F10.4, F13.4 | Fresh [schema.sql](backend/db/schema.sql) and repeat setup passed on PostgreSQL 16.16. Signed-in pipeline, CSV, callback privacy, stop recovery and restart checks passed. | Pending | Pending | Pending |
 | F01.4, F07.1, F11.3, F12.2–F12.3, F17.1 | Local navigation, employee modes, Reschedule control, booking holds and document previews only. Check reschedule persistence, external calendar and real billing separately. | Pending | Pending | Pending |
 | F18.1–F18.32 | Local sign-in, signup, audit records and a sample payment preview do not establish platform acceptance. Record each [platform check](docs/06-planning/MANUAL_TESTING.md#platform-console-checks) separately. | Pending | Pending | Pending |
 | Other IDs | Record evidence against the tested build and exact sub-feature. | Pending | Pending | Pending |

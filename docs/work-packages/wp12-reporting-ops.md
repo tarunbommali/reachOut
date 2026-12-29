@@ -7,7 +7,7 @@
 | Owner | Analytics and operations |
 | Depends on | WP02 privacy and existing platform authority for isolated checks. WP07 console for full review. |
 | Feature IDs | F18.31 → F18.32 → F18.19 → F18.20 → F18.14 → F14.1 → F14.2 → F14.3 → F14.4 → F14.5 → F18.15 → F15.2 → F15.3 → F15.1 |
-| Touches | [PostgreSQL schema](../../packages/db/schema.sql), [worker](../../apps/worker/src/main.ts), Reports, Notifications, and Platform Operations |
+| Touches | [PostgreSQL schema](../../backend/db/schema.sql), [worker](../../backend/worker/src/main.ts), Reports, Notifications, and Platform Operations |
 | Scope | Role-scoped sales/performance reports, notification delivery tracking, provider account settings, service health, and incident response. |
 | Out of scope | Live external email/SMS/push delivery and live telephony carrier APIs. |
 
@@ -17,7 +17,7 @@
 
 ## Baseline & risks
 
-- **Known baseline** `apps/worker/src/main.ts` currently only cleans up expired `import_reviews`; reporting, notification, and provider routes are not yet registered.
+- **Known baseline** `backend/worker/src/main.ts` currently only cleans up expired `import_reviews`; reporting, notification, and provider routes are not yet registered.
 - **Open risk / blocker** Aggregated reports or ops health payloads must never leak private notes, transfer history, or cross-tenant data.
 
 ## Architecture & LLD alignment

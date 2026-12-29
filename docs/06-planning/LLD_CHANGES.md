@@ -1,6 +1,6 @@
 # LLD changes by feature
 
-**Backend migration.** Follow the [folder plan](../04-engineering/REACHOUT_LLD.md#backend-folder-hierarchy). Preserve the current employee contracts while extracting scoped reads, revision-safe updates and the shared chat turn. Match each use case to the [feature IDs](../../FEATURE_LIST.md). [schema.sql](../../packages/db/schema.sql) links each [employee](../04-engineering/DATABASE_DESIGN.md#employee-drafts-and-money) to the signed-in business. Its [business tables](../04-engineering/DATABASE_DESIGN.md#installed-schema) support Lead, Task and Dashboard callback views, scoped enquiry work, reviews, receipts, staff access and reschedules. Extract the shared access and use-case layer in the relevant [work package](../../PROGRESS.md#work-packages-in-build-order). Reuse the existing authorization, scheduling and stop logic where its checks still apply.
+**Backend migration.** Follow the [folder plan](../04-engineering/REACHOUT_LLD.md#backend-folder-hierarchy). Preserve the current employee contracts while extracting scoped reads, revision-safe updates and the shared chat turn. Match each use case to the [feature IDs](../../FEATURE_LIST.md). [schema.sql](../../backend/db/schema.sql) links each [employee](../04-engineering/DATABASE_DESIGN.md#employee-drafts-and-money) to the signed-in business. Its [business tables](../04-engineering/DATABASE_DESIGN.md#installed-schema) support Lead, Task and Dashboard callback views, scoped enquiry work, reviews, receipts, staff access and reschedules. Extract the shared access and use-case layer in the relevant [work package](../../PROGRESS.md#work-packages-in-build-order). Reuse the existing authorization, scheduling and stop logic where its checks still apply.
 
 [Low-level design](../04-engineering/REACHOUT_LLD.md) · [Historical role snapshot](DELIVERY.md) · [Feature order](../../PROGRESS.md#work-packages-in-build-order) · [QA and approval record](TEAM_ASSIGNMENTS.md)
 
@@ -39,7 +39,7 @@ Keep the [modular monolith](../04-engineering/ADR_001_MODULAR_MONOLITH.md), orde
 
 **Billing review.** Check one saved term and one usage deduction per chargeable call. Keep [future minute packs](COSTS.md#extra-usage-and-later-options) out of the current flow. A supplier bill, revised price target or change in customer count cannot create a customer charge. A Flex recharge credits one verified order. A monthly payment grants one eligible period. Test both effects independently, including late results after a change.
 
-**Change.** [Email OTP and MFA](../../FEATURE_LIST.md#sign-in-by-role) verify the signed-in person. Keep privileged actions blocked until the app code passes. Enforce recovery and revocation across sessions. Role-based access control (RBAC) checks what they can do in the selected business. Recheck business, membership, current assignment and role before each read and replay. Select fields explicitly in the [shared projection](../../packages/domain/src/leads/contact-view.ts) used by [workspace](../../packages/domain/src/index.ts) and [detail](../../packages/domain/src/leads/pipeline.ts). Keep directory, context, activity and errors consistent with the [role policy](../02-domain/BUSINESS_RULES.md#role-permissions). Representatives may see current work and a generic event. Withhold staff audit, transfer reasons, backup names, notes, unrelated slots, hidden evidence and batch identifiers. Retain authorized manager history and restrict import details to their authorized creator.
+**Change.** [Email OTP and MFA](../../FEATURE_LIST.md#sign-in-by-role) verify the signed-in person. Keep privileged actions blocked until the app code passes. Enforce recovery and revocation across sessions. Role-based access control (RBAC) checks what they can do in the selected business. Recheck business, membership, current assignment and role before each read and replay. Select fields explicitly in the [shared projection](../../backend/domain/src/leads/contact-view.ts) used by [workspace](../../backend/domain/src/index.ts) and [detail](../../backend/domain/src/leads/pipeline.ts). Keep directory, context, activity and errors consistent with the [role policy](../02-domain/BUSINESS_RULES.md#role-permissions). Representatives may see current work and a generic event. Withhold staff audit, transfer reasons, backup names, notes, unrelated slots, hidden evidence and batch identifiers. Retain authorized manager history and restrict import details to their authorized creator.
 
 **Exit test.** Inspect serialized responses before and after transfer, refresh, new login, removal, role loss and replay. Cover a closed assignment without another eligible owner, a second business and an imported contact. Verify manager history survives. Run the [independent suite](../../tests/acceptance/staff-privacy.acceptance.test.ts) and [manual walkthrough](MANUAL_TESTING.md#callback-privacy-review).
 
@@ -53,9 +53,9 @@ Keep the [modular monolith](../04-engineering/ADR_001_MODULAR_MONOLITH.md), orde
 
 ## 3. F01 · Task reassignment
 
-**Finding.** Seven transfers produced a count of five because the [detail projection](../../packages/domain/src/leads/pipeline.ts) returns the latest five entries.
+**Finding.** Seven transfers produced a count of five because the [detail projection](../../backend/domain/src/leads/pipeline.ts) returns the latest five entries.
 
-**Change.** Extract a reassignment handler from the [command switch](../../packages/domain/src/index.ts). Store actor IDs, historical display labels and a stable sequence. Keep old labels intact during migration. Use task revisions where independent updates are safe. Return an authorized total and stable cursor independently of the page size.
+**Change.** Extract a reassignment handler from the [command switch](../../backend/domain/src/index.ts). Store actor IDs, historical display labels and a stable sequence. Keep old labels intact during migration. Use task revisions where independent updates are safe. Return an authorized total and stable cursor independently of the page size.
 
 **Exit test.** Transfer seven times. Verify seven in the manager count, five recent and two older with no duplicates across pages. Compare with the timeline after restart and replay. Check stale versions and F13.4 masking. Manually page through the seven entries.
 
@@ -63,7 +63,7 @@ Keep the [modular monolith](../04-engineering/ADR_001_MODULAR_MONOLITH.md), orde
 
 **Finding.** Confirming a booking can hide an independent 17:00 fees callback behind attendance status. Prior household and mixed timings exceeded the budget. A faster isolated run alone cannot close this feature.
 
-**Change.** Preserve booking and active commitments independently. Check membership on every read. Use the [business repository](../../packages/db/src/operations.ts) for scoped leads and the [pipeline checks](../../tests/integration/db/pipeline.postgres.mjs) for query and response limits.
+**Change.** Preserve booking and active commitments independently. Check membership on every read. Use the [business repository](../../backend/db/src/operations.ts) for scoped leads and the [pipeline checks](../../tests/integration/db/pipeline.postgres.mjs) for query and response limits.
 
 **Verification.** Run `npm run test:integration` with isolated PostgreSQL. The [pipeline checks](../../tests/integration/db/pipeline.test.ts) cover 25 and 1,000 enquiries. Record warm p95 against 200 ms. Require at most four data queries, one checkout, responses up to 64 KiB and no leaked connections. Run the [household checks](../../tests/acceptance/lead-pipeline.acceptance.test.ts) with `npm run test:acceptance`.
 
@@ -71,7 +71,7 @@ Keep the [modular monolith](../04-engineering/ADR_001_MODULAR_MONOLITH.md), orde
 
 | Feature | Trigger and design | Proof before enabling |
 |---|---|---|
-| F04.1 · Multiple enquiries | Before multiple offers per contact, agree closure and reopen semantics. Replace the business/contact uniqueness constraint in [schema.sql](../../packages/db/schema.sql) and plan a data-preserving upgrade for retained databases. Give enquiries independent API IDs, objectives and histories. | Reconcile source receipts, restrictions and callbacks after migration. Manually close one of two offers, reopen it and verify the other remains unchanged. Phone-level stops still apply. |
+| F04.1 · Multiple enquiries | Before multiple offers per contact, agree closure and reopen semantics. Replace the business/contact uniqueness constraint in [schema.sql](../../backend/db/schema.sql) and plan a data-preserving upgrade for retained databases. Give enquiries independent API IDs, objectives and histories. | Reconcile source receipts, restrictions and callbacks after migration. Manually close one of two offers, reopen it and verify the other remains unchanged. Phone-level stops still apply. |
 | F05.2 · Import membership | Before large imports or multiple API instances, replace snapshot-based committed membership with tenant-scoped relational rows. Separate parser, evaluator and persistence, reuse manual lead rules and persist manager-scoped expiring drafts where needed. | Verify backfill, one result per commit key, isolation, expiry and restart recovery. Manually retry an import and compare membership, counts and manual-entry validation. |
 
 ## Design constraints on later features

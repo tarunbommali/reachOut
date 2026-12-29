@@ -7,7 +7,7 @@
 | Owner | Billing and finance |
 | Depends on | [WP08](wp08-billing.md) local ledger/invoices, approved gateway test plan, and Finance security sign-off |
 | Feature IDs | F18.16 → F18.28 → F18.29 → F18.30 → F17.5 → F18.17 → F17.2 → F18.18 → F17.3 → F17.4 → F18.5 → F18.4 |
-| Touches | [PostgreSQL schema](../../packages/db/schema.sql), `subscriptions`, `wallet_ledger`, `invoices`, `payments`, Billing & Platform Finance |
+| Touches | [PostgreSQL schema](../../backend/db/schema.sql), `subscriptions`, `wallet_ledger`, `invoices`, `payments`, Billing & Platform Finance |
 | Scope | Commercial terms, payment gateway checkout, renewals, cancellations, refunds, and Finance reconciliation. |
 | Out of scope | Production live charges until Finance and security approvals are recorded. |
 

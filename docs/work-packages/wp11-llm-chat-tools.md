@@ -7,7 +7,7 @@
 | Owner | AI runtime and chat |
 | Depends on | WP04 approved facts and WP06 revisions. WP12 provider verification before external model use. |
 | Feature IDs | F18.23 → F18.10 → F07.4 → F18.25 → F18.11 → F07.5 → F06.4 → F08.1 → F08.2 |
-| Touches | [Employee routes](../../apps/api/src/routes/employees.ts), [ChatTab](../../apps/web/src/features/employees/ChatTab.tsx), proposed `packages/application/src/agent/`, `packages/providers/src/llm/` |
+| Touches | [Employee routes](../../backend/api/src/routes/employees.ts), [ChatTab](../../frontend/src/features/employees/ChatTab.tsx), proposed `backend/application/src/agent/`, `backend/providers/src/llm/` |
 | Scope | Model selection/policies, real LLM text chat, bounded tool calling, escalation/coverage rules, and text evaluations by language and revision. |
 | Out of scope | Knowledge RAG (`F07.2`), qualification and outcomes (`F07.6`), external MCP/CRM connectors (`F18.26`), and voice/telephony. |
 

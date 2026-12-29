@@ -7,7 +7,7 @@
 | Owner | Billing and ledger |
 | Depends on | Approved test plans, rates, business roles and reconciled test ledger entries. |
 | Feature IDs | F16.1 → F16.2 → F16.4 → F16.3 → F17.1 |
-| Touches | [Subscriptions and wallets](../../packages/db/schema.sql), [credit transactions](../../packages/db/schema.sql), `invoices`, Plans & Billing and print preview |
+| Touches | [Subscriptions and wallets](../../backend/db/schema.sql), [credit transactions](../../backend/db/schema.sql), `invoices`, Plans & Billing and print preview |
 | Scope | Read local plan and wallet records, lower a spending cap and print a sample invoice. |
 | Out of scope | Live payments, recharge, tax filing, renewal, gateway operations and external alerts. |
 

@@ -10,7 +10,7 @@ Use the [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contra
 
 ---
 
-**Implementation status.** Check [the feature register](../../FEATURE_LIST.md#master-feature-index) for the scope of authenticated callbacks, direct member creation and employee drafts. [Progress](../../PROGRESS.md) tracks outstanding approvals.
+**Implementation status.** Check [the feature register](../../FEATURE_LIST.md#master-feature-index) for the scope of authenticated callbacks, local invitation acceptance and employee drafts. [Progress](../../PROGRESS.md) tracks outstanding approvals.
 
 # 1. Product Overview
 
@@ -569,7 +569,7 @@ Keep the initial script for conversational continuity. Check current effective t
 
 # 9.11 Sign-in and Team Membership
 
-**Local build.** Keep email and password for isolated testing. Use the same account, memberships, records and permission checks when sign-in changes. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) records what is missing. Public signup and direct staff creation must give way to verified invitations before customer use.
+**Local build.** Keep email and password for isolated testing. Use the same account, memberships, records and permission checks when sign-in changes. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) records what is missing. Public signup and local credential proof must give way to verified onboarding before customer use.
 
 **Production requirement.** ReachOut verifies the invited or registered email address with a one-time password (OTP) sent through the configured provider, initially Resend. There is no password or public registration. ReachOut checks role-based access control (RBAC) on every request. Customers never use staff login.
 

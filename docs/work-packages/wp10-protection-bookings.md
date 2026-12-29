@@ -7,7 +7,7 @@
 | Owner | Protection and scheduling |
 | Depends on | WP02 privacy and existing leads for stop checks. WP05 intake for full coverage. Calendar and messaging evidence for external confirmation. |
 | Feature IDs | F10.3 → F10.4 → F10.1 → F10.2 → F10.5 → F12.2 → F12.3 → F12.4 → F18.12 → F12.5 → F12.6 |
-| Touches | [PostgreSQL schema](../../packages/db/schema.sql), [operations](../../packages/db/src/operations.ts), [stops](../../packages/db/src/stops.ts), [enquiries routes](../../apps/api/src/routes/enquiries.ts), Bookings & Stop Controls |
+| Touches | [PostgreSQL schema](../../backend/db/schema.sql), [operations](../../backend/db/src/operations.ts), [stops](../../backend/db/src/stops.ts), [enquiries routes](../../backend/api/src/routes/enquiries.ts), Bookings & Stop Controls |
 | Scope | Calling permission/consent, stop recording/recovery, renewed permission, demo bookings, attendance, and confirmation messages. |
 | Out of scope | External calendar OAuth sync (deferred `F12.1`), live telephony dialing, and live SMS/WhatsApp delivery. |
 

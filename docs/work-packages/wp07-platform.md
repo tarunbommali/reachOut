@@ -7,7 +7,7 @@
 | Owner | Platform administration |
 | Depends on | WP09 platform grants and MFA, WP10 stop recovery before suspension, WP03 invitation acceptance for onboarding and WP12 health for the overview. |
 | Feature IDs | F18.6 → F18.8 → F18.9 → F18.2 → F18.1 |
-| Touches | [Local admin seed](../../apps/api/src/seed-admin.ts), platform grants, business lifecycle, limits, Overview, Businesses and Audit |
+| Touches | [Local admin seed](../../backend/api/src/seed-admin.ts), platform grants, business lifecycle, limits, Overview, Businesses and Audit |
 | Scope | Manage local businesses and shared policy with a redacted activity trail. |
 | Out of scope | Real onboarding, first-Owner verification, OTP, MFA, customer content and live finance or provider metrics. |
 

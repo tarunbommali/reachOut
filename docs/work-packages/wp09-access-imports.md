@@ -7,7 +7,7 @@
 | Owner | Identity and platform access |
 | Depends on | WP02 access controls. Verify grants with existing accounts, invitations with WP03 and imports with WP05. |
 | Feature IDs | F01.1 → F01.5 → F01.6 → F01.2 → F01.4 → F18.22 → F18.21 → F05.1 → F05.2 → F05.3 |
-| Touches | [PostgreSQL schema](../../packages/db/schema.sql), [auth routes](../../apps/api/src/routes/auth.ts), [enquiries/CSV routes](../../apps/api/src/routes/enquiries.ts), [seed-admin](../../apps/api/src/seed-admin.ts), Login, Business Switcher, CSV Import |
+| Touches | [PostgreSQL schema](../../backend/db/schema.sql), [auth routes](../../backend/api/src/routes/auth.ts), [enquiries/CSV routes](../../backend/api/src/routes/enquiries.ts), [seed-admin](../../backend/api/src/seed-admin.ts), Login, Business Switcher, CSV Import |
 | Scope | Email OTP login, business switching, MFA/recovery, global users, platform grants, and CSV import lifecycle. |
 | Out of scope | Live email/SMS delivery in local tests and external SSO providers. |
 

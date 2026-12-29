@@ -1,6 +1,6 @@
 # Manual checks
 
-[Acceptance cases](#acceptance-cases) · [First walkthrough](#callback-privacy-review) · [Record decisions](../../PROGRESS.md#manual-test-results)
+[Acceptance cases](#acceptance-cases) · [Set up accounts](#prepare-business-accounts) · [WP01](#wp01-progress-walkthrough) · [WP02](#callback-privacy-review) · [Record results](#record-wp01-and-wp02-results) · [Record decisions](../../PROGRESS.md#manual-test-results)
 
 Use the [registered route list](../04-engineering/API_SPECIFICATIONS.md#registered-routes) to identify current behaviour. For future [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts), record the tested revision, role, business, action, response and persisted outcome. Leave unavailable dependencies blocked. Repeat the [first chat workflow](../04-engineering/API_SPECIFICATIONS.md#first-chat-workflow) after access changes.
 
@@ -30,14 +30,14 @@ For each [provider phase](../../FEATURE_LIST.md#providers-by-phase), repeat F18.
 
 ## Phase 1 · Staff and customer records
 
-**Use isolated test accounts.** Use the reviewed build with real sign-in and a dedicated test business. Names below identify staff test accounts and example records. The earlier local walkthroughs are historical evidence only. Use existing authorized test members for access checks before testing new invitation delivery in F02.1, F02.2. Never use customer records for reset or failure drills. Start with the [callback privacy review](#callback-privacy-review) and record one decision per ID in order. Where an integration is missing, record the gap. Never count a demo as a pass.
+**Use isolated test accounts.** Use the reviewed build with real sign-in and a dedicated test business. Names below identify staff test accounts and example records. The earlier local walkthroughs are historical evidence only. Use existing authorized test members for access checks before testing new invitation delivery in F02.1, F02.2. Never use customer records for reset or failure drills. Start with [WP01 and WP02](#wp01-and-wp02-manual-testing) and record one decision per ID in order. Where an integration is missing, record the gap. Never count a demo as a pass.
 
 ### Local access checks
 
 Use fictional accounts. Record these as implementation evidence against [the relevant IDs](../../FEATURE_LIST.md#phase-1-access-today). Leave each production decision open until all its checks pass.
 
 1. **F01.1 and F18.2.** Register a test business with an Owner. Confirm the workspace opens immediately. Sign out, sign in with email and password, reload and sign out again. Record public signup as a difference from the target.
-2. **F01.3 and F02.1, F02.2.** Under Team & Roles create a Manager and Staff member. Use separate browser profiles for different users. The Manager can read the team and edit an employee draft. Staff must not open the roster, employee detail or Test chat, even from a saved link. Check that a second business cannot see the first business’s records.
+2. **F01.3 and F02.1, F02.2.** Follow [account setup](#prepare-business-accounts) to invite and activate a Manager and Staff member. Use separate browser profiles for different users. The Manager can read the team and edit an employee draft. Staff must not open the roster, employee detail or Test chat, even from a saved link. Check that a second business cannot see the first business’s records.
 3. **F01.3 and F02.3.** Change the Manager to Staff. Check an open employee page, then refresh and repeat. Deactivate the member and check access again. Record stale page data separately from the server response. Use two tabs in the same profile for the same person’s logout test.
 4. **F01.2 and F18.6.** With a dedicated PostgreSQL test database, restart the API and confirm the same identity, membership, business and saved draft. Check available audit evidence. A single login cannot prove business switching or audit review.
 5. **Platform access.** If a test Platform Admin is configured, check that it opens the platform console without a business workspace. Separate Operations and Finance accounts, privileged MFA and the production admin workflows remain pending.
@@ -46,25 +46,230 @@ Use fictional accounts. Record these as implementation evidence against [the rel
 
 The cases below describe the intended release. Mark unavailable steps blocked. Do not count password login as an OTP, MFA, invitation or recovery pass.
 
+## WP01 and WP02 manual testing
+
+Run [WP01](#wp01-progress-walkthrough) first, then [WP02](#callback-privacy-review) on the same build. Use real accounts stored in PostgreSQL, a dedicated test business and fictional customers. Leave live calling, messages and payments disabled. **Independent QA, technical review and personal approval are pending for both packages.** A completed exercise supplies evidence only.
+
+### Start the application
+
+1. Record the build identifier, any uncommitted changes, date, browser and business timezone. Keep the same build and database throughout the manual run. Use a fresh set of test records for each repeat.
+2. With Docker Desktop running and dependencies installed, run these commands in PowerShell from the repository root. Skip startup if the intended build is already running.
+
+   ```powershell
+   npm.cmd run db:up
+   npm.cmd run dev
+   ```
+
+3. Open [ReachOut](http://127.0.0.1:5173). The API and web client should start after the application verifies the [PostgreSQL schema](../../backend/db/schema.sql) on port 5440. Leave the terminal open. A database or checksum error blocks setup. Preserve the volume and record the error. Never reset a database to get a passing result.
+4. Open **F12 → Network → Fetch/XHR** when checking responses. Record the status and relevant field names only. Keep passwords, session cookies, tokens, full phone numbers and raw responses out of evidence.
+
+### Prepare business accounts
+
+Use separate browser profiles for different people. Two tabs in one profile share login cookies. Reuse authorized accounts if available. These names are examples, not preloaded users.
+
+| Profile | Business | User and role | Purpose |
+|---|---|---|---|
+| 1 | ReachOut Academy | Tarun · Owner | Invite staff, change access and restore coverage |
+| 2 | ReachOut Academy | Meera Rao · Manager | Check Progress, create work and transfer it |
+| 3 | ReachOut Academy | Diya Patel · Representative | Test assigned work and loss of access |
+| 4 | ReachOut Academy | Rahul Kumar · Representative | Receive work and compare dashboard counts |
+| 5 | ReachOut Academy | Isha Das · Reviewer | Check restricted access and assignment exclusion |
+| 6 | Servora | Arjun · Owner | Check isolation from ReachOut Academy |
+
+1. In profiles 1 and 6, use [Signup](http://127.0.0.1:5173/signup) with different test emails, names, passwords and business names. Each signup should open its own Owner workspace. Do not invite Arjun to ReachOut Academy.
+
+   For profiles 2–5, use existing test logins. On an empty database, sign each person up once with their own email and a different temporary test business, then sign out. This creates the identity and a separate Owner workspace. Only the invitation below grants the requested role in ReachOut Academy. If the correct membership already exists, skip inviting that person again.
+2. As Tarun, open [Team & Roles](http://127.0.0.1:5173/app/settings/members). Select **Invite staff**, enter the recipient’s email, choose **Manager**, **Representative** or **Reviewer**, then **Create invitation**. Repeat for profiles 2–5. A pending offer alone grants no access. No email is sent.
+3. In the recipient’s profile, enter the matching existing account credentials on [Login](http://127.0.0.1:5173/login). Choose **Review invitations**, select the ReachOut Academy offer if prompted, check the role, then choose **Accept invitation**. The Owner should see one active membership for that person in ReachOut Academy.
+
+   Sign in again. Enter the same email and password, click **Choose business**, select **ReachOut Academy** in **Business** and click **Sign in**. Repeat this selection on each fresh login. Arjun should only see Servora if it is his only membership.
+4. In every signed-in profile, check [current session](http://127.0.0.1:5173/v1/auth/me). Profiles 1–5 must share the same business ID. Profile 6 must show a different one. Check the account and role after each fresh login. Representatives appear as `STAFF`. A Reviewer may also show `STAFF`. Verify the restricted permissions and the Reviewer label in the roster.
+5. **If setup is blocked**, record which cases need the missing account or business. Check the invitation email, acceptance status and active membership. If the correct workspace is absent or the session opens a different one, stop that case. Record a failure if a confirmed active membership opens the wrong business after explicit selection.
+
+### WP01 progress walkthrough
+
+[WP01](../work-packages/wp01-verify-progress-snapshot.md) checks tooling across all 122 product IDs. It has no separate feature ID. Use **TC-WP01** for 01A–01C and **TC-WP01-01** for logout.
+
+| Step | Action | Expected result |
+|---|---|---|
+| 1 · 01A | Sign in as Meera and open [Progress](http://127.0.0.1:5173/app/progress). Compare [feature titles and statuses](../../FEATURE_LIST.md#master-feature-index) with [package order](../../PROGRESS.md#work-packages-in-build-order). | 18 modules, 122 unique IDs, 90 assigned and 32 deferred. The total includes all 32 platform IDs from F18.1 to F18.32. No missing or duplicate rows. |
+| 2 · 01A | Hover over a row or inspect its `title` in Elements. Compare the first six rows below and continue through the last row. | Each distinct one-word label appears above the short status. The tooltip shows the ID, full title and full status. The visible status ends before the first middle dot. |
+| 3 · 01B | In a second terminal at the repository root run `node scripts/delivery.mjs --check`. | Exit 0 confirms the generated snapshot matches the register and order. Record any mismatch without regenerating files during review. |
+| 4 · 01C | In Chrome press **F12**, then **Ctrl+Shift+M**. Test widths **360**, **800** and **1440** pixels. At each width reload and scroll through the last row. | Same 122 items in the same order before and after reload. No clipping, overlap, horizontal overflow or edit controls. |
+| 5 · 01C | As Diya, inspect the menu and open [Progress](http://127.0.0.1:5173/app/progress) and [Assignments](http://127.0.0.1:5173/app/assignments) directly. | Neither link appears. Both URLs return Staff to Dashboard with no project content displayed. This is a UI check. The static snapshot ships with the client. |
+| 6 · TC-WP01-01 | As Meera open Progress, go to Dashboard, sign out, press Back, then reopen the saved Progress URL and reload. | Login is required. No previous feature list appears. Sign back in as Meera before WP02. |
+
+| Position | Feature ID | Short label |
+|---|---|---|
+| 1 | F01.3 | Role |
+| 2 | F13.4 | Customer |
+| 3 | F04.3 | Customerdetails |
+| 4 | F06.2 | Staff |
+| 5 | F06.3 | Assignment |
+| 6 | F06.1 | Today |
+
+For a quick read-only count, select the Progress tab and run `document.querySelectorAll('ul[aria-label="Feature progress"] > li').length` in DevTools. Expect **122**. The count alone cannot establish correct titles or order.
+
 ## Callback privacy review
 
-**Ready for independent review.** On a fresh test business using the [current schema](../../packages/db/schema.sql), create Meera as Manager and Diya as Staff. Have Meera add a 5 pm callback for Kavya, assign it to herself and include a manager-only note. Check the dashboard, task, lead and enquiry responses as well as the screens. Record separate results for F01.3, F13.4, F04.3, F06.2, F06.3 and F06.1. Use the same build for [WP01](#wp01) and [WP02](#wp02). Use fictional customers only.
+**WP02** uses [six base cases](#wp02) and [14 numbered regressions](#wp02-regressions). Start with the [business profiles](#prepare-business-accounts). Follow the order below so a removal or downgrade cannot invalidate an earlier test. Record the starting owner, deadline, version and counts before each change. Use a distinct new callback for each independent scenario.
 
-1. Use the manager account for **Meera Rao**. On **Dashboard**, select Kavya Reddy and choose **View customer**.
-2. Open a separate browser profile on the same build as **Diya Patel**. Check that she has no Kavya callback and no project navigation.
-3. In Meera’s tab choose **Reassign task → Diya Patel → Shift change → Confirm reassignment**. Meera should see the transfer in assignment history.
-4. In Diya’s tab wait for refresh, open Kavya and reload. The 5 pm callback should remain visible. Check that private notes, the transfer reason and named transfer history are absent. A generic assignment event is allowed. When the booking picker is available, confirm that the backup name and any misleading “unassigned” label are absent.
-5. As Meera reassign back to **Meera Rao**. Within the next refresh Diya’s open detail should become unavailable. Reload to confirm it remains inaccessible. Meera should retain both transfers.
-6. Use a second Staff account and a separate overdue callback. Transfer it between Staff accounts. Refresh both dashboards and confirm the old count falls by one and the new count rises by one. Check the business timezone.
-7. As Owner, try planned removal with open work and no successor. The change must fail. Choose an eligible successor, repeat and check the deadline. Reactivation requires fresh login. Old tabs, Back and refresh must stay denied.
-8. On separate test accounts, repeat emergency revocation with a backup and without one. Check immediate access loss, the recovery queue and Owner-only recovery. Use the [numbered checks](#wp02-regressions) for shared numbers, concurrent requests, restart and stale responses.
-9. Record each observed result, case ID and any failure in the [package evidence](../work-packages/wp02-callback-privacy.md#evidence--sign-off). Leave any untested case pending.
+### 1. Check role permissions
+
+**02B · F01.3 · TC-F01.3 and TC-F01.3-03**
+
+Open [Dashboard](http://127.0.0.1:5173/app/dashboard), [Leads](http://127.0.0.1:5173/app/leads) and [Today’s work](http://127.0.0.1:5173/app/tasks) in each profile. Compare the available controls. As Meera, select **Add callback** and inspect **Assign to**. Cancel without saving.
+
+| Expected access in ReachOut Academy | Owner | Manager | Representative | Reviewer |
+|---|---|---|---|---|
+| Sales callbacks | All | All | Assigned only | None |
+| Create, reassign, read private notes and named history | Yes | Yes | No | No |
+| Reschedule an assigned callback | Yes | Yes | Own only | No |
+| Change team access or restore coverage | Yes | No | No | No |
+| Receive sales work | No | Yes | Yes | No |
+
+The picker should offer Meera, Diya and Rahul. Exclude Tarun, Isha, Arjun and inactive members. Recheck after deactivation. A transfer must also exclude the current assignee. Record server rejection of an invalid target separately from checking the picker.
+
+### 2. Create one callback and check isolation
+
+**02B and 02C · F06.2, F13.4 · TC-F06.2 and TC-F13.4**
+
+1. As Meera choose **Dashboard → Add callback**. Enter **Kavya Reddy**, last four digits **1642**, **tomorrow at 5 pm IST**, **Meera Rao**, purpose **Course fee enquiry** and private note **MANAGER-ONLY-SECRET-001**. Record the actual date so it remains unambiguous after restart.
+2. Click **Save callback** once. Open **View customer**, save the task URL privately and reload. Expect one task, a masked number ending in 1642, the correct owner and deadline, a visible note for Meera and version 1 in the response.
+3. As Diya, check Dashboard, Leads and Today’s work. Open the saved link directly. Repeat as Arjun in Servora. Neither should see Kavya in any list. The detail must show **Record unavailable** with HTTP 404. A different business’s Owner has no special access.
+4. Inspect the [network responses](#wp02-response-checks). Any private information in a denied response is a failure even when the screen hides it.
+
+### 3. Transfer and take back access
+
+**02A–02C · F06.2, F06.3, F13.4 · TC-F06.2, TC-F06.3, TC-F13.4 and TC-F13.4-02**
+
+1. As Meera open Kavya. Choose **Reassign task → New owner → Diya Patel**. Set **Reason** to **Shift change**, then **Confirm reassignment**. This is transfer 1.
+2. Bring Diya’s tab to the front and allow up to ten seconds for refresh. Open Kavya. Expect the masked number, purpose, Diya as owner, the original 5 pm deadline and **Reschedule**. Expect no **Reassign task**, manager note, previous owner, reason, named history or backup details. A generic **Assignment changed** event is allowed. Meera should retain supervisor history.
+3. As Diya open **Reschedule** without saving. Keep the detail open. In Meera’s profile transfer back to Meera. This is transfer 2. Diya’s editor and customer details must disappear after refresh. Meera should see two history entries.
+4. As Diya try Back, Forward, Reload and the saved task URL. The old detail must remain inaccessible. Check that the task disappeared from her Dashboard, Leads and Today’s work.
+
+### 4. Check seven handoffs and restart
+
+**02A · F06.3 · TC-F06.3-01**
+
+1. Continue on the same task. Transfers 1 and 2 already count. As Meera use **Shift change** each time.
+
+   | Transfer number | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+   |---|---|---|---|---|---|---|---|
+   | New owner | Diya | Meera | Diya | Meera | Diya | Meera | Diya |
+   | Task version | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+
+2. Open **Assignment history (7)** as Meera. Check the people, reason, actor and timestamps. The current callback detail shows one list, newest first. The initial creation is version 1 and counts as zero transfers.
+3. Sign out. Stop the local development servers with **Ctrl+C** in their terminal. Keep PostgreSQL running and restart with `npm.cmd run dev`. Sign in again as Meera and Diya.
+4. Expect one task, version 8, seven transfers, Diya as owner and the original date and time. Meera still sees the private note as supervisor. Diya never sees it. Use the [restart drill](#technical-companion-checks) to replay the original keys. A new button click creates a new request.
+
+### 5. Check two customers sharing a phone
+
+**02B · F04.3 · TC-F04.3 and TC-F04.3-01**
+
+1. As Meera select **Leads → Add lead**. Enter a distinct fictional name such as **Kavya Household**, a dedicated test phone number, language and objective. Choose **Check number → Save lead**.
+2. Repeat for **Ravi Household** with the same full number. Choose **Someone else shares** and **Save as new lead**. The callback’s four masked digits from step 2 cannot establish a shared phone.
+3. Open each enquiry and reassign Kavya to Diya and Ravi to Rahul. Save both enquiry links privately. Check each Staff profile’s list, name search, direct links and timeline.
+4. Diya should see only Kavya’s enquiry and Rahul only Ravi’s. Cross-links must return 404. In a separate test household, record a sales stop on the shared number. Confirm the restriction applies across that number without revealing the other person’s activity. Leave the stop in place.
+
+### 6. Check dashboard totals and dates
+
+**02C · F06.1 · TC-F06.1, TC-F06.1-01 and TC-F06.1-02**
+
+1. Note the starting **Overdue tasks** count for Diya, Rahul and Meera. As Meera create **Overdue Customer** for **yesterday at 10 am IST**, assigned to Diya. Record the deadline. Keep the earlier future task separate.
+2. Refresh both Staff dashboards and Meera’s dashboard. Transfer the overdue task to Rahul. Refresh again. With no other overdue work, expect the following counts. Otherwise apply the same changes to the recorded baselines.
+
+   | Dashboard | Before transfer | After transfer |
+   |---|---|---|
+   | Diya | 1 | 0 |
+   | Rahul | 0 | 1 |
+   | Meera | 1 | 1 |
+
+3. Verify the deadline did not move. A future task must not add to overdue counts. At business midnight the new day’s due count changes and earlier unresolved work stays overdue. A deadline becomes overdue only after the instant passes. Use the clock check below for an exact Kolkata and UTC comparison.
+
+### 7. Remove a member with open work and restore access
+
+**02B and 02C · F01.3, F06.2 · TC-F01.3-01, TC-F01.3-04, TC-F06.2-01 and TC-F06.2-02**
+
+1. Keep Diya signed in with an open task. Ensure she owns both a callback and an open enquiry. Record their deadlines and assignment history. As Tarun refresh [Team & Roles](http://127.0.0.1:5173/app/settings/members) to load the latest team version.
+2. On Diya’s row choose **Staff departure**. Leave **Successor if work is open** empty and select **Deactivate**. Expect a blocked action or 409 if submitted. Diya must remain active with the same work, versions and history. An invalid successor must also fail without changes.
+3. Select Rahul as successor and deactivate Diya. Expect immediate loss of access to this business, both open items moved to Rahul, unchanged deadlines and exactly one new **Staff coverage** event per affected callback. Check the former member’s open tab, Back, reload and saved link.
+4. Choose an access reason and **Reactivate** Diya. Her old session must remain invalid. Sign in afresh. Work stays with Rahul. A different active business, if available, grants no access to ReachOut Academy.
+5. Give Diya fresh open work. As Tarun use the second route, [Owner access management](http://127.0.0.1:5173/app/settings/team). Select **Manage access → Remove access**, review the obligations, choose a reason and **New owner → Rahul**, then **Transfer and remove access**. Expect the same coverage and revocation as in step 3. Reactivate Diya, sign in again and check the business before continuing.
+
+### 8. Revoke immediately and recover work
+
+**02C · F06.2 · TC-F06.2-03**
+
+1. Use a test member with open work. As Tarun open **Owner access management → Manage access → Revoke immediately**. Choose **Access concern**. Note the expected destination before confirming **Revoke access now**.
+2. With an eligible configured backup, expect immediate revocation and transfer to that backup at the original deadline. If no such account exists, mark this branch **Blocked** and continue with the next branch using a different test record.
+3. With no eligible backup, expect immediate revocation and **Work awaiting assignment**. The callback shows **Staff recovery**. Ordinary reassignment and rescheduling are unavailable. Confirm Meera cannot administer recovery.
+4. As Tarun choose **Review work → New owner**, select an eligible recipient, then **Assign owner**. Confirm the queue drops by the recovered count and the new owner receives the work with its original deadline. Reactivate any test users needed below. Give them fresh work rather than assuming reactivation transfers it back.
+
+### 9. Check conflicting decisions
+
+**02A · F06.3 · TC-F06.3 and TC-F06.3-02**
+
+1. Open a fresh callback assigned to Meera in Tarun’s and Meera’s profiles. Check that both see the same version. Prepare transfer to Diya in one and Rahul in the other. Confirm as close together as possible. Expect one success, one stale conflict (409), one new event and the same deadline. Both views should agree after refresh.
+2. On a separate task assigned to Diya, prepare a transfer to Rahul as Meera. At the same time prepare planned removal with Rahul as successor as Tarun. Submit both from the same starting state. One operation should win, the other should conflict. Refresh before completing a still-pending removal. Expect one handoff and no orphaned work.
+3. If polling refreshed a version before submission, the run did not prove a race. Record it as inconclusive and use the [technical checks](#technical-companion-checks). Restore Diya’s access and sign in again before testing account changes.
+
+### 10. Switch accounts and downgrade the Manager
+
+**02B · F13.4, F01.3 · TC-F13.4-01, TC-F01.3 and TC-F01.3-02**
+
+1. In Meera’s profile open **Dashboard → Add callback**. In another tab in that same profile sign out, then sign in as Diya and choose ReachOut Academy. Return to the old Manager tab, then reload Diya’s tab. The stale editor must clear and Diya must stay signed in. Use the [controlled checks](#technical-companion-checks) for TC-F13.4-01 to verify that delayed success, 401 and 403 responses from Meera’s session cannot reveal private work or sign out Diya.
+2. Close the stale tab and sign Diya out of Meera’s profile. Sign in again as Meera. Create one new callback and record its ID and version 1. Open **Add callback** in two Manager tabs, type different unsaved drafts and leave both open.
+3. As Tarun in a separate profile refresh **Team & Roles**. Select **Responsibilities changed** for Meera and click **Make Staff**. Bring each Manager tab to the front. Both must clear drafts and show loss of access. Refresh must not restore Manager controls. The saved task stays at version 1. Neither draft creates a task.
+4. Sign in again as Meera. Check Staff permissions and denial of callback creation and reassignment. Restore her Manager role as Tarun after recording the result. Sign in afresh to verify the restored role.
+
+### WP02 response checks
+
+Use **Network → Fetch/XHR → Response** alongside the steps above. Inspect only the dedicated test business. Use the actual record identifier from its authorized response. For read-only checks, a signed-in profile can open the relevant GET URL directly. Follow the [API reference](../04-engineering/API_SPECIFICATIONS.md#registered-routes) for request fields.
+
+| Operation | Expected result |
+|---|---|
+| `POST /v1/auth/login/businesses` | With valid credentials, 200 lists the account’s active businesses. A pending invitation alone must not add a business. Check again after acceptance, deactivation and reactivation. |
+| `GET /v1/auth/me` | 200 with the expected account, business, role and permissions. Missing login returns 401. A revoked signed session can return 403. |
+| `GET /v1/dashboard`, `/v1/tasks`, `/v1/leads` | 200 with scoped rows. A former assignee with an otherwise valid session no longer sees the task. |
+| `GET /v1/tasks/:id`, `/v1/leads/:id`, `/v1/enquiries/:id`, `/v1/enquiries/:id/timeline` | Use the corresponding UUID for each route. Authorized Staff get no private note, names of prior owners, transfer reasons or backup details. Foreign or unassigned detail returns 404. |
+| `GET /v1/leads/records/:id` and `POST /v1/leads/search` | Use the pipeline reference for detail. Hidden siblings have no search result. Their detail returns 404. |
+| `GET /v1/tasks/:id/history` | 200 for an authorized supervisor. Staff receive 403. |
+| `POST /v1/tasks` and `PATCH /v1/tasks/:id` | Create returns 201. Transfer returns 200 with one new version. Stale versions return 409. Unauthorized Staff writes return 403. |
+| `PATCH /v1/team/members/:membershipId` and `POST /v1/team/access` | Owner operations use the latest team version and request key. Valid changes succeed once. Missing required coverage or stale planned changes return 409. |
+
+Unexpected 500 or 503 responses during normal use are failures. Record the step, time and request ID if available. Never count a hidden screen as a pass if its response contains private fields.
+
+### Technical companion checks
+
+Some outcomes need controlled inputs. Record automated and manual evidence separately. For the isolated setup and prerequisites see [the review runner guide](../work-packages/GUIDE.md#repeat-wp01-and-wp02-locally). Finish the manual browser run first. Use the disposable review service on port 5441, separate from the manual database on 5440. Run these commands sequentially from the root.
+
+```powershell
+$env:PW_CHANNEL = "msedge"
+npm.cmd run review:wp01-02
+npm.cmd run check
+```
+
+- **Review runner** · Expect exit 0 for repeated setup, the [restart and replay drill](../../tests/integration/db/business.postgres.mjs) and both focused browser specs. Replaying seven original request keys preserves version 8, seven transfers and the deadline. Replaying a winning competing transfer keeps one event.
+- **Repository checks** · Expect exit 0. Check [revocation and old refresh denial](../../tests/acceptance/assigned-work.acceptance.test.ts), [late successful and denied replies](../../tests/integration/api/team-lifecycle.test.ts) and [coverage, invalid targets, races and midnight](../../tests/integration/api/callback-ownership.test.ts). Record any setup failure separately. These checks do not provide manual approval.
+
+### Record WP01 and WP02 results
+
+Use the [WP01 case](#wp01) and [WP02 case index](#wp02) as the checklist. Record each base case and numbered variant separately. Use **Pass**, **Fail**, **Blocked** with the missing prerequisite, or **Pending** for untested steps. Keep a failed attempt visible when recording a retest. Sign out of all profiles after restoring the intended test roles. Retain the database for restart evidence.
+
+| Package and case | Build, role and business alias | Step and expected result | Actual result and redacted evidence | Result or blocker |
+|---|---|---|---|---|
+| WP01 · TC-WP01, 01A–01C | ___ | ___ | ___ | Pending |
+| WP01 · TC-WP01-01 | ___ | ___ | ___ | Pending |
+| WP02 · one row per [base case](#wp02) and [regression](#wp02-regressions) | ___ | ___ | ___ | Pending |
+
+Use the existing [WP01 evidence](../work-packages/wp01-verify-progress-snapshot.md#evidence--sign-off), [WP02 evidence](../work-packages/wp02-callback-privacy.md#evidence--sign-off) and [manual results](../../PROGRESS.md#manual-test-results). Independent QA, technical review and the user’s personal approval remain separate pending decisions. Only the user can grant personal approval.
 
 ## Enquiry work review
 
 Use separate browser profiles and disposable accounts. Record a result per ID in [Progress](../../PROGRESS.md#manual-test-results). [Automated results](PROJECT_STATUS.md#browser-regressions) leave this review open.
 
-1. **F02.1–F02.3** · As Owner, invite an eligible inactive member. Review and accept as the intended recipient. Withdraw a second invitation and verify it cannot be used. Downgrade a Manager during CSV review and check both open tabs and a saved link.
+1. **F02.1–F02.3** · As Owner, invite a known local account by email. Resend and check that only the replacement appears under **Review invitations** at sign-in. Accept as the intended recipient. Revoke a second pending offer and verify it cannot be used. Downgrade a Manager during CSV review and check both open tabs and a saved link.
 2. **F04.1–F04.5** · As Manager, preview a new lead, cancel, then save once. Search by stage, open its timeline and return. Check that a second business cannot open it. Repeat after API restart and login.
 3. **F05.1–F05.3** · Preview the sample CSV, correct a row and cancel. Check no new leads. Commit eligible rows, repeat the same request after an interrupted reply and confirm one batch. Verify a Staff user cannot import.
 4. **F06.1–F06.3, F11.3** · Check the [callback walkthrough](#callback-privacy-review). Change the deadline, reload, restart the API and check the new deadline. Try a stale change and verify the saved deadline stays intact.
@@ -227,7 +432,7 @@ For [TC-F06.2](#wp02), first repeat the planned removal, invalid successor and e
 
 ## F06.3 · Assignment history
 
-For [TC-F06.3-01](#wp02-regressions), make seven transfers in total. Confirm five recent entries and two older ones. After restarting the API and signing in, check the original deadline, version 8 and seven transfers. Retry a saved change and check the count stays seven. The restart drill verifies the history count. The five-plus-two browser check remains a manual step.
+For [TC-F06.3-01](#wp02-regressions), make seven transfers in total. Expand Assignment history and count all seven entries in the current list. After restarting the API and signing in, check the original deadline, version 8 and seven transfers. Retry a saved change and check the count stays seven. The restart drill verifies replay. Check the [displayed entries](#4-check-seven-handoffs-and-restart) separately.
 
 ## F04.7 · Lead sources
 
@@ -261,7 +466,7 @@ Try closing with an unassigned promise. Resolve or hand it over, close with evid
 
 ## F05.1, F05.2 · CSV preview
 
-1. As **Meera**, choose **Leads → Import CSV → Download 10-row example**. Use a business prepared with the same stopped number as the [CSV browser check](../../tests/e2e/csv-import.spec.ts). Choose that unmodified [sample file](../../packages/contracts/csv/ten-leads.csv). Keep **Training centre** and **Lead**, confirm the headings and choose **Preview rows**.
+1. As **Meera**, choose **Leads → Import CSV → Download 10-row example**. Use a business prepared with the same stopped number as the [CSV browser check](../../tests/e2e/csv-import.spec.ts). Choose that unmodified [sample file](../../shared/contracts/csv/ten-leads.csv). Keep **Training centre** and **Lead**, confirm the headings and choose **Preview rows**.
 2. Expect **8 ready, 1 stopped, 1 missing source**. Cancel and reload. Verify that preview saved no leads. Try a restricted role and confirm it cannot import.
 
 ## F05.3 · Save a CSV batch
@@ -291,7 +496,7 @@ Use a separate, fresh test environment for each feature. Refreshing the page kee
 
 **F01.3 and F07.1 · Backend passed, manual approval pending.** The [PostgreSQL 17.12 run](PROJECT_STATUS.md#employee-build-evidence) verified new owner signup, an empty list, hiring an Instant employee, editing its script, restarting the API, signing in again and repeating the hire. The result was one employee at revision 2. The browser, manager, archive and multi-business steps below still need manual review.
 
-**Repeat the check** on an isolated [PostgreSQL database](../LOCAL_TESTING.md#start) with fictional data. Run `npm run db:init` and confirm [schema.sql](../../packages/db/schema.sql) is recorded with a checksum in `operations_instance.schema_checksum`. Keep the same database for sign-in and employees across restarts. Do not create a demo workspace.
+**Repeat the check** on an isolated [PostgreSQL database](../LOCAL_TESTING.md#start) with fictional data. Run `npm run db:init` and confirm [schema.sql](../../backend/db/schema.sql) is recorded with a checksum in `operations_instance.schema_checksum`. Keep the same database for sign-in and employees across restarts. Do not create a demo workspace.
 
 1. Register a fresh Owner A. Record the business ID. Confirm the employee list returns an empty list for A. A missing workspace response blocks the check. Record the step and request reference.
 2. Hire a paused employee, save its script and note the employee ID, mode and revision. Repeat the hire with the same ID. Expect one employee. Reject a conflicting stale edit without losing the current draft.
@@ -511,11 +716,15 @@ For each case run the permitted action and its nearest failure. Record variants 
 
 ### [WP01](../work-packages/wp01-verify-progress-snapshot.md)
 
+[Manual steps](#wp01-progress-walkthrough) · [Results](#record-wp01-and-wp02-results)
+
 **TC-WP01** · 01A–01C · Compare register and package order with the generated view. All 122 IDs, titles and statuses match. Check a signed-in Manager and a denied Staff member on desktop and mobile. This tests tooling and adds no feature ID.
 
 **TC-WP01-01** · 01C · Sign out as Manager. Back and a saved Progress URL must return to login without showing the feature list. [Chrome regression](../../tests/e2e/assigned-work.spec.ts) passed locally. Independent decisions remain pending.
 
 ### [WP02](../work-packages/wp02-callback-privacy.md)
+
+[Step-by-step walkthrough](#callback-privacy-review) · [Response checks](#wp02-response-checks) · [Results](#record-wp01-and-wp02-results)
 
 | Case | Task or group | Action and expected result |
 |---|---|---|
@@ -563,7 +772,7 @@ The base **TC-F06.3** also races two different transfer targets against the same
 
 | Case | Task or group | Action and expected result |
 |---|---|---|
-| TC-F02.1 | 03A | Invite, resend, withdraw and try the old link. Only the intended recipient can accept a current invitation once. |
+| TC-F02.1 | 03A | Invite, resend, revoke and retry the old ID through the API. Only the intended recipient can accept a current invitation once. |
 | TC-F02.2 | 03B | Change Staff to Manager and back. Recheck the menu and direct requests. Reject changes that remove the last Owner. |
 | TC-F02.3 | 03B | Remove a member with open obligations. Require an eligible successor, transfer once and revoke old sessions. Test last-Owner protection and business policies separately from [WP02 coverage](#wp02-regressions). |
 | TC-F02.4 | 03C | Retire a local reason and reload. Keep past descriptions and reject new selections that bypass mandatory platform policy. |

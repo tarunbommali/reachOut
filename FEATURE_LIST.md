@@ -48,7 +48,7 @@ Each ID maps to one [base acceptance case](docs/06-planning/MANUAL_TESTING.md#ac
 
 | ID | Sub-feature | Phase | Work Package | Status | Key Requirements & Acceptance Criteria |
 |---|---|---:|---|---|---|
-| **F02.1** | Staff invitations | 1 | WP03 | Partial · local invitations verified | Owners can add staff or withdraw local invites. Only the intended recipient can accept. Verify email delivery, expiry, replacement, single use and OTP before release. |
+| **F02.1** | Staff invitations | 1 | WP03 | Partial · local invitations verified | Owners can issue, resend and revoke local invitations. Only the intended recipient can accept a current offer once. Verified identity and email delivery remain open. |
 | **F02.2** | Roles and team changes | 1 | WP03 | Partial · access changes verified | Role changes apply across tabs and clear restricted work, including open imports. Protect the last owner, log who changed access, when and why, and send notices via Resend. |
 | **F02.3** | Staff removal and recovery | 1 | WP03 | Partial · local recovery verified | Both membership routes move open enquiries and callbacks in the removal transaction. Planned removal requires an eligible successor when work is open. Emergency removal uses a valid backup or Owner recovery. WP03 still covers the wider roster, last-Owner safeguards and business policies. |
 | **F02.4** | Staff reason lists | 1 | WP03 | Missing | Owner manages access-change reasons; delegated Manager maintains task-transfer reasons; preserve mandatory safety/recovery reasons and original wording on historical decisions. |
@@ -359,15 +359,15 @@ Under **AI employees**, open **All employees** to search current or archived emp
 
 ### Phase 1 access today
 
-For local testing, use email/password, one business at a time and existing roles. The running API requires PostgreSQL. With the [current schema](packages/db/schema.sql), business accounts, manual leads, callback assignments, private notes and employee drafts survived an API restart and fresh login. See [automated evidence and limits](docs/06-planning/PROJECT_STATUS.md#browser-regressions). The [restart check](docs/06-planning/MANUAL_TESTING.md#standalone-employee-persistence) passed with authentication and employees in the same PostgreSQL database. Production sign-in closes public signup and enforces [Sign-in by role](#sign-in-by-role).
+For local testing, use email/password, one business at a time and existing roles. The running API requires PostgreSQL. With the [current schema](backend/db/schema.sql), business accounts, manual leads, callback assignments, private notes and employee drafts survived an API restart and fresh login. See [automated evidence and limits](docs/06-planning/PROJECT_STATUS.md#browser-regressions). The [restart check](docs/06-planning/MANUAL_TESTING.md#standalone-employee-persistence) passed with authentication and employees in the same PostgreSQL database. Production sign-in closes public signup and enforces [Sign-in by role](#sign-in-by-role).
 
-**WP02 · Implementation complete, review pending.** All six callback fixes passed local automated checks on 2026-12-26. The [14 regressions](docs/06-planning/MANUAL_TESTING.md#wp02-regressions) cover these fixes. Feature labels still reflect the full product scope. [Independent QA, technical review and your manual approval](PROGRESS.md#manual-test-results) remain pending.
+**WP02 · Implementation complete, review pending.** All six callback fixes passed local automated checks on 2026-12-26. Follow the [WP01 and WP02 walkthrough](docs/06-planning/MANUAL_TESTING.md#wp01-and-wp02-manual-testing) for account setup and expected outcomes. The [14 regressions](docs/06-planning/MANUAL_TESTING.md#wp02-regressions) cover these fixes. Feature labels still reflect the full product scope. [Independent QA, technical review and your manual approval](PROGRESS.md#manual-test-results) remain pending.
 
 ### Current access and planned roles
 
 Restricted review uses a Staff membership with `review_only`. It gives no general sales access. Owner-only team administration and Manager-only manual entry and CSV review have separate checks. Employee Test chat currently matches text and cannot run live actions.
 
-The [current permission list](packages/contracts/src/auth.ts) defines four roles and 19 permissions:
+The [current permission list](shared/contracts/src/auth.ts) defines four roles and 19 permissions:
 
 | Current role | What the local permission list allows | What still needs proof |
 |---|---|---|
