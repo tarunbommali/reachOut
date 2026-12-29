@@ -3,10 +3,10 @@
 
 **Version:** V1.0\
 **Database:** PostgreSQL (+ `pgvector` for Phase 4 RAG)\
-**Query Builder:** Kysely (`packages/db`)\
+**Query Builder:** Kysely (`backend/db`)\
 **Validation:** Zod (`@reachout/contracts`) + PostgreSQL Constraints\
 **Primary Tenant:** Business (`business_id`)\
-**Development schema** · [packages/db/schema.sql](../../packages/db/schema.sql)
+**Development schema** · [backend/db/schema.sql](../../backend/db/schema.sql)
 
 [Documentation home](../README.md) · [Product requirements](../01-product/PRD.md) · [API Design](API_SPECIFICATIONS.md) · [Low-level design](REACHOUT_LLD.md) · [Feature List](../../FEATURE_LIST.md)
 
@@ -16,9 +16,9 @@
 
 # 1. Purpose
 
-[schema.sql](../../packages/db/schema.sql) defines the tables, constraints, indexes and seed data installed today. This document also describes planned tables. Extend `schema.sql` incrementally as each [work package](../work-packages/README.md) (`WP02`–`WP13`) is implemented, and check the SQL file for what exists today.
+[schema.sql](../../backend/db/schema.sql) defines the tables, constraints, indexes and seed data installed today. This document also describes planned tables. Extend `schema.sql` incrementally as each [work package](../work-packages/README.md) (`WP02`–`WP13`) is implemented, and check the SQL file for what exists today.
 
-Run `npm run db:init` before startup. The [installer](../../packages/db/src/setup.ts) takes a transaction lock, installs the schema in an empty namespace and records its SHA-256 checksum in `operations_instance.schema_checksum`. Windows line endings are normalized. Setup rolls back on failure. An identical repeat preserves all rows.
+The dev launcher runs `npm run db:init` against the `reachout-db` Docker database before starting the servers. The [installer](../../backend/db/src/setup.ts) takes a transaction lock, installs the schema in an empty namespace and records its SHA-256 checksum in `operations_instance.schema_checksum`. Windows line endings are normalized. Setup rolls back on failure. An identical repeat preserves all rows.
 
 The API and worker require the same checksum. Setup refuses an unknown or different installation. A checksum verifies the installed file version, but cannot detect manual edits to live tables. Back up retained data and plan a separate transfer. Follow the [development reset rules](../../CONTRIBUTING.md#database-changes-during-development) only for disposable databases.
 
@@ -45,7 +45,7 @@ The target design covers:
 
 ## Installed schema
 
-The [development schema](../../packages/db/schema.sql) contains 31 tables and one view. These diagrams describe installed foreign keys. A table can exist before a feature is usable. The [conceptual model](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) describes business rules. Sections 2–11 below describe target constraints and possible storage. Do not create the whole target in advance.
+The [development schema](../../backend/db/schema.sql) contains 33 tables and one view. These diagrams describe installed foreign keys. A table can exist before a feature is usable. The [conceptual model](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md) describes business rules. Sections 2–11 below describe target constraints and possible storage. Do not create the whole target in advance.
 
 ### Accounts and staff work
 
@@ -59,6 +59,14 @@ erDiagram
   users ||--o{ memberships : joins
   businesses ||--o{ memberships : includes
   memberships o|--o{ memberships : backup
+  businesses ||--o{ invitations : offers
+  memberships ||--o{ invitations : issues
+  users o|--o{ invitations : receives
+  memberships o|--o{ invitations : recipient
+  business_receipts o|--o| invitations : acceptance
+  businesses ||--o{ staff_reasons : defines
+  memberships o|--o{ staff_reasons : authors
+  staff_reasons o|--o{ task_assignment_events : explains
   users ||--o{ auth_sessions : owns
   businesses o|--o{ auth_sessions : active_context
   users o|--o{ auth_audit_logs : actor
@@ -83,8 +91,10 @@ erDiagram
 - `memberships.id` identifies a role in a business. One user can have at most one membership per business. An active session alone is insufficient. Recheck the current user, business, membership, permission and assignment.
 - Lead, enquiry and task keys are `(business_id, id)`. A pipeline reference is separate from a callback UUID. A deferred foreign key requires the current task event at commit. Reschedules have their own history.
 - **WP02 ownership.** Each callback starts with an eligible assignee. During emergency recovery `business_tasks.assigned_to` is null. The matching `task_assignment_events` row has a null `to_id` on entry or null `from_id` on exit. Only a later `Staff coverage` event may have a missing endpoint. The first event has no previous assignee. Pipeline enquiries use `assigned_member`. Recovery is a queue, never a fabricated membership.
-- **One transaction.** [Membership changes](../../packages/db/src/operations.ts) use the business access lock shared with [callback writes](../../packages/db/src/assigned-work.ts). Move open work, increment versions, append history, revoke affected sessions and clear that member’s import reviews together. Keep `due_at` unchanged. The business revision invalidates older handoff previews. Assignment retries use the unique business, actor and request key.
-- `business_operations` holds invitations, stops and import history in JSON. Reviews expire independently. Receipt keys include business, membership and request key for staff, or business and request key for emergency recovery. Recheck authorization before replay.
+- **One transaction.** [Membership changes](../../backend/db/src/operations.ts) use the business access lock shared with [callback writes](../../backend/db/src/assigned-work.ts). Move open work, increment versions, append history, revoke affected sessions and clear that member’s import reviews together. Keep `due_at` unchanged. The business revision invalidates older handoff previews. Assignment retries use the unique business, actor and request key.
+- [Invitation storage](../../backend/db/src/invitations.ts) reads and writes `invitations`. A partial unique index permits one pending offer per business and normalized email. Composite recipient and receipt keys prevent cross-business links. The acceptance generation distinguishes a current grant from a historical receipt. [Phase 4](../work-packages/wp03-team.md#phase-4-invitation-lifecycle) uses the business lock for lifecycle changes. Issuance never creates a password, user or membership. Acceptance inserts or reactivates the unique grant, records the actor-scoped receipt and links the invitation to the resulting generation in one transaction. A replacement closes its predecessor before issuing a fresh ID. Legacy JSON is read-only.
+- `staff_reasons` seeds four access choices, four transfer choices and protected staff coverage for each business. Assignment events retain the label snapshot alongside the scoped reason ID. The database clears `manage_transfer_reasons` when a Manager loses that role or becomes inactive. No new permission is exposed yet.
+- `business_operations` holds changes, stops and import history in JSON. Reviews expire independently. Receipt keys include business, membership and request key for staff, or business and request key for emergency recovery. Recheck authorization before replay.
 - `operations_instance` is the single installation record, outside the tenant graph. The independent local stop journal must survive database recovery.
 
 ### Employee drafts and money
@@ -130,7 +140,7 @@ Use this table before changing a column or adding a table. Each row identifies a
 | WP01 | Register and generated snapshot | No business schema change. Compare 122 IDs and access. |
 | WP02 | Business leads, enquiries, tasks, membership, sessions, assignment events and reschedules | Extended `schema.sql` for recovery and coverage history. [Fresh setup, conflicts, restart and replay passed](../06-planning/PROJECT_STATUS.md#wp02-verification). Verify retained installations separately. |
 | WP07 | Businesses and auth audit | Decide how pending status, policy versions and masked change history fit. Prove suspension preserves stop intake. |
-| WP03 | Memberships and invitations in business operations | Separate invitation records only when expiry, recipient uniqueness, delivery or revocation needs independent control. Preserve role history. |
+| WP03 | Memberships, invitations, staff reasons and assignment events | [Phase 2](../work-packages/wp03-team.md#phase-2-database-foundation) installs relational storage. Follow the [retained upgrade procedure](../../CONTRIBUTING.md#database-changes-during-development) for the supported baseline. |
 | WP04 | Business profile and operations | Check locale availability, one default, time zone, staffed hours and offer version ownership. |
 | WP05 | Business leads and enquiries | Separate phone identity from people, scope sources and purposes, and preserve obligations and stops through closure. |
 | WP06 | Employee revisions, script and child rows | Preserve draft versions. Decide whether a release needs its own immutable approval pointer. |
@@ -149,7 +159,7 @@ Use this table before changing a column or adding a table. Each row identifies a
 1. Walk through creation, reading, editing, cancellation, expiry, deletion or retention, recovery and denied access with two businesses. Identify which record owns each decision and which values are derived.
 2. Use a new **row** for another instance of the same fact. Add a **column** for a single value with the same owner and lifecycle. Consider a **table** for repeated facts, independent security, expiry, history, many-to-many links or concurrent updates. Reuse an existing relation when its meaning and guarantees match. A display-only change may need no SQL.
 3. In the existing brief, record keys, optionality, uniqueness, deletion behavior, tenant checks, retry key, version, transaction boundary, money/time units, sensitive fields, retention and expected queries. Choose indexes against those queries. Define how a failed write rolls back and how an unknown external result is reconciled.
-4. Only when implementing that feature, update [schema.sql](../../packages/db/schema.sql), affected types and repositories, the installed ER diagram, contracts and tests together. Check clean installation, unchanged repeat setup, conflict, isolation, restart and restore. Never reset retained data. A changed checksum requires a fresh disposable target or a separately reviewed preservation plan.
+4. Only when implementing that feature, update [schema.sql](../../backend/db/schema.sql), affected types and repositories, the installed ER diagram, contracts and tests together. Check clean installation, unchanged repeat setup, conflict, isolation, restart and restore. Never reset retained data. A changed checksum requires a fresh disposable target or a separately reviewed preservation plan.
 
 # 2. Database Design Principles
 
@@ -459,7 +469,7 @@ erDiagram
 
 ### Platform feature ownership
 
-This table maps the [expanded register](../../FEATURE_LIST.md#f18--platform-administration-and-finance) to target data. The [schema file](../../packages/db/schema.sql) defines what is installed. The current admin flag and local session records provide only part of the target access model.
+This table maps the [expanded register](../../FEATURE_LIST.md#f18--platform-administration-and-finance) to target data. The [schema file](../../backend/db/schema.sql) defines what is installed. The current admin flag and local session records provide only part of the target access model.
 
 | Phase | Feature | Data ownership |
 |---|---|---|
@@ -643,7 +653,7 @@ Every business-scoped parent table enforces `UQ (business_id, id)` so child tabl
 
 ## 7.1 Canonical row-lock order
 
-All API, worker, replay, and administrative paths touching the same records use one ordered lock plan in `packages/db`. For phone workflows the relative order remains **`phone_numbers → contacts → callbacks`**. Sort multiple rows of a table by `(business_id, id)` ascending.
+All API, worker, replay, and administrative paths touching the same records use one ordered lock plan in `backend/db`. For phone workflows the relative order remains **`phone_numbers → contacts → callbacks`**. Sort multiple rows of a table by `(business_id, id)` ascending.
 
 | Rank | Tables in acquisition order |
 |---|---|

@@ -8,7 +8,7 @@
 | What comes next and who approved it? | [Build order and decisions](../PROGRESS.md) and the [existing brief](work-packages/README.md). Phase references group related work. |
 | How will we know it works? | [Case index](06-planning/MANUAL_TESTING.md#acceptance-cases), [test standards](04-engineering/TESTING.md#case-evidence) and [observed results](06-planning/PROJECT_STATUS.md). |
 | Is a route available? | [Registered operations](04-engineering/API_SPECIFICATIONS.md#registered-routes) and [planned contracts](04-engineering/API_SPECIFICATIONS.md#package-contracts). |
-| What is stored? | [Installed relationships](04-engineering/DATABASE_DESIGN.md#installed-schema) and [schema.sql](../packages/db/schema.sql). Review proposed changes [per package](04-engineering/DATABASE_DESIGN.md#storage-decisions-by-package). |
+| What is stored? | [Installed relationships](04-engineering/DATABASE_DESIGN.md#installed-schema) and [schema.sql](../backend/db/schema.sql). Review proposed changes [per package](04-engineering/DATABASE_DESIGN.md#storage-decisions-by-package). |
 
 Update files in place. Preserve historical evidence and generated views. Raise a mismatch against the owning row before changing scope or recording approval.
 
@@ -16,7 +16,7 @@ Update files in place. Preserve historical evidence and generated views. Raise a
 
 A business answers enquiries in its enabled languages, starting with Telugu and Hindi, books appointments and returns calls customers requested. Staff take over when the assistant cannot safely finish. V1 includes [multiple AI employees](../FEATURE_LIST.md#create-and-assign-an-ai-employee) with Instant, Bulk and Inbound modes. See the [hiring form](03-design/UX_DESIGN.md#hiring-form-placeholders) and [employee schema](04-engineering/DATABASE_DESIGN.md#saved-employee-configurations).
 
-**Start with the [18 modules and 122 sub-features](../FEATURE_LIST.md#master-feature-index).** Use [Progress](../PROGRESS.md) for package order and acceptance. See [32 platform features](../FEATURE_LIST.md#f18--platform-administration-and-finance), [console checks](06-planning/MANUAL_TESTING.md#platform-console-checks), [PostgreSQL schema](../packages/db/schema.sql) and [authenticated browser results](06-planning/PROJECT_STATUS.md#browser-regressions). [Enquiry work](06-planning/MANUAL_TESTING.md#enquiry-work-review), [manual callback review](06-planning/MANUAL_TESTING.md#callback-privacy-review) and [employee checks](06-planning/MANUAL_TESTING.md#saved-employee-checks) remain open.
+**Start with the [18 modules and 122 sub-features](../FEATURE_LIST.md#master-feature-index).** Use [Progress](../PROGRESS.md) for package order and acceptance. See [32 platform features](../FEATURE_LIST.md#f18--platform-administration-and-finance), [console checks](06-planning/MANUAL_TESTING.md#platform-console-checks), [PostgreSQL schema](../backend/db/schema.sql) and [authenticated browser results](06-planning/PROJECT_STATUS.md#browser-regressions). [Enquiry work](06-planning/MANUAL_TESTING.md#enquiry-work-review), [manual callback review](06-planning/MANUAL_TESTING.md#callback-privacy-review) and [employee checks](06-planning/MANUAL_TESTING.md#saved-employee-checks) remain open.
 
 **Phase 1 access.** [What works and what is missing](../FEATURE_LIST.md#phase-1-access-today) · [Current roles](../FEATURE_LIST.md#current-access-and-planned-roles) · [Local password checks](06-planning/MANUAL_TESTING.md#local-access-checks) · [Production sign-in](../FEATURE_LIST.md#sign-in-by-role).
 
@@ -43,7 +43,7 @@ A business answers enquiries in its enabled languages, starting with Telugu and 
 | Which part owns each decision? | [Low-level design and conflict handling](04-engineering/REACHOUT_LLD.md#target-design-by-phase) |
 | What should the customer or staff member see? | [Frontend architecture](04-engineering/FRONTEND_ARCHITECTURE.md) |
 
-**Choose work** from the [13 packages](work-packages/README.md). [WP02 local checks](06-planning/PROJECT_STATUS.md#wp02-verification) passed. Review WP01 and WP02 on one build. Independent QA, technical review and manual approval remain pending. Use [dependencies](../PROGRESS.md#work-packages-in-build-order) before moving on.
+**Choose work** from the [13 packages](work-packages/README.md). [WP02 local checks](06-planning/PROJECT_STATUS.md#wp02-verification) passed. [Review WP01 and WP02](06-planning/MANUAL_TESTING.md#wp01-and-wp02-manual-testing) on one build. Independent QA, technical review and manual approval remain pending. Use [dependencies](../PROGRESS.md#work-packages-in-build-order) before moving on.
 
 **Check permissions.** Compare [current roles](../FEATURE_LIST.md#current-access-and-planned-roles) with [target permissions](../FEATURE_LIST.md#ai-employee-permissions) and run the [allowed and denied cases](06-planning/MANUAL_TESTING.md#employee-journey-checks) for each phase.
 

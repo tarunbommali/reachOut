@@ -81,7 +81,7 @@ Every new endpoint, domain rule, or workflow must cover applicable items:
 
 ## Case evidence
 
-Use [manual case IDs](../06-planning/MANUAL_TESTING.md#acceptance-cases) in package order. The 122 product case IDs are stable when tasks move. TC-WP01 checks tooling only. Preserve test suite IDs such as A1, C1 and S1 in their original files. A short ID alone is ambiguous. Identify the test by file, exact title and feature case. One case may need multiple tests.
+Use [manual case IDs](../06-planning/MANUAL_TESTING.md#acceptance-cases) in package order. The 122 product case IDs are stable when tasks move. TC-WP01 checks tooling only. For WP01 and WP02, [prepare separate profiles](../06-planning/MANUAL_TESTING.md#prepare-business-accounts), compare [WP02 responses](../06-planning/MANUAL_TESTING.md#wp02-response-checks) with the screens and [record results](../06-planning/MANUAL_TESTING.md#record-wp01-and-wp02-results) separately from approval. Preserve test suite IDs such as A1, C1 and S1 in their original files. A short ID alone is ambiguous. Identify the test by file, exact title and feature case. One case may need multiple tests.
 
 | Check | Evidence required when applicable |
 |---|---|

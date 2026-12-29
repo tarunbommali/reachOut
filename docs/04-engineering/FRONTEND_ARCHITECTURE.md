@@ -2,13 +2,13 @@
 
 [Roadmap and progress](../../PROGRESS.md#work-packages-in-build-order) · [Call design](SYSTEM_DESIGN.md#how-a-call-works)
 
-The [active router](../../apps/web/src/app/router.tsx) uses email and password, public signup and one active business. Dashboard, Leads and Tasks use the same signed-in callback data. The pipeline loads enquiry references. Managers can add leads and review CSV files. Staff see assigned work. Access loss clears restricted details and reviews. Team, AI Employees, local bookings and stop checks also use the session. See [access rules](../../FEATURE_LIST.md#phase-1-access-today).
+The [active router](../../frontend/src/app/router.tsx) uses email and password, public signup and one active business. Dashboard, Leads and Tasks use the same signed-in callback data. The pipeline loads enquiry references. Managers can add leads and review CSV files. Staff see assigned work. Access loss clears restricted details and reviews. Team, AI Employees, local bookings and stop checks also use the session. See [access rules](../../FEATURE_LIST.md#phase-1-access-today).
 
 Use Vite, React Router and TanStack Query. Load screens as needed. Validate form values with shared Zod contracts and repeat every permission and business check on the API. Show a submitted action as pending until the server returns evidence.
 
 **Employee access.** Follow [current permissions](../../FEATURE_LIST.md#current-access-and-planned-roles). Test chat uses employee read access. Training uploads and connector edits need write access. Show saved, authorized and running as different states. For the planned roles, hide unauthorized actions and enforce each request on the server. Clear cached employee data, citations and pending confirmations when business or access changes.
 
-**Phase 2 routes.** [Employee screens](../../apps/web/src/features/employees) use `/app/employees`, `/app/employees/new` and `/app/employees/:employeeId/:section`. Owners and managers load the directory from the [employee API](API_SPECIFICATIONS.md#registered-routes). Creation waits for a saved record before opening Overview. Edits save automatically. On conflict the editor offers retry or reload. Sign-out attempts to save pending edits first.
+**Phase 2 routes.** [Employee screens](../../frontend/src/features/employees) use `/app/employees`, `/app/employees/new` and `/app/employees/:employeeId/:section`. Owners and managers load the directory from the [employee API](API_SPECIFICATIONS.md#registered-routes). Creation waits for a saved record before opening Overview. Edits save automatically. On conflict the editor offers retry or reload. Sign-out attempts to save pending edits first.
 
 ## Platform console
 
@@ -20,15 +20,15 @@ The current router shows placeholders for Overview, Businesses and Plans. Paymen
 
 | Area | Responsibility |
 |---|---|
-| [App shell](../../apps/web/src/app/router.tsx) | Session, navigation, routes and account changes. Hide unavailable actions. The API checks access again. |
-| [Features](../../apps/web/src/features) | Keep each screen, its state and its user actions together. Reuse existing dashboard, team, leads, tasks and calls features. Split out a new feature only when it has its own workflow. |
-| [Shared API](../../apps/web/src/shared/api/client.ts) | Use typed requests and responses from [contracts](../../packages/contracts/src). Handle errors, timeouts and safe retries consistently. |
-| [Shared UI](../../apps/web/src/shared/ui) and [styles](../../apps/web/src/styles) | Reuse buttons, fields, notices and layout. Use shared colors, spacing, typography and focus styles in light and dark modes. |
+| [App shell](../../frontend/src/app/router.tsx) | Session, navigation, routes and account changes. Hide unavailable actions. The API checks access again. |
+| [Features](../../frontend/src/features) | Keep each screen, its state and its user actions together. Reuse existing dashboard, team, leads, tasks and calls features. Split out a new feature only when it has its own workflow. |
+| [Shared API](../../frontend/src/shared/api/client.ts) | Use typed requests and responses from [contracts](../../shared/contracts/src). Handle errors, timeouts and safe retries consistently. |
+| [Shared UI](../../frontend/src/shared/ui) and [styles](../../frontend/src/styles) | Reuse buttons, fields, notices and layout. Use shared colors, spacing, typography and focus styles in light and dark modes. |
 | Server and worker | Own permissions, prices, availability, stops, saved outcomes and provider credentials. The browser sends the user’s request and shows the verified result. |
 
 ## Feature folders
 
-The [current features directory](../../apps/web/src/features) has eight folders. Folder names tell us where the current UI lives. The [roadmap](../../PROGRESS.md#work-packages-in-build-order) also names smaller pieces of work such as `auth` and `rbac`. Those names describe responsibilities. They do not require moving files or creating a directory for every row.
+The [current features directory](../../frontend/src/features) has eight folders. Folder names tell us where the current UI lives. The [roadmap](../../PROGRESS.md#work-packages-in-build-order) also names smaller pieces of work such as `auth` and `rbac`. Those names describe responsibilities. They do not require moving files or creating a directory for every row.
 
 ```text
 features/
@@ -58,7 +58,7 @@ Follow the [workspace navigation map](../03-design/UX_DESIGN.md#workspace-journe
 
 | Phase | Feature groups | Where to look and what to verify |
 |---|---|---|
-| [1](../../PROGRESS.md#phase-1) | `auth`, `rbac`, `workspace`, `team` | Sign-in and sessions currently live in [app](../../apps/web/src/app). Role-based access control (RBAC) determines visible actions. The server checks every request. Team shows [Resend delivery](INTEGRATIONS.md#staff-email-through-resend) separately from invitation acceptance. Verify the invited email by OTP and require explicit acceptance. Show pending, expired, replaced and failed states. Enforce access changes even if email fails. Clear private data when access changes. Check switching, lost access, removal and recovery. |
+| [1](../../PROGRESS.md#phase-1) | `auth`, `rbac`, `workspace`, `team` | Sign-in and sessions currently live in [app](../../frontend/src/app). Role-based access control (RBAC) determines visible actions. The server checks every request. Team shows [Resend delivery](INTEGRATIONS.md#staff-email-through-resend) separately from invitation acceptance. Verify the invited email by OTP and require explicit acceptance. Show pending, expired, replaced and failed states. Enforce access changes even if email fails. Clear private data when access changes. Check switching, lost access, removal and recovery. |
 | [1](../../PROGRESS.md#phase-1) | `business`, `admin`, `audit`, `privacy`, `permissions` | In Providers, Platform Admin manages F18.19 provider settings and F18.20 changes. Preview affected records, show [masked readiness](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase) and restrict verification to Operations. Keep unapproved options disabled even when cheaper. Let platform administrators manage F18.8 limits, F18.9 source and reason rules and the [language catalog](../01-product/PRD.md#calling-language-settings). Managers select business languages and a default. Show profile, setup blockers, ownership, suspension and service health. Keep audit and privacy decisions restricted. Separate permission, refusal, complaint and restoration states. |
 | [1](../../PROGRESS.md#phase-1) | `stops`, `tasks`, `leads`, `dashboard` | Keep stop controls reachable. Show shared-phone matches, corrections and closure without exposing another person. Show the same owner, deadlines, booked demo and remaining work across views. Separate CSV preview from the saved receipt. Verify transfer history, list and stage counts, timeline and daily tasks after reload. |
 | [2 · AI employee management](../../PROGRESS.md#phase-2) | `employees` · directory, hire, overview, mode and settings | Keep employee identity, original hire and revision separate. Save the current configuration and history together. |
@@ -79,7 +79,7 @@ Follow the [workspace navigation map](../03-design/UX_DESIGN.md#workspace-journe
 
 Recheck F18.1 service totals and F18.6 audit views when billing becomes available. Platform access never grants customer history.
 
-The [internal progress snapshot](../../apps/web/src/features/project/progress.ts) has 122 entries in [work-package order](../../PROGRESS.md#work-packages-in-build-order), including 32 deferred features. Use the [register](../../FEATURE_LIST.md) for titles and statuses. Run `node scripts/delivery.mjs --check` and [TC-WP01](../06-planning/MANUAL_TESTING.md#wp01) after register changes. Keep the generated file read-only. Owners and Managers can open `/app/progress`. Only Owners can open `/app/assignments`. See [release evidence](../06-planning/PROJECT_STATUS.md#browser-regressions) for the snapshot check after edits. Team & Roles allows Owner changes and Manager viewing. Keep a denied link distinct from a missing route or an empty page.
+The [internal progress snapshot](../../frontend/src/features/project/progress.ts) has 122 entries in [work-package order](../../PROGRESS.md#work-packages-in-build-order), including 32 deferred features. Use the [register](../../FEATURE_LIST.md) for titles and statuses. Run `node scripts/delivery.mjs --check` and [TC-WP01](../06-planning/MANUAL_TESTING.md#wp01) after register changes. Keep the generated file read-only. Owners and Managers can open `/app/progress`. Only Owners can open `/app/assignments`. See [release evidence](../06-planning/PROJECT_STATUS.md#browser-regressions) for the snapshot check after edits. Team & Roles allows Owner changes and Manager viewing. Keep a denied link distinct from a missing route or an empty page.
 
 **Local to production.** Keep the sign-in shell and use the server’s current user, business and permissions for navigation. Replace the password step with email verification when ready. Clear cached records, drafts and stale menus on account change, business switch, logout or lost permission. Prove this across tabs. Use separate browser profiles to test different people.
 
@@ -89,7 +89,7 @@ The [internal progress snapshot](../../apps/web/src/features/project/progress.ts
 
 **Settings and forms.** Follow the [admin controls](../05-operations/CONFIGURATION.md#who-controls-each-setting). F18.8 supplies invitation and import limits. F02.4 separates access and transfer reasons. F04.7 and F04.8 supply sources and purposes across forms. F12.1 and F11.9 supply different time choices for demos and callbacks. Display the current business time, affected records and exact expiry. Refresh after a policy change and explain stale choices. Keep historic labels readable.
 
-Use one language source for setup, lead entry, CSV review, scripts and calls. After a business switch, reload its selection. Recheck changes in open tabs. Historic filters include retired choices. The current local [contract](../../packages/contracts/src/index.ts) still limits entries to Telugu and Hindi.
+Use one language source for setup, lead entry, CSV review, scripts and calls. After a business switch, reload its selection. Recheck changes in open tabs. Historic filters include retired choices. The current local [contract](../../shared/contracts/src/index.ts) still limits entries to Telugu and Hindi.
 
 ## Example · Booking a demo
 

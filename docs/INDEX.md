@@ -62,7 +62,7 @@ Start with the [feature register](../FEATURE_LIST.md), [package order](../PROGRE
 - [DELIVERY.md](./06-planning/DELIVERY.md) — Preserves an archived snapshot of earlier team handoffs and QA notes.
 - [FEATURE_ROADMAP.md](./06-planning/FEATURE_ROADMAP.md) — Points to the master feature register and phase sign-off documents.
 - [LLD_CHANGES.md](./06-planning/LLD_CHANGES.md) — Lists backend design fixes and exit tests grouped by feature.
-- [MANUAL_TESTING.md](./06-planning/MANUAL_TESTING.md) — Maps 122 case IDs to package tasks and deferred groups, with browser and API walkthroughs.
+- [MANUAL_TESTING.md](./06-planning/MANUAL_TESTING.md) — Maps 122 product cases to work packages and deferred groups. Start with [WP01 and WP02 account setup](./06-planning/MANUAL_TESTING.md#prepare-business-accounts).
 - [OUTPERO_COMPARISON.md](./06-planning/OUTPERO_COMPARISON.md) — Compares reachOut workflows and capabilities against Outpero.
 - [PROJECT_STATUS.md](./06-planning/PROJECT_STATUS.md) — Logs test runs, browser regression results, and open release risks.
 - [TEAM_ASSIGNMENTS.md](./06-planning/TEAM_ASSIGNMENTS.md) — Records team responsibilities, review logs, and historical feature sign-offs.
@@ -71,6 +71,7 @@ Start with the [feature register](../FEATURE_LIST.md), [package order](../PROGRE
 - [GUIDE.md](./work-packages/GUIDE.md) — Explains work-package statuses, task assignment, test setup, and completion rules.
 - [README.md](./work-packages/README.md) — Lists all 13 work packages with owners, statuses, and dependencies.
 - [TEMPLATE.md](./work-packages/TEMPLATE.md) — Checklist for updating a work package in place.
+- [WP01–WP02 review](work-packages/WP01-WP02-REVIEW.md) — Records review findings and verification for the first two work packages.
 - [wp01-verify-progress-snapshot.md](./work-packages/wp01-verify-progress-snapshot.md) — Work package to verify the 122-feature progress register and page.
 - [wp02-callback-privacy.md](./work-packages/wp02-callback-privacy.md) — Callback ownership, transfers, recovery, privacy and dashboard counts. [Automated checks passed](06-planning/PROJECT_STATUS.md#wp02-verification). Approvals pending.
 - [wp07-platform.md](./work-packages/wp07-platform.md) — Work package for the platform admin console, policy limits, and redacted audit.

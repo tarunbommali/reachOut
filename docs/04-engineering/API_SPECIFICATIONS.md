@@ -1,22 +1,26 @@
 # ReachOut API specifications
 
-[Feature register](../../FEATURE_LIST.md) · [Build order](../../PROGRESS.md) · [PostgreSQL](DATABASE_DESIGN.md) · [Route registration](../../apps/api/src/server.ts)
+[Feature register](../../FEATURE_LIST.md) · [Build order](../../PROGRESS.md) · [PostgreSQL](DATABASE_DESIGN.md) · [Route registration](../../backend/api/src/server.ts)
 
 ## Registered routes
 
-The application serves 42 versioned operations. Use the running schema for exact request fields, allowed values and response shapes. The count includes the schema endpoint itself. Its response describes the other 41 operations. The unversioned health check is separate. The route inventory test checks this list against Fastify. Product plans and pending approvals belong in the linked register and build order.
+The application serves 47 versioned operations. Use the running schema for exact request fields, allowed values and response shapes. The count includes the schema endpoint itself. Its response describes the other 46 operations. The unversioned health check is separate. The route inventory test checks this list against Fastify. Product plans and pending approvals belong in the linked register and build order.
 
 | Method | Path | Access and result |
 |---|---|---|
 | GET | `/v1/openapi.json` | Public OpenAPI 3.1 document |
 | POST | `/v1/auth/signup` | Name, email, password and `businessName`. Creates a business, owner and session. Returns 201. |
+| POST | `/v1/auth/login/businesses` | Verify credentials and list active business memberships for workspace selection. |
 | POST | `/v1/auth/login` | Email and password. Returns user and CSRF token. |
 | POST | `/v1/auth/refresh` | Refresh cookie and CSRF token. Rotates the session after checking current access. |
 | POST | `/v1/auth/logout` | CSRF token. Revokes the presented refresh session and clears cookies. Returns 204. |
 | GET | `/v1/auth/me` | Current signed-in identity, business, role and permissions |
 | GET | `/v1/team/members` | `team:read`. Check active status, role and `reviewOnly` before offering a successor. |
-| POST | `/v1/team/members` | `team:write`. Creates a Manager or Staff account with name, email, password and role. Returns 201. |
-| PATCH | `/v1/team/members/:membershipId` | Owner with `team:write`. Change `role` or `status`. Supply `successorId` for planned removal with open work. Restoring access requires a fresh login. |
+| GET | `/v1/team/invitations` | Owner invitation history, current status, version and deadlines for this business |
+| POST | `/v1/team/invitations` | Owner issues a local invitation with email or inactive member ID, role, team version and request key. Returns 201 and the invitation ID. |
+| POST | `/v1/team/invitations/:id/resend` | Owner replaces a pending invitation. Requires invitation version and request key. |
+| DELETE | `/v1/team/invitations/:id` | Owner revokes a pending invitation. Requires invitation version in the JSON body and request key. |
+| PATCH | `/v1/team/members/:membershipId` | Owner with `team:write`. Send `version`, `reason`, an `idempotency-key` header and a change to `role` or `status`. Supply `successorId` for planned removal with open work. Restoring access requires a fresh login. |
 | GET | `/v1/dashboard` | Scoped callback summaries with `dueAt` and business `timezone`. The screen computes visible due and overdue counts. |
 | GET | `/v1/leads` | Visible callbacks with lead identifiers |
 | GET | `/v1/leads/:id` | Scoped callback detail by lead UUID |
@@ -30,6 +34,7 @@ The application serves 42 versioned operations. Use the running schema for exact
 | GET | `/v1/employees` | `employees:read`. Lists stored business drafts. |
 | POST | `/v1/employees` | `employees:write`. Submit a fresh UUID as `id` and a `hire` object with name, role, mode, language, natural and brief. Returns the saved draft. |
 | PUT | `/v1/employees/:id` | `employees:write`. Send the full draft with matching ID and current revision. Returns the saved revision. |
+| POST | `/v1/employees/:id/staff-test` | Employee write permission and CSRF. Verify the assigned Plivo number, then consume the confirmation to call the configured staff destination using the saved revision. |
 | POST | `/v1/employees/:id/chat` | `employees:read` and CSRF. Submit a message to a saved employee. Responses use text matching. No external action or call is executed. |
 | GET | `/v1/enquiries` | Business enquiries scoped to the current membership. Only owners receive the wallet balance and reserved amount in paise. |
 | POST | `/v1/enquiries/actions` | Apply a scoped enquiry action with a request key |
@@ -48,7 +53,7 @@ The application serves 42 versioned operations. Use the running schema for exact
 | POST | `/v1/tasks/:id/reschedule` | Change a visible callback using oldDue and newDue with a request key |
 | GET | `/v1/team/access` | Owner roster, invitations, masked work and recovery inventory including callbacks |
 | POST | `/v1/team/access` | Owner actions with `version` and request key, including `changeRole`, `remove`, `emergency` and `recover` |
-| POST | `/v1/team/invitations/review` | Review a pending invitation using the recipient’s credentials |
+| POST | `/v1/team/invitations/review` | Return an array of eligible offers for the proven local recipient. Optionally filter by `invitationId`. |
 | POST | `/v1/team/invitations/accept` | Accept with recipient credentials, invitation ID and a request key |
 
 The current platform role can authenticate. Platform management is planned. See [package contracts](#package-contracts) for the remaining workflows and [platform access](REACHOUT_LLD.md#platform-access) for authority checks.
@@ -66,15 +71,19 @@ For callback creation and transfer, send an `idempotency-key` of 8–100 charact
 
 - [The PostgreSQL schema](DATABASE_DESIGN.md#installed-schema) separates pipeline references for `/v1/leads/records/:id` from callback UUIDs. A former assignee or foreign business gets 404 on inaccessible detail. Staff cannot read supervisor history.
 - **Eligibility.** Use an active Manager or sales Staff membership in this business. Exclude the departing member, Owner, review-only, disabled and foreign accounts. Both member routes require a valid successor for planned removal of a member with open work. Moving to review-only also requires coverage. Invalid coverage returns 409 without partial changes.
-- **Emergency.** The Owner can revoke immediately through `POST /v1/team/access`. A valid configured backup takes over. Otherwise the work enters recovery. Supervisor callback detail then includes `inRecovery: true`. Normal transfer and reschedule are unavailable. Use the Owner’s `recover` action with an eligible `successorId` and the current version.
+- **Invitations.** Owner routes require `team:invitations:manage` and current business scope. Send CSRF and an 8–100 character `idempotency-key` on writes. Creation uses the team preview version, exactly one of `email` and `memberId`, and a role of `manager`, `representative` or `reviewer`. Resend and revoke use the invitation row version. The returned mutation receipt contains `invitationId`, the new team `version` and a message. Use GET to refresh row versions. The former direct member POST is unregistered. Team access rejects invite and withdraw.
+- **Recipient selection.** POST credentials to review, choose a specific offer, then send the same credentials, its `invitationId` and a fresh request key to accept. Acceptance returns a receipt and requires a fresh sign-in. Retry uncertain requests with unchanged data and the same key. Closed or mismatched offers cannot grant access. This local flow sends no email. WP09 owns verified delivery, identity proof and workspace switching.
+- **Member edits.** Use the Owner preview from `GET /v1/team/access`. Send its business `version` and an 8–100 character `idempotency-key` header. PATCH and the `changeRole`, `remove` and `emergency` actions require a current business access reason. Choose one of the [supported labels](../../shared/contracts/src/team.ts). Recovery uses its system reason. PATCH accepts `MANAGER` or `STAFF`. Use `changeRole` for review-only. Restore access separately from role changes. No staff edit can target an Owner.
+- **Retries.** PATCH returns a member view and POST returns a version and message. Equivalent changes share one receipt across routes. After checking the live Owner session, retry the exact input and key to obtain the saved decision. A different input under the same key, stale version or retired reason on a new request returns 409. Malformed requests return 422. Unchanged edits save a receipt without changing access, team version or audit.
+- **Emergency.** The Owner can revoke immediately through `POST /v1/team/access`. An older preview can cover newly arrived work, but cannot revoke a grant changed since that preview. A valid configured backup takes over. Otherwise the work enters recovery. Supervisor callback detail then includes `inRecovery: true`. Normal transfer and reschedule are unavailable. Use the Owner’s `recover` action with an eligible `successorId` and the current version.
 - **Access loss.** Role and status changes revoke existing sessions. A revoked signed session returns 403 for protected work. Missing authentication or an invalid refresh returns 401. Restoring membership cannot revive old credentials.
 - A Manager handles manual entry and CSV review. Recheck the review revision before committing selected rows. The Owner manages team access. Invitation review and acceptance check the recipient’s own credentials separately. Retrying the same acceptance key returns the saved receipt only while the grant is still current. These local checks do not send email or verify a production OTP.
-- Use the same `idempotency-key` and unchanged input for retries of enquiry actions, manual saves, import commits, `POST /v1/team/access`, invitation acceptance and rescheduling. Check current membership before repeating a member PATCH. Look up an uncertain stop using its original key and stop action.
+- Use the same `idempotency-key` and unchanged input for retries of enquiry actions, manual saves, import commits, `POST /v1/team/access`, invitation acceptance and rescheduling. Retry a member PATCH with its original key and version. Look up an uncertain stop using its original key and stop action.
 - Send `oldDue` and `newDue` for rescheduling. The Owner, Manager or current eligible assignee can request a change. Re-read a conflicting deadline before deciding again. A booking intent can hold or confirm local state. No calendar provider is invoked.
 
 ## Contract sources
 
-[Auth and team](../../apps/api/src/routes/auth.ts) · [Enquiries and access](../../apps/api/src/routes/enquiries.ts) · [Assigned work](../../apps/api/src/routes/assigned-work.ts) · [Employees](../../apps/api/src/routes/employees.ts) · [Shared schemas](../../packages/contracts/src) · [Route inventory test](../../tests/integration/api/route-inventory.test.ts)
+[Auth and team](../../backend/api/src/routes/auth.ts) · [Enquiries and access](../../backend/api/src/routes/enquiries.ts) · [Assigned work](../../backend/api/src/routes/assigned-work.ts) · [Employees](../../backend/api/src/routes/employees.ts) · [Shared schemas](../../shared/contracts/src) · [Route inventory test](../../tests/integration/api/route-inventory.test.ts)
 
 ## Package contracts
 

@@ -8,7 +8,7 @@
 
 **Backend structure.** Follow the [folder hierarchy](REACHOUT_LLD.md#backend-folder-hierarchy) and [phase API](API_SPECIFICATIONS.md#package-contracts). The API streams interactive turns. The worker processes durable jobs through the same use cases and policy checks. Chat and speech share the revision, evidence and action receipts. The [registered routes](API_SPECIFICATIONS.md#registered-routes) show the current boundary. This is the target. The [current handler and worker](REACHOUT_LLD.md#current-implementation-gaps) provide rule-based chat and local receipt processing. Prove identity and one saved employee before model integration.
 
-**Stage A implementation.** The local [React entry point](../../apps/web/src/app/main.tsx), [Fastify API](../../apps/api/src/server.ts), [separate worker](../../apps/worker/src/main.ts) and [Kysely store](../../packages/db/src/index.ts) implement a subset of this architecture. [Stop recovery](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) uses local recovery fixtures. Production identity, independently operated recovery infrastructure and provider integrations still require separate evidence.
+**Stage A implementation.** The local [React entry point](../../frontend/src/app/main.tsx), [Fastify API](../../backend/api/src/server.ts), [separate worker](../../backend/worker/src/main.ts) and [Kysely store](../../backend/db/src/index.ts) implement a subset of this architecture. [Stop recovery](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) uses local recovery fixtures. Production identity, independently operated recovery infrastructure and provider integrations still require separate evidence.
 
 ---
 
@@ -130,7 +130,7 @@ The [V1 stage matrix](../01-product/V1_SCOPE.md#stage-matrix) controls scope. Ea
 | Backend | Node.js LTS, Fastify | REST API and authenticated voice tools |
 | Contracts | Zod and OpenAPI 3.1 | Proposed validation source and generated client types |
 | Background work | Node.js worker and PostgreSQL jobs | Due work, reconciliation and reports |
-| Persistence | Managed PostgreSQL, Kysely, [schema.sql](../../packages/db/schema.sql) | Transactions, constraints and durable receipts |
+| Persistence | Managed PostgreSQL, Kysely, [schema.sql](../../backend/db/schema.sql) | Transactions, constraints and durable receipts |
 | Staff identity | ReachOut email OTP verification and authenticator app TOTP using otplib | Passwordless login and required MFA for privileged roles |
 | Staff email | [Resend](INTEGRATIONS.md#staff-email-through-resend) | Email OTPs, first-owner and staff invitations, access changes and recovery notices. ReachOut enforces access. |
 | Voice | Evaluate Sarvam Voice Agents first and compare Bolna | Compare identical bilingual scenarios and select one provider |
@@ -824,13 +824,13 @@ Deduplicate repeated notices for one transaction. Retain distinct actual capture
 # 37. Repository and API Architecture
 
 ```text
-apps/
-├── web/          Business workspace and platform console
+shared/contracts/  Shared API contracts
+frontend/          Business workspace and platform console
+backend/
 ├── api/          Sessions, REST requests and voice actions
-└── worker/       Scheduled work, provider reconciliation and recovery
-
-packages/
-├── domain/       Business modules and application use cases
+├── worker/       Scheduled work, provider reconciliation and recovery
+├── application/  Shared workflow entry point for the API and worker
+├── domain/       Business rules and policies
 ├── db/           Transactions, schema and scoped queries
 └── providers/    External adapters and verified observations
 

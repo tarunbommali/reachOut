@@ -6,7 +6,7 @@
 
 **Design rule.** The browser or voice assistant asks for an action. The server checks who is asking and which changes are allowed. PostgreSQL records the decision. The worker handles follow-up work that can wait.
 
-**Current consistency boundary.** [Operations](../../packages/db/src/operations.ts) reads use a repeatable snapshot. Writers lock the business operations aggregate before loading the shared version, audit and stops. Per-enquiry writes still need independent revisions before they can safely bypass that lock. Callback rescheduling already uses task and membership locks.
+**Current consistency boundary.** [Operations](../../backend/db/src/operations.ts) reads use a repeatable snapshot. Writers lock the business operations aggregate before loading the shared version, audit and stops. Per-enquiry writes still need independent revisions before they can safely bypass that lock. Callback rescheduling already uses task and membership locks.
 
 **Current recovery boundary.** [Local recovery](../LOCAL_TESTING.md#optional-local-stop-recovery) retries only queued stops from the independent journal. Staff receipts retain their membership constraint. Emergency stops use `stop_recovery_receipts`. A general PostgreSQL job queue, transactional outbox and external calendar reconciliation remain planned.
 
@@ -20,10 +20,12 @@ For example, when Ravi opts out, stop pending sales calls to the shared business
 
 **Target design.** Keep [one backend and a worker](ADR_001_MODULAR_MONOLITH.md). The API accepts requests. Both processes call the same use cases and policies. Introduce the folders when their phase starts. The [registered routes](API_SPECIFICATIONS.md#registered-routes) and [current implementation](#1-what-runs-today) describe the local build.
 
-Today [server.ts](../../apps/api/src/server.ts) registers [auth and team](../../apps/api/src/routes/auth.ts) alongside [assigned work](../../apps/api/src/routes/assigned-work.ts), [enquiry operations](../../apps/api/src/routes/enquiries.ts) and [employee routes](../../apps/api/src/routes/employees.ts). Employee storage lives in [db](../../packages/db/src/employees.ts). The [worker](../../apps/worker/src/main.ts) removes expired import reviews and can retry queued local stops. The modules below, including the shared application package, are a proposed organization. No file move or new service is required to read this plan.
+Today [server.ts](../../backend/api/src/server.ts) registers [auth and team](../../backend/api/src/routes/auth.ts) alongside [assigned work](../../backend/api/src/routes/assigned-work.ts), [enquiry operations](../../backend/api/src/routes/enquiries.ts) and [employee routes](../../backend/api/src/routes/employees.ts). Employee storage lives in [db](../../backend/db/src/employees.ts). The [worker](../../backend/worker/src/main.ts) removes expired import reviews and can retry queued local stops. The [invitation workflow](../../backend/application/src/identity/invitations.ts) uses the [invitation store](../../backend/db/src/invitations.ts) for scoped locking, deadline enforcement, grant activation and receipts. The [application workspace](../../backend/application/src/index.ts) is available to the API and worker. It exports the [membership workflow](../work-packages/wp03-team.md#phase-3-roles-and-removal). Both staff editing routes call it through the [API adapter](../../backend/api/src/routes/membership.ts). The [PostgreSQL adapter](../../backend/db/src/operations.ts) locks the business and loads the session, members and obligations inside the same transaction as the handoff, audit and receipt. Follow the [use-case decision rules](ADR_001_MODULAR_MONOLITH.md#choosing-a-use-case) when adding an operation.
 
 ```text
-apps/
+shared/contracts/src/                shared Zod inputs, outputs and errors
+frontend/                            React and Vite web client
+backend/
   api/src/
     main.ts                          process startup
     server.ts                        register plugins, dependencies and routes
@@ -42,9 +44,9 @@ apps/
       knowledge/  conversations/  evaluations/  connectors/
       campaigns/  calls/  billing/  analytics/
     scheduling/                      source refresh, expiry and retry schedules
-packages/
-  contracts/src/                     shared Zod inputs, outputs and errors (agent, chat, knowledge, voice)
-  application/src/                   proposed use cases shared by API and worker
+  application/src/                   @reachout/application workspace
+    index.ts                         public workflow and transaction types
+    identity/                        membership change and transaction interfaces
     employees/  knowledge/  chat/  agent/  tools/  connectors/  evaluations/
     leads/  scheduling/  telephony/  billing/  reporting/
   domain/src/                        pure rules, policies and ports (NO Fastify, DB, or vendor SDKs)
@@ -64,7 +66,7 @@ packages/
 tests/                               route, policy, repository, worker and journey checks
 ```
 
-**One request.** Fastify checks the request shape, session, business scope, permission and CSRF where applicable. The controller passes a trusted actor and validated input to a use case. The use case checks domain policy, reads or writes scoped records and returns an allowed response. Save the audit event and durable job with the state change. Release database locks before provider calls. Resolve an uncertain result using its original operation reference before retrying.
+**A multi-step request.** Fastify checks the request shape, session, business scope, permission and CSRF where applicable. The controller passes a trusted actor and validated input to a use case. The use case checks domain policy, reads or writes scoped records and returns an allowed response. Save the audit event and durable job with the state change. Release database locks before provider calls. Resolve an uncertain result using its original operation reference before retrying.
 
 **Dependencies.** Keep transport and provider types out of domain rules. Define the required store and provider interfaces next to their use cases or in the domain. Wire the PostgreSQL and provider adapters at startup. The worker claims durable jobs and calls the same use cases directly. It rechecks grants and eligibility before work or disclosure. Start with PostgreSQL jobs. Use the worker for extraction, large imports, re-indexing, summaries, delivery and reconciliation. Keep interactive turns and permission checks in the API.
 
@@ -73,7 +75,7 @@ tests/                               route, policy, repository, worker and journ
 Use one feature entry point and group related operations. A small module can keep one controller until the responsibilities separate. Follow the existing TypeScript file convention.
 
 ```text
-apps/api/src/modules/
+backend/api/src/modules/
   employees/
     index.ts  employees.routes.ts  employees.controller.ts
     configuration/   configuration.routes.ts  configuration.controller.ts
@@ -93,7 +95,7 @@ apps/api/src/modules/
     index.ts
     sources/  documents/  uploads/  websites/  versions/
     approvals/  permissions/  processing/  search/
-packages/application/src/
+backend/application/src/
   employees/  list-employees.ts  get-employee.ts  create-employee.ts  update-employee.ts
   chat/       create-session.ts  send-message.ts  stream-message.ts
               get-history.ts  confirm-action.ts  close-session.ts  clear-session.ts
@@ -114,7 +116,7 @@ In each knowledge subfolder use a route file and controller, for example `source
 
 ### Knowledge files by stage
 
-All seven stages belong to [F07.2](../../FEATURE_LIST.md#72-business-knowledge). Use the [registered routes](API_SPECIFICATIONS.md#registered-routes) for the external boundary. Upload and refresh return a job reference. Retrieve processing status through the job endpoint and check approval and assignment separately. Paths in the middle column are under `packages/application/src/knowledge/`. Store source and release evidence as described in the [database design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
+All seven stages belong to [F07.2](../../FEATURE_LIST.md#72-business-knowledge). Use the [registered routes](API_SPECIFICATIONS.md#registered-routes) for the external boundary. Upload and refresh return a job reference. Retrieve processing status through the job endpoint and check approval and assignment separately. Paths in the middle column are under `backend/application/src/knowledge/`. Store source and release evidence as described in the [database design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
 
 | Stage and subtasks | Use cases and files | Data and worker responsibilities |
 |---|---|---|
@@ -129,7 +131,7 @@ All seven stages belong to [F07.2](../../FEATURE_LIST.md#72-business-knowledge).
 ### Tools, storage and providers
 
 ```text
-packages/application/src/tools/
+backend/application/src/tools/
   registry.ts  executor.ts  permissions.ts  confirmation.ts  idempotency.ts  receipts.ts
   knowledge/      search-knowledge.ts
   leads/          get-lead.ts  create-lead.ts  update-lead.ts
@@ -137,13 +139,13 @@ packages/application/src/tools/
   tasks/          create-callback.ts
   communication/  send-whatsapp.ts
   compliance/     record-opt-out.ts
-packages/db/src/repositories/
+backend/db/src/repositories/
   employees/      employees, scripts, revisions, releases, outcomes
   knowledge/      sources, documents, versions, chunks, embeddings, permissions, citations, indexing-jobs
   conversations/  sessions, messages, memory
   tools/          tools, grants, executions
   connectors/  evaluations/  calls/  billing/  analytics/
-packages/providers/src/
+backend/providers/src/
   registry.ts
   llm/  embeddings/  storage/{s3,local}/  extraction/{pdf,docx,html,ocr}/
   connectors/{google-calendar,gmail,zoho-crm,hubspot,webhooks,database}/
@@ -159,7 +161,7 @@ These phase boundaries describe the target design. Follow [package order and pre
 
 | Phase and contracts | First implementation boundary |
 |---|---|
-| [1 · Foundation](API_SPECIFICATIONS.md#package-contracts) | [WP02](../work-packages/wp02-callback-privacy.md) passed automated checks. Both membership routes use the same [transition rules](../../packages/domain/src/identity/team.ts) and [transaction](../../packages/db/src/operations.ts). Independent review remains open. Share identity, active business and permission checks across staff, leads and tasks. |
+| [1 · Foundation](API_SPECIFICATIONS.md#package-contracts) | [WP02](../work-packages/wp02-callback-privacy.md) passed automated checks. Both membership routes use the same [transition rules](../../backend/domain/src/identity/team.ts) and [transaction](../../backend/db/src/operations.ts). Independent review remains open. Share identity, active business and permission checks across staff, leads and tasks. |
 | [2 · Employees](API_SPECIFICATIONS.md#package-contracts) | Preserve the existing list, hire and full-draft update. Extract scoped detail reads and revision-safe edits. Keep one mode per employee. |
 | [3 · Text](API_SPECIFICATIONS.md#package-contracts) | Move chat out of employee configuration. Add sessions, model adapter, streaming and a follow-up test. |
 | [4 · Knowledge](API_SPECIFICATIONS.md#package-contracts) | Deliver the seven stages above. Prove one cited FAQ before broader imports. |
@@ -255,7 +257,7 @@ The [platform features](../../FEATURE_LIST.md#f18--platform-administration-and-f
 
 ## 1. What runs today
 
-[The application server](../../apps/api/src/server.ts) registers 42 versioned operations covering authentication, team access, assigned work, enquiries, CSV, stops, employees and the schema. The [route list](API_SPECIFICATIONS.md#registered-routes) is checked against Fastify. The [application store](../../packages/db/src/index.ts) opens one PostgreSQL pool. The [test dependency audit](../99-archive/PROGRESS_0-15.md#pre-cleanup-dependency-audit) identifies earlier handlers and test adapters.
+[The application server](../../backend/api/src/server.ts) registers 45 versioned operations covering authentication, team access, assigned work, enquiries, CSV, stops, employees and the schema. The [route list](API_SPECIFICATIONS.md#registered-routes) is checked against Fastify. The [application store](../../backend/db/src/index.ts) opens one PostgreSQL pool. The [test dependency audit](../99-archive/PROGRESS_0-15.md#pre-cleanup-dependency-audit) identifies earlier handlers and test adapters.
 
 ### Current implementation gaps
 
@@ -263,7 +265,7 @@ The [feature register](../../FEATURE_LIST.md) owns current scope and status. A s
 
 ## 2. Identity and storage boundaries
 
-Resolve the user and active business from the session. Check the current role, permission and membership before each operation. The Team repository uses business membership IDs. Dashboard, Leads and Tasks share the [same callback records](DATABASE_DESIGN.md#installed-schema). The pipeline reads business enquiry references. Recheck membership, assignment and review revision before accepting a change. [Operations](../../packages/db/src/operations.ts) store receipts by business, actor and key. Employee saves use the same business identity and preserve revision authors.
+Resolve the user and active business from the session. Check the current role, permission and membership before each operation. The Team repository uses business membership IDs. Dashboard, Leads and Tasks share the [same callback records](DATABASE_DESIGN.md#installed-schema). The pipeline reads business enquiry references. Recheck membership, assignment and review revision before accepting a change. [Operations](../../backend/db/src/operations.ts) store receipts by business, actor and key. Employee saves use the same business identity and preserve revision authors.
 
 ## 3. Stop versus a callback
 

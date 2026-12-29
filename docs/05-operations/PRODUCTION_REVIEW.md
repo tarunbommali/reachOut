@@ -28,7 +28,7 @@ These findings predate the local [staff access](../../FEATURE_LIST.md#f02--team-
 
 | Fault test | Observed result | What must pass before rollout |
 |---|---|---|
-| Create a demo session on Fastify instance A. Use its bearer token to read the workspace on A and a second instance B. | A returned 200 and B returned 403. [Sessions](../../apps/api/src/server.ts#L42) live in a process-local map. Restart or overlapping replicas invalidate access on another process. | Keep the demo account chooser local. Verify staff identity and current tenant membership on either replica. Repeat during a rolling restart and verify revoked access fails on both. |
+| Create a demo session on Fastify instance A. Use its bearer token to read the workspace on A and a second instance B. | A returned 200 and B returned 403. [Sessions](../../backend/api/src/server.ts#L42) live in a process-local map. Restart or overlapping replicas invalidate access on another process. | Keep the demo account chooser local. Verify staff identity and current tenant membership on either replica. Repeat during a rolling restart and verify revoked access fails on both. |
 | Interrupt a signed-in read and then restore storage. | The API can return 503 while process health is green. | Verify bounded readiness and successful recovery before routing traffic. |
 | Restart the worker after a database interruption. | Its current job is expiry of import reviews. | Check that active reviews survive, expired reviews are removed and no provider request is made. |
 
@@ -36,9 +36,9 @@ The fault tests used Fastify injection, two independent memory stores and a disp
 
 ## Release blockers from code and configuration
 
-1. **Rehearse recovery before enabling outbound.** The [dispatch gate](../../packages/providers/src/index.ts) remains closed. The [PostgreSQL recovery test](../../tests/acceptance/durable-stops.acceptance.test.ts) checks empty queues, missing evidence and shared phones. Repeat the [restore drill](RUNBOOK_RECOVERY.md) on deployment infrastructure and record the recovery time and any data loss.
-2. **Verify capacity on deployment infrastructure.** The [connection pools](../../packages/db/src/pool.ts) reserve space for urgent requests. At default settings one API and one worker need 16 usable connections including four for operations. Two of each need 28. Repeat the [saturation checks](../../tests/integration/db/capacity.test.ts) against the deployment budget before rollout.
-3. **Schema setup under contention.** The [installer](../../packages/db/src/setup.ts) sets a five-second lock timeout and a 30-second statement timeout before taking its transaction lock. Rehearse contention on a disposable database. Confirm a failed install leaves no partial tables or new marker and that setup succeeds once the lock is released.
+1. **Rehearse recovery before enabling outbound.** The [dispatch gate](../../backend/providers/src/index.ts) remains closed. The [PostgreSQL recovery test](../../tests/acceptance/durable-stops.acceptance.test.ts) checks empty queues, missing evidence and shared phones. Repeat the [restore drill](RUNBOOK_RECOVERY.md) on deployment infrastructure and record the recovery time and any data loss.
+2. **Verify capacity on deployment infrastructure.** The [connection pools](../../backend/db/src/pool.ts) reserve space for urgent requests. At default settings one API and one worker need 16 usable connections including four for operations. Two of each need 28. Repeat the [saturation checks](../../tests/integration/db/capacity.test.ts) against the deployment budget before rollout.
+3. **Schema setup under contention.** The [installer](../../backend/db/src/setup.ts) sets a five-second lock timeout and a 30-second statement timeout before taking its transaction lock. Rehearse contention on a disposable database. Confirm a failed install leaves no partial tables or new marker and that setup succeeds once the lock is released.
 4. **A release and rollback have yet to be demonstrated.** In isolated staging, deploy a versioned API and worker with dispatch closed. Verify the previous release can use the migrated schema, interrupt the rollout, drain or fence old workers and roll back. Record release IDs, readiness transitions, backlog age, alert delivery and recovery time. Assign a responder and backup before the exercise.
 
 ## Evidence and next review
