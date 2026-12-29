@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "./stop-fixture";
 import { business } from "./business";
-import { progress } from "../../apps/web/src/features/project/progress";
+import { progress } from "../../frontend/src/features/project/progress";
 
 test("feature labels cover the current roadmap in order", () => {
   const groups = readFileSync("PROGRESS.md", "utf8")
@@ -11,12 +11,19 @@ test("feature labels cover the current roadmap in order", () => {
     .filter((line) => /^\| (WP\d+|Deferred · |Backlog · )/.test(line))
     .map((line) => line.split("|").map((cell) => cell.trim()));
   expect(groups.slice(0, 8).map((row) => row[1])).toEqual([
-    "WP01", "WP02", "WP07", "WP03", "WP04", "WP05", "WP06", "WP08",
+    "WP01",
+    "WP02",
+    "WP07",
+    "WP03",
+    "WP04",
+    "WP05",
+    "WP06",
+    "WP08",
   ]);
   expect(groups[0]![3]).toBe("—");
-  const assignments = groups.slice(1).flatMap((row) =>
-    row[3]!.split(" → ").map((id) => [id, row[1]!] as const),
-  );
+  const assignments = groups
+    .slice(1)
+    .flatMap((row) => row[3]!.split(" → ").map((id) => [id, row[1]!] as const));
   const order = assignments.map(([id]) => id);
   expect(order).toHaveLength(122);
   const packages = new Map(assignments);
@@ -61,39 +68,47 @@ for (const width of [360, 800, 1440]) {
     const items = page
       .getByRole("list", { name: "Feature progress" })
       .getByRole("listitem");
-    await expect(items).toHaveCount(progress.length);
-    await expect(items.locator("strong")).toHaveText(
-      progress.map(([, name]) => name),
-    );
-    await expect(items.locator("span")).toHaveText(
-      progress.map(([, , , status]) => status.split(" · ")[0]!),
-    );
-    expect(
-      await items.evaluateAll((entries) =>
-        entries.map((entry) => entry.getAttribute("title")),
-      ),
-    ).toEqual(
-      progress.map(([id, , title, status]) => `${id} · ${title} — ${status}`),
-    );
-    await expect(page.locator("main").getByRole("link")).toHaveCount(0);
-    await page.evaluate(() => document.fonts.ready);
-    expect(
-      await items.evaluateAll((entries) =>
-        entries.every((entry) => {
-          const [label, status] = Array.from(entry.children);
-          return (
-            [label, status].every(
-              (el) =>
-                el &&
-                el.clientHeight <=
-                  Math.ceil(parseFloat(getComputedStyle(el).lineHeight)),
-            ) &&
-            label!.getBoundingClientRect().bottom <=
-              status!.getBoundingClientRect().top
-          );
-        }),
-      ),
-    ).toBe(true);
+    async function verifySnapshot() {
+      await expect(items).toHaveCount(progress.length);
+      await expect(items.locator("strong")).toHaveText(
+        progress.map(([, name]) => name),
+      );
+      await expect(items.locator("span")).toHaveText(
+        progress.map(([, , , status]) => status.split(" · ")[0]!),
+      );
+      expect(
+        await items.evaluateAll((entries) =>
+          entries.map((entry) => entry.getAttribute("title")),
+        ),
+      ).toEqual(
+        progress.map(([id, , title, status]) => `${id} · ${title} — ${status}`),
+      );
+      await expect(page.locator("main").getByRole("link")).toHaveCount(0);
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await items.evaluateAll((entries) =>
+          entries.every((entry) => {
+            const [label, status] = Array.from(entry.children);
+            return (
+              [label, status].every(
+                (el) =>
+                  el &&
+                  el.clientHeight <=
+                    Math.ceil(parseFloat(getComputedStyle(el).lineHeight)),
+              ) &&
+              label!.getBoundingClientRect().bottom <=
+                status!.getBoundingClientRect().top
+            );
+          }),
+        ),
+      ).toBe(true);
+      await expect(
+        items.locator(
+          "button, input, select, textarea, [contenteditable=true]",
+        ),
+      ).toHaveCount(0);
+    }
+    await verifySnapshot();
     if (width === 360)
       await page.getByRole("button", { name: "More", exact: true }).click();
     const employees = page.getByRole("group", { name: "AI employees" });
@@ -114,9 +129,7 @@ for (const width of [360, 800, 1440]) {
     ).toBe(true);
     await page.screenshot({ path: info.outputPath("progress.png") });
     await page.reload();
-    await expect(items.locator("strong")).toHaveText(
-      progress.map(([, name]) => name),
-    );
+    await verifySnapshot();
     if (width !== 360) {
       await page.getByRole("button", { name: "Collapse sidebar" }).click();
       await expect(employees).toBeHidden();
@@ -149,15 +162,26 @@ test("owner can open a queued assignment directly in dark mode", async ({
 test("project routes redirect representatives and hide project navigation", async ({
   page,
 }) => {
-  const account = await business(page, "staff");
-  await page.goto("/app/dashboard");
-  await expect(page).toHaveURL(/app\/dashboard/);
+  await business(page, "staff");
+  async function expectStaffDashboard(path: string) {
+    // Wait for the destination's scoped data before checking absence or
+    // navigating away. A redirect alone can leave an empty loading screen.
+    const loaded = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/v1/dashboard",
+    );
+    await page.goto("/app/" + path);
+    await expect(page).toHaveURL(/app\/dashboard/);
+    expect((await loaded).status()).toBe(200);
+    await expect(
+      page.getByRole("list", { name: "Feature progress" }),
+    ).toHaveCount(0);
+  }
+  await expectStaffDashboard("dashboard");
   await expect(page.getByRole("group", { name: "AI employees" })).toHaveCount(
     0,
   );
   for (const path of ["progress", "assignments"]) {
-    await page.goto("/app/" + path);
-    await expect(page).toHaveURL(/app\/dashboard/);
+    await expectStaffDashboard(path);
     await expect(
       page.getByRole("link", { name: /Progress|Team assignments/ }),
     ).toHaveCount(0);

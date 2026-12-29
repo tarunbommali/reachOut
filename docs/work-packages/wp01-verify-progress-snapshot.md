@@ -7,7 +7,7 @@
 | Owner | Frontend and tooling |
 | Depends on | None. A named build and independent review are still needed for approval. |
 | Feature IDs | Build tooling only. No new product ID. |
-| Touches | Read-only review of [delivery.mjs](../../scripts/delivery.mjs), [progress.ts](../../apps/web/src/features/project/progress.ts) and [project-status.spec.ts](../../tests/e2e/project-status.spec.ts) |
+| Touches | Read-only review of [delivery.mjs](../../scripts/delivery.mjs), [progress.ts](../../frontend/src/features/project/progress.ts) and [project-status.spec.ts](../../tests/e2e/project-status.spec.ts) |
 | Scope | Verify register, package order, generator and signed-in Progress page. |
 | Out of scope | DB, API, manual edits to generated rows and unilateral changes to tracker status. |
 
@@ -28,15 +28,17 @@ Read-only check. No feature, route or schema addition. TC-WP01 covers 01A, 01B a
 
 ## Tasks
 
-- [ ] **01A · Compare inputs** Match [register entries](../../FEATURE_LIST.md#master-feature-index) to [package order](../../PROGRESS.md#work-packages-in-build-order) and the generated snapshot.\
+The checkmarks record [local automated verification](WP01-WP02-REVIEW.md#verification-record). The independent browser walkthrough and approval decisions remain open.
+
+- [x] **01A · Compare inputs** Match [register entries](../../FEATURE_LIST.md#master-feature-index) to [package order](../../PROGRESS.md#work-packages-in-build-order) and the generated snapshot.\
   **Command / check** Check each ID appears once under its registered package. Exclude phase references, prerequisites in prose and nested knowledge subtasks. Compare title and full status by ID, then compare snapshot order to package order.\
   **Done when** All 122 unique IDs appear once, including F18.1 through F18.32. Order, titles and statuses match and all 122 short labels are distinct.
 
-- [ ] **01B · Verify the generator** Check the candidate before proposing a change.\
+- [x] **01B · Verify the generator** Check the candidate before proposing a change.\
   **Command / check** Run `node scripts/delivery.mjs --check`. If it reports drift, identify the source or generator mismatch, correct it with the owner, run `node scripts/delivery.mjs` and repeat the check.\
   **Done when** `--check` exits 0 without hand-editing `progress.ts`.
 
-- [ ] **01C · Run automated checks** Use the [isolated test setup](GUIDE.md#test-setup) and give the tracker owner the result.\
+- [x] **01C · Run automated checks** Use the [isolated test setup](GUIDE.md#test-setup) and give the tracker owner the result.\
   **Command / check** Run `npm run check` and `npm run test:e2e -- tests/e2e/project-status.spec.ts --workers=1`. Record any missing ID, collision, stale status or layout failure.\
   **Done when** Both exit 0 and the evidence records the current count and any discrepancy for the tracker owner.
 
@@ -59,10 +61,9 @@ Read-only check. No feature, route or schema addition. TC-WP01 covers 01A, 01B a
 
 ## Manual QA steps
 
-1. Sign up as **Owner** (Name, Email, Password, Business Name), create a **Manager** and **Staff** account in **Team & Roles**, then log out.
-2. Log in as **Manager** and open `/app/progress`.
-3. Resize the browser to `360 px`, `800 px`, and `1440 px`, refresh at each width, and confirm all `122` items appear in order with no overlapping text or edit buttons.
-4. Log out, log in as **Staff**, check the menu (no Progress link), and visit `/app/progress` directly—confirm it redirects to Dashboard with no progress data shown.
+1. [Prepare the test accounts](../06-planning/MANUAL_TESTING.md#prepare-business-accounts) and confirm the Manager and Staff sessions belong to the same business.
+2. Follow [TC-WP01 and TC-WP01-01](../06-planning/MANUAL_TESTING.md#wp01-progress-walkthrough). Check 122 rows at all three widths, Staff redirects and logout with Back.
+3. Record [the results](../06-planning/MANUAL_TESTING.md#record-wp01-and-wp02-results) on the same build as WP02. Leave sign-off pending until each decision is recorded.
 
 ## Evidence & sign-off
 

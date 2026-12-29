@@ -7,7 +7,7 @@
 | Owner | Assigned work |
 | Depends on | Local implementation and [automated checks](../06-planning/PROJECT_STATUS.md#wp02-verification) passed. Independent QA, technical review and manual approval are pending. |
 | Feature IDs | F01.3 → F13.4 → F04.3 → F06.2 → F06.3 → F06.1 |
-| Touches | [PostgreSQL schema](../../packages/db/schema.sql), [assigned work](../../apps/api/src/routes/assigned-work.ts), [enquiries](../../apps/api/src/routes/enquiries.ts), Dashboard, Leads, Today’s work, Stops and booking |
+| Touches | [PostgreSQL schema](../../backend/db/schema.sql), [assigned work](../../backend/api/src/routes/assigned-work.ts), [enquiries](../../backend/api/src/routes/enquiries.ts), Dashboard, Leads, Today’s work, Stops and booking |
 | Scope | Verify callback ownership, transfer history, privacy and access loss on the same signed-in build. |
 | Out of scope | New invitation workflows, changes to stop policy and actual calls or messages. |
 
@@ -16,6 +16,8 @@
 **Outcome** A callback keeps its original deadline through repeated transfers. Staff see only the work they own now. Supervisors retain the audit.
 
 ## Baseline & risks
+
+See the [current workspace verification and next-package gaps](WP01-WP02-REVIEW.md) for the isolated PostgreSQL run and the membership change refactor.
 
 - **Implementation complete.** The [local checks](../06-planning/PROJECT_STATUS.md#wp02-verification) passed. In Progress covers the remaining decisions. The [callback walkthrough](../06-planning/MANUAL_TESTING.md#callback-privacy-review) defines the first signed-in review.
 - **Open risk / blocker** An upgrade, pagination or a late response can expose old assignments or private fields. Target database verification and independent role checks remain open.
@@ -47,7 +49,7 @@ Test callback UUIDs and pipeline references separately. Preserve the original de
 Checked tasks record implementation and automated coverage only. The independent [browser walkthrough](#browser-acceptance) and all three approvals remain open.
 
 - [x] **02A · Verify storage and scope · F06.3** Install `schema.sql` on a fresh disposable database. Confirm that setup refuses an incompatible populated test schema and leaves it unchanged.\
-  **Command / check** Follow [test setup](GUIDE.md#test-setup). Repeat `npm run db:init`, restart the API and run `node tests/integration/db/business.postgres.mjs` for the [PostgreSQL checks](../../tests/integration/db/business.postgres.mjs) on isolated fixtures.\
+  **Command / check** Follow [test setup](GUIDE.md#test-setup). Run `npm run review:wp01-02` for repeated schema initialization and the [PostgreSQL checks](../../tests/integration/db/business.postgres.mjs) including API restart on isolated fixtures.\
   **Done when** Business keys, owners, deadlines, history, receipts and stop evidence survive without duplicates. Existing data stays untouched.
 
 - [x] **02B · Check response privacy · F01.3, F13.4, F04.3** Compare Manager and Staff payloads for dashboard, leads, tasks, enquiries, timeline, search, history, stops and booking.\
@@ -78,19 +80,18 @@ Checked tasks record implementation and automated coverage only. The independent
 Independent review is pending. Follow the [full walkthrough](../06-planning/MANUAL_TESTING.md#callback-privacy-review), including two overdue dashboards, reactivation and recovery. Record each result separately.
 
 - [ ] **Manager and Staff** In separate Chrome profiles, sign in as Meera Rao and Diya Patel. Meera assigns herself a synthetic 5 pm IST callback for Kavya with a private test marker → Diya cannot see the work.
-- [ ] **Manager** Alternate ownership seven times using **Shift change**, ending with Diya. Replay one request with the same key → History across pages shows exactly seven transfers, one task and the original 5 pm deadline.
+- [ ] **Manager** Alternate ownership seven times using **Shift change**, ending with Diya. Replay one request with the same key → The single Assignment history list shows exactly seven transfers, one task and the original 5 pm deadline.
 - [ ] **Staff** Reload and inspect the listed screens and responses. Exercise a permitted task action and try supervisor history → Current work is usable. No private marker, named transfers, reasons, backup label, key or name appears. Supervisor history is denied.
 - [ ] **Manager → Staff** Transfer back to Meera, then follow Diya’s existing link → Access disappears on refresh. Meera retains the audit.
-- [ ] **Owner** Return the task to Diya, then deactivate her with a valid successor. Try Back, reload and fresh sign-in as Diya → The affected business stays inaccessible and the successor owns the work.
+- [ ] **Owner** Return the task to Diya, then deactivate her with a valid successor. Try Back and reload as Diya → Access to that business ends. Reactivate and sign in afresh. The successor still owns the work.
 - [ ] **Shared phone** Recheck a shared-number stop and supervisor history → Restrictions persist without revealing another person to Staff.
 - [ ] **Cleanup** Sign out of all profiles and select a fresh disposable business → The next run starts with separate records.
 
 ## Manual QA steps
 
-1. Sign up as **Owner** (Name, Email, Password, Business Name), then open **Team & Roles** and create one **Manager** and one **Staff** account.
-2. Log in as **Manager** in Browser A and **Staff** in Browser B. As Manager, create a callback with a private note assigned to yourself; confirm Staff sees an empty Dashboard, Leads, and Tasks list.
-3. Reassign the callback to Staff with reason `Shift change`, then refresh Staff's browser—confirm Staff sees the task and due time, but **no** private note, transfer reason, or manager history.
-4. Reassign the callback back to Manager while Staff still has the detail view open, refresh Staff's page (confirm access disappears), then deactivate Staff as Owner and confirm Staff is blocked.
+1. Use the [same profiles and build as WP01](../06-planning/MANUAL_TESTING.md#prepare-business-accounts). Confirm the business and role after each login.
+2. Follow [the ten WP02 steps](../06-planning/MANUAL_TESTING.md#callback-privacy-review) in order. Count the first two handoffs toward seven. Use separate records for conflicts and removal.
+3. Compare [responses](../06-planning/MANUAL_TESTING.md#wp02-response-checks) with each screen. Record [six base cases and 14 regressions](../06-planning/MANUAL_TESTING.md#wp02) separately. Keep controlled replay and clock checks distinct from manual results.
 
 ## Evidence & sign-off
 
