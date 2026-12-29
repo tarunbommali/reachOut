@@ -6,8 +6,8 @@ import {
   inherit,
   publishable,
   type Primary,
-} from "../../packages/db/src/stops.js";
-import { journal, type JournalOptions } from "../../packages/db/src/journal.js";
+} from "../../backend/db/src/stops.js";
+import { journal, type JournalOptions } from "../../backend/db/src/journal.js";
 
 type Identity = { business_id: string; actor_id: string; request_key: string };
 type RecordResult = { fingerprint: string; receipt: Receipt };

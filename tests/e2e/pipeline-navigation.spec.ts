@@ -2,7 +2,7 @@ import { business, setup } from "./business";
 import { test, expect } from "./stop-fixture";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-const fixture = readFileSync("packages/contracts/csv/ten-leads.csv", "utf8");
+const fixture = readFileSync("shared/contracts/csv/ten-leads.csv", "utf8");
 
 test("A pinned second page survives stage view, detail, reload and a changed revision", async ({
   page,

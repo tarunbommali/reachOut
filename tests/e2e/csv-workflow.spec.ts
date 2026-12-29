@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { encodeRows, mapCsv, parseCsv } from "@reachout/contracts";
 
 test.use({ trace: "off" });
-const fixture = readFileSync("packages/contracts/csv/ten-leads.csv", "utf8");
+const fixture = readFileSync("shared/contracts/csv/ten-leads.csv", "utf8");
 for (const width of [1440, 360, 390, 430]) {
   test(
     "CSV correction, household and recovery at " + width,

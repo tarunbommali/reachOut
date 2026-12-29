@@ -8,6 +8,7 @@
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@reachout/application": "*",
     "@reachout/config": "*",
     "@reachout/db": "*"
   },

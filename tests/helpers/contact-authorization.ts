@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { BusinessState, Command, Store } from "@reachout/domain";
-import { scope, type Journal } from "../../packages/db/src/journal.js";
+import { scope, type Journal } from "../../backend/db/src/journal.js";
 
 type Claim = Readonly<{
   id: string;

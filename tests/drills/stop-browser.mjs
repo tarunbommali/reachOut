@@ -1,6 +1,6 @@
 import { preview } from "vite";
 import { fileURLToPath } from "node:url";
-import { buildServer } from "../../apps/api/dist/server.js";
+import { buildServer } from "../../backend/api/dist/server.js";
 import { openApplicationStore } from "@reachout/db";
 import { parseSettings } from "@reachout/config";
 
@@ -20,7 +20,7 @@ const app = await buildServer(
 const host = "127.0.0.1";
 const target = await app.listen({ host, port: 0 });
 await preview({
-  root: fileURLToPath(new URL("../../apps/web/", import.meta.url)),
+  root: fileURLToPath(new URL("../../frontend/", import.meta.url)),
   configFile: false,
   preview: { port, strictPort: true, host, proxy: { "/v1": { target } } },
 });

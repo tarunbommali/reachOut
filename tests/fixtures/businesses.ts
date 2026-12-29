@@ -1,6 +1,6 @@
 import type { BusinessState, Member, Person } from "@reachout/domain";
 
-import { phoneIdentity } from "../../packages/domain/src/leads/manual.js";
+import { phoneIdentity } from "../../backend/domain/src/leads/manual.js";
 
 export const testPhones: Record<string, string> = {
   kavya: "+919000000482",

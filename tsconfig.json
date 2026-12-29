@@ -2,28 +2,31 @@
   "files": [],
   "references": [
     {
-      "path": "packages/contracts"
+      "path": "shared/contracts"
     },
     {
-      "path": "packages/domain"
+      "path": "backend/domain"
     },
     {
-      "path": "packages/db"
+      "path": "backend/application"
     },
     {
-      "path": "packages/providers"
+      "path": "backend/db"
     },
     {
-      "path": "packages/config"
+      "path": "backend/providers"
     },
     {
-      "path": "apps/api"
+      "path": "backend/config"
     },
     {
-      "path": "apps/worker"
+      "path": "backend/api"
     },
     {
-      "path": "apps/web"
+      "path": "backend/worker"
+    },
+    {
+      "path": "frontend"
     }
   ]
 }

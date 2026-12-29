@@ -4,7 +4,7 @@ import { members, seeds } from "../../fixtures/businesses.js";
 import { domainStore } from "../../helpers/domain-store.js";
 import { service } from "@reachout/domain";
 import { dispatchGate } from "@reachout/providers";
-import { parseSettings } from "../../../packages/config/src/index.js";
+import { parseSettings } from "../../../backend/config/src/index.js";
 
 const meera = members[0]!;
 function setup() {

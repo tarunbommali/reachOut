@@ -10,19 +10,22 @@
   ],
   "references": [
     {
-      "path": "../../packages/contracts"
+      "path": "../application"
     },
     {
-      "path": "../../packages/config"
+      "path": "../../shared/contracts"
     },
     {
-      "path": "../../packages/domain"
+      "path": "../config"
     },
     {
-      "path": "../../packages/providers"
+      "path": "../domain"
     },
     {
-      "path": "../../packages/db"
+      "path": "../providers"
+    },
+    {
+      "path": "../db"
     }
   ]
 }

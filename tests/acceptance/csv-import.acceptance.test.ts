@@ -78,7 +78,7 @@ import {
   CsvError,
   mapCsv,
   parseCsv,
-} from "../../packages/contracts/src/csv.js";
+} from "../../shared/contracts/src/csv.js";
 
 it("C2: maps multilingual UTF-8, CRLF, escaped quotes and quoted newlines without shifting cells", () => {
   const table = parseCsv(

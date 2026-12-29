@@ -8,17 +8,17 @@ import {
   TeamManageSchema,
   TeamRecoverSchema,
   validateLeadDraftInput,
-} from "../../apps/web/src/shared/lib/validation.js";
+} from "../../frontend/src/shared/lib/validation.js";
 import {
   isSafeHref,
   TaskReassignSchema,
-} from "../../apps/web/src/shared/lib/validation.js";
+} from "../../frontend/src/shared/lib/validation.js";
 import {
   formatIstTime,
   getInitials,
   getSpeechLangCode,
-} from "../../apps/web/src/shared/lib/format.js";
-import { getContactStatus, isCallbackDue } from "../../apps/web/src/shared/lib/contact.js";
+} from "../../frontend/src/shared/lib/format.js";
+import { getContactStatus, isCallbackDue } from "../../frontend/src/shared/lib/contact.js";
 
 describe("web validation & security utilities", () => {
   it("normalizes Indian mobile numbers to +91XXXXXXXXXX and rejects invalid formats", () => {

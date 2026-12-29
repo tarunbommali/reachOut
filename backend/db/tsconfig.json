@@ -7,14 +7,15 @@
   },
   "include": ["src"],
   "references": [
+    { "path": "../application" },
     {
-      "path": "../../packages/domain"
+      "path": "../domain"
     },
     {
-      "path": "../../packages/config"
+      "path": "../config"
     },
     {
-      "path": "../../packages/contracts"
+      "path": "../../shared/contracts"
     }
   ]
 }

@@ -8,7 +8,7 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../packages/domain"
+      "path": "../domain"
     }
   ]
 }

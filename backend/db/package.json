@@ -10,6 +10,7 @@
     }
   },
   "dependencies": {
+    "@reachout/application": "*",
     "@reachout/domain": "*",
     "pg": "^8.16.0",
     "kysely": "^0.28.8",

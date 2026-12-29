@@ -11,7 +11,7 @@ import { service, type Store } from "@reachout/domain";
 import { domainStore } from "../../helpers/domain-store.js";
 import { members, seeds } from "../../fixtures/businesses.js";
 
-const csv = readFileSync("packages/contracts/csv/ten-leads.csv", "utf8");
+const csv = readFileSync("shared/contracts/csv/ten-leads.csv", "utf8");
 const source = mapCsv(parseCsv(csv));
 const actor = members[0]!;
 const base = {

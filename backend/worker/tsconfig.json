@@ -10,10 +10,13 @@
   ],
   "references": [
     {
-      "path": "../../packages/config"
+      "path": "../application"
     },
     {
-      "path": "../../packages/db"
+      "path": "../config"
+    },
+    {
+      "path": "../db"
     }
   ]
 }

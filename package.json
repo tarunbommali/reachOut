@@ -4,15 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "backend/*",
+    "frontend",
+    "shared/contracts"
   ],
   "engines": {
     "node": ">=22.14.0"
   },
   "scripts": {
-    "dev:local": "node scripts/dev-local.mjs",
-    "dev": "npm run compile && concurrently --kill-others -n TS,API,WEB \"tsc -b -w --preserveWatchOutput\" \"npm run dev -w @reachout/api\" \"npm run dev -w @reachout/web\"",
+    "dev:local": "npm run compile && node scripts/dev-local.mjs",
+    "dev": "npm run dev:local",
+    "dev:servers": "concurrently --kill-others -n TS,API,WEB \"tsc -b -w --preserveWatchOutput\" \"npm run dev -w @reachout/api\" \"npm run dev -w @reachout/web\"",
     "compile": "tsc -b",
     "typecheck": "tsc -b --force",
     "build": "npm run compile && npm run build -w @reachout/web",
@@ -21,13 +23,16 @@
     "test:integration": "npm run compile && vitest run tests/integration",
     "test:acceptance": "npm run compile && vitest run tests/acceptance",
     "test:e2e": "npm run build && playwright test",
-    "lint": "eslint apps packages && depcruise apps packages --config .dependency-cruiser.cjs",
+    "review:wp01-02": "npm run compile && node scripts/review-wp01-02.mjs",
+    "lint": "eslint backend frontend shared && depcruise backend frontend shared --config .dependency-cruiser.cjs",
     "check": "node scripts/delivery.mjs --check && npm run lint && npm run test && node tests/boundaries/check.mjs && npm run build",
-    "db:up": "docker compose up -d --wait db",
-    "db:init": "npm run compile && node packages/db/dist/init.js",
-    "db:seed:admin": "npm run compile && node apps/api/dist/seed-admin.js",
-    "worker:once": "npm run compile && node apps/worker/dist/main.js --once",
-    "openapi": "npm run compile && node apps/api/dist/openapi.js"
+    "db:up": "docker compose -p reachout-db up --build -d --wait db && docker compose -p reachout-db exec -T db psql -U reachout -d reachout_local -v ON_ERROR_STOP=1 -c \"CREATE EXTENSION IF NOT EXISTS vector\"",
+    "db:check": "npm run compile && node backend/db/dist/check-docker.js",
+    "db:init": "npm run compile && node backend/db/dist/init.js",
+    "db:upgrade:wp03": "npm run compile && node backend/db/dist/init.js --upgrade-wp03",
+    "db:seed:admin": "npm run compile && node backend/api/dist/seed-admin.js",
+    "worker:once": "npm run compile && node backend/worker/dist/main.js --once",
+    "openapi": "npm run compile && node backend/api/dist/openapi.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.0",

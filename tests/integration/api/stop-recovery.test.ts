@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { createServer, type Socket } from "node:net";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
-import { processPool } from "../../../packages/db/src/pool.js";
+import { processPool } from "../../../backend/db/src/pool.js";
 
 it("distinguishes an overdue cold connection from queue exhaustion and reclaims the permit", async () => {
   const sockets = new Set<Socket>();
@@ -58,7 +58,7 @@ import {
   LockOrder,
   retryLocal,
   budget,
-} from "../../../packages/db/src/index.js";
+} from "../../../backend/db/src/index.js";
 import { parseSettings } from "@reachout/config";
 import { service } from "@reachout/domain";
 import { seeds, members, invitees } from "../../fixtures/businesses.js";

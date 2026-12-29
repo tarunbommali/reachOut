@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { sql } from "kysely";
-import { processPool, budget } from "../../packages/db/dist/pool.js";
+import { processPool, budget } from "../../backend/db/dist/pool.js";
 
 export async function capacity(cfg, store, prewarm = false) {
   const target = (await store.read("sahaja")).contacts.find(

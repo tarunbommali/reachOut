@@ -1,4 +1,4 @@
-import { buildServer } from "../../apps/api/dist/server.js";
+import { buildServer } from "../../backend/api/dist/server.js";
 import { openApplicationStore } from "@reachout/db";
 import { parseSettings } from "@reachout/config";
 if (process.env.REACHOUT_DISPOSABLE_DB !== "true" || !process.env.DATABASE_URL)

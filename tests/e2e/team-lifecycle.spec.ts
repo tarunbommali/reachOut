@@ -76,7 +76,7 @@ test("narrow screens, retry lost invitation response, withdraw and reach owner-o
   await page.setViewportSize({ width: 360, height: 740 });
   await owner(page);
   const keys: string[] = [];
-  await page.route("**/v1/team/access", async (route) => {
+  await page.route("**/v1/team/invitations", async (route) => {
     if (route.request().method() !== "POST") return route.fallback();
     keys.push(route.request().headers()["idempotency-key"]!);
     if (keys.length === 1)

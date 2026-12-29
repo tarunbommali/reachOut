@@ -17,7 +17,7 @@ const progress = rows.map(({ id, title, status }) => {
   return [id, name, title, status];
 });
 const file = new URL(
-  "../apps/web/src/features/project/progress.ts",
+  "../frontend/src/features/project/progress.ts",
   import.meta.url,
 );
 const source =
@@ -33,7 +33,7 @@ if (process.argv.includes("--check")) {
 } else writeFileSync(file, source);
 
 const snapshot = new URL(
-  "../apps/web/src/features/project/delivery.json",
+  "../frontend/src/features/project/delivery.json",
   import.meta.url,
 );
 const board = new URL("../docs/06-planning/DELIVERY.md", import.meta.url);
@@ -129,7 +129,7 @@ for (const item of d.items) {
   lines.push("");
 }
 lines.push(
-  "Generated from [the project snapshot](../../apps/web/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).",
+  "Generated from [the project snapshot](../../frontend/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).",
   "",
 );
 const content = lines.join("\n");

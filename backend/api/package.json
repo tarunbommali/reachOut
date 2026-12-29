@@ -10,6 +10,7 @@
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
     "@fastify/swagger": "^9.5.0",
+    "@reachout/application": "*",
     "@reachout/config": "*",
     "@reachout/contracts": "*",
     "@reachout/db": "*",

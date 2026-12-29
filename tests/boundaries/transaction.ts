@@ -1,5 +1,5 @@
 import type { Transaction } from "kysely";
-import type { Schema } from "../../packages/db/dist/schema.js";
+import type { Schema } from "../../backend/db/dist/schema.js";
 
 type ScopedTx = Pick<
   Transaction<Pick<Schema, "businesses" | "memberships">>,
