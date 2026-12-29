@@ -1,7 +1,8 @@
+import { fixtureMember } from "../../helpers/fixture-member.mjs";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { buildServer } from "../../../apps/api/src/server.js";
-import { postgresEmployees } from "../../../packages/db/src/employees.js";
+import { buildServer } from "../../../backend/api/src/server.js";
+import { postgresEmployees } from "../../../backend/db/src/employees.js";
 import { createPostgresTestAuth } from "../../helpers/postgres-test-db.js";
 
 function cookieHeader(cookies: Array<{ name: string; value: string }>) {
@@ -154,17 +155,16 @@ describe("AI Employee Setup with Real Auth, RBAC & Tenant Isolation", () => {
         expect(chatStop.json().stopRequested).toBe(true);
 
         // STAFF user in Business A gets 403 on GET & POST /v1/employees
-        await app.inject({
-          method: "POST",
-          url: "/v1/team/members",
-          headers: { cookie: cookieHeader(cookiesA), "x-csrf-token": csrfA },
-          payload: {
+        await fixtureMember(
+          pg,
+          signupA.json().user.businessId,
+          {
             name: "Staff A",
             email: "emp-staffa@example.com",
             password: "password-1234",
-            role: "STAFF",
           },
-        });
+          "STAFF",
+        );
         const staffLogin = await app.inject({
           method: "POST",
           url: "/v1/auth/login",

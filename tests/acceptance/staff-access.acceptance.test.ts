@@ -154,8 +154,25 @@ it("S6: work stays scoped across manager, representative, reviewer, owner and pl
 });
 
 const teamPath = "/v1/team/access";
-const change = (owner: Client, body: object, key?: string) =>
-  owner.request(teamPath, body, key);
+const change = (owner: Client, body: object, key?: string) => {
+  if ("type" in body && body.type === "invite") {
+    const { type, ...input } = body;
+    return owner.request("/v1/team/invitations", input, key);
+  }
+  if (
+    "type" in body &&
+    body.type === "withdraw" &&
+    "invitationId" in body &&
+    "version" in body
+  )
+    return owner.request(
+      "/v1/team/invitations/" + body.invitationId,
+      { version: body.version },
+      key,
+      "DELETE",
+    );
+  return owner.request(teamPath, body, key);
+};
 const accept = (user: Client, invitationId: string, key?: string) =>
   user.request("/v1/team/invitations/accept", { invitationId }, key);
 async function team(owner: Client): Promise<TeamView> {
@@ -357,7 +374,9 @@ it("S1: owner-only administration, scoped candidates, no self, owner, platform o
     invite("tara", version, "owner"),
     invite("tara", version, "platform"),
   ])
-    expect([403, 422]).toContain((await change(owner, invalid)).statusCode);
+    expect([403, 409, 422]).toContain(
+      (await change(owner, invalid)).statusCode,
+    );
   expect(await team(owner)).toEqual(initial);
 });
 
@@ -408,7 +427,7 @@ it("S2, S5: only the intended recipient wins one acceptance across competing req
   const command = invite("tara", before.version);
   const key = randomUUID();
   const receipt = await change(owner, command, key);
-  expect(receipt.statusCode).toBe(200);
+  expect(receipt.statusCode).toBe(201);
   expect((await change(owner, command, key)).json()).toEqual(receipt.json());
   expect(
     (await change(owner, { ...command, role: "manager" }, key)).statusCode,
@@ -430,7 +449,7 @@ it("S2, S5: only the intended recipient wins one acceptance across competing req
     expect((await accept(actor, offer.id)).statusCode).toBe(403);
   expect(
     (await change(owner, invite("nikhil", pending.version))).statusCode,
-  ).toBe(200);
+  ).toBe(201);
   const wrong = await as(app, "nikhil");
   expect((await accept(wrong, offer.id)).statusCode).toBe(403);
   const clients = [tara, await as(app, "tara")];
@@ -485,7 +504,7 @@ it("S2: withdrawn and expired offers cannot grant access", async () => {
       await change(owner, {
         type: "withdraw",
         invitationId: old,
-        version: p.version,
+        version: p.pending[0]!.version,
       })
     ).statusCode,
   ).toBe(200);
@@ -557,30 +576,42 @@ it("S3: restoring the original role never restores prior tokens or queued manage
 
 it("S5: a staged emergency transfer rolls back, retry retains exactly one audit event", async () => {
   const app = await setup();
-  const store = app.storage;
+
   const owner = await as(app, "owner"),
     manager = await as(app, "meera");
   await prepareWork(manager);
   const before = await manager.read();
   const old = await team(owner);
-  const original = store.commit;
-  let staged = 0;
-  store.commit = (cmd, authorize, apply) =>
-    original(cmd, authorize, (state) => {
-      const receipt = apply(state);
-      if (cmd.action.type === "emergency" && !staged) {
-        staged = state.contacts.filter((p) => p.transfers?.length).length;
-        throw new Error("Synthetic staff transaction rollback");
-      }
-      return receipt;
-    });
+  // Observe the staged rows from the same transaction. Sequence changes survive rollback.
+  await app.pg.query(`
+    CREATE SEQUENCE staged_moves MINVALUE 0 START 0;
+    CREATE FUNCTION reject_handoff() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      PERFORM setval('staged_moves',(SELECT count(*) FROM business_enquiries
+        WHERE business_id=NEW.business_id AND jsonb_array_length(details->'transfers')>0));
+      RAISE EXCEPTION 'Synthetic staff transaction rollback';
+    END $$;
+    CREATE TRIGGER reject_handoff BEFORE INSERT ON business_receipts
+      FOR EACH ROW EXECUTE FUNCTION reject_handoff();`);
   const key = randomUUID();
   const action = emergency("meera", before.version);
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   const failed = await change(owner, action, key);
   log.mockRestore();
   expect(failed.statusCode).toBe(503);
-  expect(staged).toBe(6);
+  expect(
+    (await app.pg.query("SELECT last_value::int AS staged FROM staged_moves"))
+      .rows[0].staged,
+  ).toBe(6);
+  await app.pg.query("DROP TRIGGER reject_handoff ON business_receipts");
+  expect(
+    (
+      await app.pg.query(
+        "SELECT 1 FROM business_receipts WHERE request_key=$1",
+        [key],
+      )
+    ).rowCount,
+  ).toBe(0);
   expect(await manager.read()).toEqual(before);
   expect(await team(owner)).toEqual(old);
   const success = await change(owner, action, key);

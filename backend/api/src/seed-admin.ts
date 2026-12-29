@@ -1,8 +1,7 @@
-import { settings } from "@reachout/config";
-import { openApplicationStore } from "@reachout/db";
+import { dockerSettings, openApplicationStore } from "@reachout/db";
 import { hashPassword } from "./auth/password.js";
 
-const cfg = settings();
+const cfg = await dockerSettings();
 const email = process.env.PLATFORM_ADMIN_EMAIL?.trim();
 const password = process.env.PLATFORM_ADMIN_PASSWORD;
 const name = process.env.PLATFORM_ADMIN_NAME?.trim() || "Platform Admin";
@@ -10,12 +9,6 @@ const name = process.env.PLATFORM_ADMIN_NAME?.trim() || "Platform Admin";
 if (!email || !password) {
   throw new Error(
     "Set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD in .env or the shell before running db:seed:admin.",
-  );
-}
-
-if (!cfg.DATABASE_URL) {
-  throw new Error(
-    "Set DATABASE_URL in the root .env for reachout_local before seeding PostgreSQL.",
   );
 }
 

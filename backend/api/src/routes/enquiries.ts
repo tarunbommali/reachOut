@@ -1,3 +1,4 @@
+import { membership, teamCommand } from "./membership.js";
 import { readFile } from "node:fs/promises";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -7,7 +8,7 @@ import {
   CreateLead,
   Workspace,
   TeamView,
-  TeamAction,
+  TeamAccessAction,
   Receipt,
   LeadPreview,
   LeadReceipt,
@@ -22,8 +23,6 @@ import {
   ImportReceipt,
   CSV_BYTES,
   csvColumns,
-  Offer,
-  LoginInput,
   StopAction,
   EnquiryAction,
 } from "@reachout/contracts";
@@ -34,15 +33,17 @@ import {
   signedSession,
   requireBusinessScope,
   verifyCsrf,
-  createRateLimiter,
 } from "../auth/middleware.js";
-import { verifyPassword } from "../auth/password.js";
+import { registerInvitations } from "./invitations.js";
 
 export function registerEnquiries(
   server: FastifyInstance,
   auth: AuthRepo,
   secret: string,
   repo?: OperationsStore,
+  policy?: (
+    business: string,
+  ) => import("@reachout/application").InvitationPolicy,
 ) {
   const app = server.withTypeProvider<ZodTypeProvider>();
   const preHandler = [
@@ -54,6 +55,7 @@ export function registerEnquiries(
     if (!repo) throw new Reject(503, "Storage unavailable.");
     return repo;
   };
+  const invites = registerInvitations(server, auth, secret, repo, policy);
   const ctx = (req: FastifyRequest) => store().using(req.authUser!);
   const headers = z
     .object({ "idempotency-key": z.string().trim().min(8).max(100) })
@@ -193,7 +195,7 @@ export function registerEnquiries(
           ? csvColumns.join(",") + "\r\n"
           : await readFile(
               new URL(
-                "../../../../packages/contracts/csv/ten-leads.csv",
+                "../../../../shared/contracts/csv/ten-leads.csv",
                 import.meta.url,
               ),
               "utf8",
@@ -313,65 +315,37 @@ export function registerEnquiries(
     { preHandler, schema: { response: { 200: TeamView } } },
     async (req) => {
       const { actor, domain } = await ctx(req);
-      return domain.team.view(actor);
+      const session = signedSession(req, secret);
+      const offers = await invites.list(session);
+      const pending = offers.filter((i) => i.status === "pending");
+      const view = await domain.team.view(actor);
+      return TeamView.parse({
+        ...view,
+        validityHours: invites.policy(session.businessId!).hours,
+        pending,
+        candidates: view.candidates.filter(
+          (m) => !pending.some((i) => i.memberId === m.id),
+        ),
+      });
     },
   );
   app.post(
     "/v1/team/access",
     {
       preHandler,
-      schema: { headers, body: TeamAction, response: { 200: Receipt } },
+      schema: { headers, body: TeamAccessAction, response: { 200: Receipt } },
     },
     async (req) => {
-      const { actor, domain } = await ctx(req);
-      return domain.team.change(
-        actor,
-        req.headers["idempotency-key"],
-        req.body,
+      const action = req.body;
+
+      const { result } = await membership(
+        req,
+        secret,
+        auth,
+        repo,
+        teamCommand(action, req.headers["idempotency-key"]),
       );
+      return { version: result.version, message: result.message };
     },
-  );
-  const limit = createRateLimiter({ max: 20, windowMs: 60000 });
-  async function recipient(input: LoginInput) {
-    const user = await auth.findUserByEmail(input.email);
-    if (
-      !user ||
-      user.status !== "active" ||
-      !(await verifyPassword(user.passwordHash, input.password))
-    )
-      throw new Reject(401, "Invalid email or password.");
-    return user.id;
-  }
-  app.post(
-    "/v1/team/invitations/review",
-    {
-      preHandler: limit,
-      schema: { body: LoginInput, response: { 200: Offer } },
-    },
-    async (req, res) =>
-      res.send(
-        Offer.parse(await store().invitation(await recipient(req.body))),
-      ),
-  );
-  app.post(
-    "/v1/team/invitations/accept",
-    {
-      preHandler: limit,
-      schema: {
-        headers,
-        body: LoginInput.extend({ invitationId: z.string().max(100) }),
-        response: { 200: Receipt },
-      },
-    },
-    async (req, res) =>
-      res.send(
-        Receipt.parse(
-          await store().invitation(
-            await recipient(req.body),
-            req.headers["idempotency-key"],
-            req.body.invitationId,
-          ),
-        ),
-      ),
   );
 }

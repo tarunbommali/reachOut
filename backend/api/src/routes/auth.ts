@@ -7,11 +7,11 @@ import {
   AuthUser,
   LoginInput,
   SignupInput,
-  StaffCreateInput,
   StaffMemberView,
   StaffUpdateInput,
 } from "@reachout/contracts";
-import type { AuthRepo } from "@reachout/db";
+import { membership } from "./membership.js";
+import type { AuthRepo, OperationsStore } from "@reachout/db";
 import { Reject } from "@reachout/domain";
 import {
   ACCESS_COOKIE,
@@ -32,6 +32,7 @@ import {
 } from "../auth/tokens.js";
 
 export interface AuthRouteOptions {
+  operations?: OperationsStore;
   tokenSecret: string;
   cookieSecure: boolean;
 }
@@ -68,7 +69,11 @@ function setSessionCookies(
 
 function clearSessionCookies(reply: FastifyReply, secure: boolean) {
   reply.clearCookie(ACCESS_COOKIE, { path: "/", secure, sameSite: "lax" });
-  reply.clearCookie(REFRESH_COOKIE, { path: "/v1/auth", secure, sameSite: "lax" });
+  reply.clearCookie(REFRESH_COOKIE, {
+    path: "/v1/auth",
+    secure,
+    sameSite: "lax",
+  });
   reply.clearCookie(CSRF_COOKIE, { path: "/", secure, sameSite: "lax" });
 }
 
@@ -100,7 +105,12 @@ export function registerAuthRoutes(
       const refreshToken = generateOpaqueToken();
       const csrfToken = generateOpaqueToken();
       const accessToken = signAccessToken(
-        { familyId, sub: user.id, role: user.role, businessId: user.businessId },
+        {
+          familyId,
+          sub: user.id,
+          role: user.role,
+          businessId: user.businessId,
+        },
         options.tokenSecret,
       );
 
@@ -112,10 +122,26 @@ export function registerAuthRoutes(
         expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
       });
 
-      setSessionCookies(reply, accessToken, refreshToken, csrfToken, options.cookieSecure);
+      setSessionCookies(
+        reply,
+        accessToken,
+        refreshToken,
+        csrfToken,
+        options.cookieSecure,
+      );
       return reply.code(201).send({ user, csrfToken });
     },
   );
+
+  typedApp.post("/v1/auth/login/businesses", {
+    preHandler: [authRateLimit],
+    schema: {body: LoginInput.omit({businessId: true}), response: {200: z.array(z.object({id: z.string(), name: z.string()}))}},
+  }, async req => {
+    const user = await authRepo.findUserByEmail(req.body.email);
+    if (!user || user.status !== "active" || !await verifyPassword(user.passwordHash, req.body.password))
+      throw new Reject(401, "Invalid email or password.");
+    return authRepo.loginBusinesses(user.id);
+  });
 
   typedApp.post(
     "/v1/auth/login",
@@ -128,12 +154,15 @@ export function registerAuthRoutes(
       if (!stored || stored.status !== "active") {
         throw new Reject(401, "Invalid email or password.");
       }
-      const valid = await verifyPassword(stored.passwordHash, req.body.password);
+      const valid = await verifyPassword(
+        stored.passwordHash,
+        req.body.password,
+      );
       if (!valid) {
         throw new Reject(401, "Invalid email or password.");
       }
 
-      const context = await authRepo.getUserContext(stored.id);
+      const context = await authRepo.getUserContext(stored.id, req.body.businessId);
       if (!context) {
         throw new Reject(403, "No active workspace membership found.");
       }
@@ -142,7 +171,12 @@ export function registerAuthRoutes(
       const refreshToken = generateOpaqueToken();
       const csrfToken = generateOpaqueToken();
       const accessToken = signAccessToken(
-        { familyId, sub: context.id, role: context.role, businessId: context.businessId },
+        {
+          familyId,
+          sub: context.id,
+          role: context.role,
+          businessId: context.businessId,
+        },
         options.tokenSecret,
       );
 
@@ -162,7 +196,13 @@ export function registerAuthRoutes(
         targetId: context.id,
       });
 
-      setSessionCookies(reply, accessToken, refreshToken, csrfToken, options.cookieSecure);
+      setSessionCookies(
+        reply,
+        accessToken,
+        refreshToken,
+        csrfToken,
+        options.cookieSecure,
+      );
       return { user: context, csrfToken };
     },
   );
@@ -209,7 +249,12 @@ export function registerAuthRoutes(
       });
 
       const accessToken = signAccessToken(
-        { familyId, sub: context.id, role: context.role, businessId: context.businessId },
+        {
+          familyId,
+          sub: context.id,
+          role: context.role,
+          businessId: context.businessId,
+        },
         options.tokenSecret,
       );
       setSessionCookies(
@@ -261,31 +306,6 @@ export function registerAuthRoutes(
     async (req) => authRepo.listBusinessMembers(req.authUser!.businessId!),
   );
 
-  typedApp.post(
-    "/v1/team/members",
-    {
-      preHandler: [
-        authenticate,
-        verifyCsrf,
-        requireBusinessScope,
-        requirePermission(authRepo, "team:write"),
-      ],
-      schema: { body: StaffCreateInput, response: { 201: StaffMemberView } },
-    },
-    async (req, reply) => {
-      const passwordHash = await hashPassword(req.body.password);
-      const created = await authRepo.createStaffMember({
-        businessId: req.authUser!.businessId!,
-        actorUserId: req.authUser!.id,
-        email: req.body.email,
-        name: req.body.name,
-        passwordHash,
-        role: req.body.role,
-      });
-      return reply.code(201).send(created);
-    },
-  );
-
   typedApp.patch(
     "/v1/team/members/:membershipId",
     {
@@ -297,18 +317,28 @@ export function registerAuthRoutes(
       ],
       schema: {
         params: z.object({ membershipId: z.string().min(1) }),
+        headers: z
+          .object({ "idempotency-key": z.string().trim().min(8).max(100) })
+          .passthrough(),
         body: StaffUpdateInput,
         response: { 200: StaffMemberView },
       },
     },
-    async (req) =>
-      authRepo.updateBusinessMember({
-        businessId: req.authUser!.businessId!,
-        actorUserId: req.authUser!.id,
-        membershipId: req.params.membershipId,
-        successorId: req.body.successorId,
-        role: req.body.role,
-        status: req.body.status,
-      }),
+    async (req) => {
+      const { version, reason, ...edit } = req.body;
+      const { member } = await membership(
+        req,
+        options.tokenSecret,
+        authRepo,
+        options.operations,
+        {
+          expectedVersion: version,
+          key: req.headers["idempotency-key"],
+          reason,
+          edit: { ...edit, membershipId: req.params.membershipId },
+        },
+      );
+      return member;
+    },
   );
 }

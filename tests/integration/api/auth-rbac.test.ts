@@ -1,6 +1,7 @@
+import { fixtureMember } from "../../helpers/fixture-member.mjs";
 import { describe, expect, it } from "vitest";
-import { buildServer } from "../../../apps/api/src/server.js";
-import { hashPassword } from "../../../apps/api/src/auth/password.js";
+import { buildServer } from "../../../backend/api/src/server.js";
+import { hashPassword } from "../../../backend/api/src/auth/password.js";
 import { createPostgresTestAuth } from "../../helpers/postgres-test-db.js";
 
 async function createAuthTestApp() {
@@ -46,7 +47,9 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
       expect(body.user.permissions).toContain("team:write");
       expect(body.csrfToken).toBeTruthy();
 
-      const accessCookie = res.cookies.find((c) => c.name === "reachout_access");
+      const accessCookie = res.cookies.find(
+        (c) => c.name === "reachout_access",
+      );
       expect(accessCookie?.httpOnly).toBe(true);
 
       // Verify DB records were created atomically
@@ -153,7 +156,7 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
   });
 
   it("enforces RBAC (OWNER/MANAGER/STAFF) and strict cross-tenant business_id isolation", async () => {
-    const { app } = await createAuthTestApp();
+    const { app, pg } = await createAuthTestApp();
     try {
       // Business A
       const signupA = await app.inject({
@@ -169,7 +172,7 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
       const cookiesA = signupA.cookies;
       const csrfA = getCookie(cookiesA, "reachout_csrf");
 
-      // Owner A creates STAFF member
+      // The old direct grant endpoint must never provision a user.
       const createStaff = await app.inject({
         method: "POST",
         url: "/v1/team/members",
@@ -181,8 +184,24 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
           role: "STAFF",
         },
       });
-      expect(createStaff.statusCode).toBe(201);
-      const staffMembershipId = createStaff.json().membershipId;
+      expect(createStaff.statusCode).toBe(404);
+      expect(
+        (
+          await pg.query(
+            "SELECT id FROM users WHERE email='staffa@example.com'",
+          )
+        ).rowCount,
+      ).toBe(0);
+      const { membershipId: staffMembershipId } = await fixtureMember(
+        pg,
+        signupA.json().user.businessId,
+        {
+          name: "Staff A",
+          email: "staffa@example.com",
+          password: "password-1234",
+        },
+        "STAFF",
+      );
 
       // Staff A logs in -> cannot list or add team members (403)
       const staffLogin = await app.inject({
@@ -199,18 +218,16 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
       expect(staffList.statusCode).toBe(403);
 
       // Owner A creates MANAGER member -> can read team (200) but cannot write team (403)
-      const createManager = await app.inject({
-        method: "POST",
-        url: "/v1/team/members",
-        headers: { cookie: cookieHeader(cookiesA), "x-csrf-token": csrfA },
-        payload: {
+      await fixtureMember(
+        pg,
+        signupA.json().user.businessId,
+        {
           name: "Manager A",
           email: "managera@example.com",
           password: "password-1234",
-          role: "MANAGER",
         },
-      });
-      expect(createManager.statusCode).toBe(201);
+        "MANAGER",
+      );
       const mgrLogin = await app.inject({
         method: "POST",
         url: "/v1/auth/login",
@@ -241,7 +258,7 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
           role: "STAFF",
         },
       });
-      expect(mgrWrite.statusCode).toBe(403);
+      expect(mgrWrite.statusCode).toBe(404);
 
       // Business B Owner cannot see or modify Business A's membership
       const signupB = await app.inject({
@@ -269,8 +286,12 @@ describe("Step 1: Real PostgreSQL Auth, Refresh Rotation & RBAC", () => {
       const crossTenantPatch = await app.inject({
         method: "PATCH",
         url: `/v1/team/members/${staffMembershipId}`,
-        headers: { cookie: cookieHeader(cookiesB), "x-csrf-token": csrfB },
-        payload: { role: "MANAGER" },
+        headers: {
+          cookie: cookieHeader(cookiesB),
+          "x-csrf-token": csrfB,
+          "idempotency-key": "foreign-edit",
+        },
+        payload: { role: "MANAGER", version: 1, reason: "Temporary cover" },
       });
       expect(crossTenantPatch.statusCode).toBe(404);
     } finally {

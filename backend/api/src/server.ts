@@ -24,7 +24,13 @@ export async function buildServer(
     operations?: import("@reachout/db").OperationsStore;
     close(): Promise<void>;
   },
-  authOptions: { tokenSecret?: string; cookieSecure?: boolean } = {},
+  authOptions: {
+    invitationPolicy?: (
+      business: string,
+    ) => import("@reachout/application").InvitationPolicy;
+    tokenSecret?: string;
+    cookieSecure?: boolean;
+  } = {},
 ) {
   const app = Fastify({
     bodyLimit: 16_384,
@@ -102,12 +108,19 @@ export async function buildServer(
     "reachout-local-dev-auth-secret-change-in-prod-32chars";
 
   registerAuthRoutes(app, authRepo, {
+    operations: store.operations,
     tokenSecret,
     cookieSecure:
       authOptions.cookieSecure ?? process.env.COOKIE_SECURE === "true",
   });
 
-  registerEnquiries(app, authRepo, tokenSecret, store.operations);
+  registerEnquiries(
+    app,
+    authRepo,
+    tokenSecret,
+    store.operations,
+    authOptions.invitationPolicy,
+  );
   registerAssignedWork(app, authRepo, tokenSecret, store.work);
   registerEmployeeRoutes(app, {
     authRepo,

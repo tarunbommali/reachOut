@@ -1,7 +1,7 @@
 import { createPostgresTestAuth } from "../../helpers/postgres-test-db.js";
 import { readFileSync } from "node:fs";
 import { it, expect } from "vitest";
-import { buildServer } from "../../../apps/api/src/server.js";
+import { buildServer } from "../../../backend/api/src/server.js";
 
 it("matches the documented product inventory and excludes fixture handlers even under test", async () => {
   const app = await buildServer(await createPostgresTestAuth());
@@ -25,7 +25,7 @@ it("matches the documented product inventory and excludes fixture handlers even 
     const listed = [
       ...spec.matchAll(/^\| (\w+) \| `(\/v1\/[^\x60]+)` \|/gm),
     ].map(([, method, path]) => method + " " + path);
-    expect(listed).toHaveLength(42);
+    expect(listed).toHaveLength(47);
     expect(operations.sort()).toEqual(listed.sort());
     expect(app.printRoutes({ commonPrefix: false })).not.toMatch(
       /\/v1\/(demo|workspace)\b/,

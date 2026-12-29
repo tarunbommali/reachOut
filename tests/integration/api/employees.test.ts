@@ -1,9 +1,10 @@
-import { postgresEmployees } from "../../../packages/db/src/employees.js";
+import { fixtureMember } from "../../helpers/fixture-member.mjs";
+import { postgresEmployees } from "../../../backend/db/src/employees.js";
 import { expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { hashPassword } from "../../../apps/api/dist/auth/password.js";
+import { hashPassword } from "../../../backend/api/dist/auth/password.js";
 import { EmployeeRecord } from "@reachout/contracts";
-import { buildServer } from "../../../apps/api/dist/server.js";
+import { buildServer } from "../../../backend/api/dist/server.js";
 import { createPostgresTestAuth } from "../../helpers/postgres-test-db.js";
 
 it("persists employee revisions across server restarts and enforces business, role and revision boundaries", async () => {
@@ -60,17 +61,12 @@ it("persists employee revisions across server restarts and enforces business, ro
       expect(signup.statusCode).toBe(201);
       if (id === "owner")
         for (const member of ["meera", "rep", "qa"]) {
-          const created = await app.inject({
-            method: "POST",
-            url: "/v1/team/members",
-            headers: headersFor(signup),
-            payload: {
-              ...credentials(member),
-              name: member,
-              role: member === "meera" ? "MANAGER" : "STAFF",
-            },
-          });
-          expect(created.statusCode).toBe(201);
+          await fixtureMember(
+            pgAuth.pg,
+            signup.json().user.businessId,
+            { ...credentials(member), name: member },
+            member === "meera" ? "MANAGER" : "STAFF",
+          );
         }
     }
     await auth.seedPlatformAdmin({
@@ -159,7 +155,9 @@ it("persists employee revisions across server restarts and enforces business, ro
     const race = await Promise.all(
       ["A", "B"].map((name) => put(after, { ...changed.json(), name })),
     );
-    expect(race.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+    expect(
+      race.map((r: { statusCode: number }) => r.statusCode).sort(),
+    ).toEqual([200, 409]);
     await app.close();
     const pg = pgAuth.pg;
     const rows = await pg.query(

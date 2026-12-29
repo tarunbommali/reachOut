@@ -1,11 +1,12 @@
-import { postgresWork } from "../../packages/db/src/assigned-work.js";
+import { fixtureMember } from "../helpers/fixture-member.mjs";
+import { postgresWork } from "../../backend/db/src/assigned-work.js";
 import { randomUUID } from "node:crypto";
 import { it, expect } from "vitest";
-import { buildServer } from "../../apps/api/src/server.js";
+import { buildServer } from "../../backend/api/src/server.js";
 import { createPostgresTestAuth } from "../helpers/postgres-test-db.js";
 
 it("F13.4 protects every signed-in callback view, including retries and open sessions", async () => {
-  const { auth, close, pool } = await createPostgresTestAuth();
+  const { auth, close, pool, pg } = await createPostgresTestAuth();
   const app = await buildServer(
     { auth, work: postgresWork(pool), close },
     {
@@ -31,6 +32,7 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
     expect(result.statusCode, path).toBe(status);
     return result;
   }
+  let businessId: string;
   async function session(
     name: string,
     owner?: Headers,
@@ -41,7 +43,7 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
       password: randomUUID(),
     };
     const member = owner
-      ? await send(owner, "team/members", 201, "POST", { ...login, name, role })
+      ? await fixtureMember(pg, businessId, { ...login, name }, role!)
       : null;
     const response = owner
       ? await send({}, "auth/login", 200, "POST", login)
@@ -50,9 +52,11 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
           name,
           businessName: "Callback business",
         });
+    if (!owner && name === "Owner")
+      businessId = response.json().user.businessId;
     return {
       login,
-      id: member?.json().membershipId,
+      id: member?.membershipId,
       headers: {
         cookie: response.cookies.map((c) => c.name + "=" + c.value).join("; "),
         "x-csrf-token": response.json().csrfToken,
@@ -151,11 +155,15 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
     const prior = (await send(owner, task + "/history")).json();
     expect(prior).toHaveLength(3);
     await send(owner, "team/members/" + staff.id, 409, "PATCH", {
+      version: 5,
+      reason: "Staff departure",
       status: "deactivated",
     });
     expect((await send(staff.headers, task)).json().version).toBe(4);
     const successor = await session("Next Agent", owner, "STAFF");
     await send(owner, "team/members/" + staff.id, 200, "PATCH", {
+      version: 5,
+      reason: "Staff departure",
       successorId: successor.id,
       status: "deactivated",
     });
@@ -167,6 +175,8 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
       owner: "Next Agent",
     });
     await send(owner, "team/members/" + staff.id, 200, "PATCH", {
+      version: 6,
+      reason: "Temporary cover",
       status: "active",
     });
     await send(staff.headers, task, 403);
@@ -180,6 +190,8 @@ it("F13.4 protects every signed-in callback view, including retries and open ses
     }
     await denied(await fresh(staff.login));
     await send(owner, "team/members/" + manager.id, 200, "PATCH", {
+      version: 7,
+      reason: "Responsibilities changed",
       role: "STAFF",
     });
     await send(manager.headers, task, 403, "PATCH", transfer, key);

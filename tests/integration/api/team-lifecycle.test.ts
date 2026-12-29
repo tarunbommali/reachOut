@@ -3,7 +3,7 @@ import {
   api,
   getActiveSessionToken,
   setActiveSessionToken,
-} from "../../../apps/web/src/shared/api/client.js";
+} from "../../../frontend/src/shared/api/client.js";
 import { ACCESS_CHANGED } from "@reachout/contracts";
 import { service, type BusinessState } from "@reachout/domain";
 import { seeds, invitees, members } from "../../fixtures/businesses.js";
@@ -119,18 +119,26 @@ it("requires a valid session and CSRF proof and rejects a removed session after 
       reason: "Access concern",
     });
     expect((await resume(proof)).statusCode).toBe(403);
-    await team.change(owner, "invite-again", {
-      ...invitation,
-      memberId: "meera",
-      role: "manager",
-      version: 2,
+    const issued = await app.inject({
+      url: "/v1/team/invitations",
+      method: "POST",
+      headers: {
+        ...(await app.signIn("owner")),
+        "idempotency-key": "invite-again",
+      },
+      payload: { memberId: "meera", role: "manager", version: 2 },
     });
-    const recipient = (await team.identities("meera"))[0]!;
-    await team.accept(
-      recipient.member,
-      "accept-again",
-      recipient.invitation!.id,
-    );
+    expect(issued.statusCode).toBe(201);
+    const accepted = await app.inject({
+      url: "/v1/team/invitations/accept",
+      method: "POST",
+      headers: { "idempotency-key": "accept-again" },
+      payload: {
+        ...app.credentials("meera"),
+        invitationId: issued.json().invitationId,
+      },
+    });
+    expect(accepted.statusCode).toBe(200);
     await expect(
       team.change(owner, "stale-emergency", {
         type: "emergency",
