@@ -136,7 +136,7 @@ export function CallingMode({ employee: e, update }: EditorProps) {
       {e.mode === "Inbound" ? (
         <Card title="Number routing">
           <strong>
-            {e.number ? "Requested number: " + e.number : "No number requested"}
+            {e.cloudSim ? "Assigned cloud SIM: " + e.cloudSim : e.number ? "Requested number: " + e.number : "No cloud SIM assigned"}
           </strong>
           <p>
             Incoming calls require an approved number and an active route. No
@@ -551,22 +551,20 @@ export function Settings({
         </small>
       </Card>
       <div className="emp-stack">
-        <Card title="Assigned phone number">
-          <strong>No verified number</strong>
-          <p>
-            Operations must approve and assign the business line. Adding a
-            number here only updates the draft.
-          </p>
-          <label className="ui-field">
-            Requested number
-            <input
-              type="tel"
-              placeholder="+91"
-              value={e.number}
-              maxLength={20}
-              onChange={(ev) => update({ number: ev.target.value })}
-            />
-          </label>
+        <Card title="Cloud SIM assignment">
+          <p>Assign a business-owned number to this employee. Live routing requires provider verification.</p>
+          <form key={e.id + (e.cloudSim ?? "")} onSubmit={(event) => {
+            event.preventDefault();
+            const number = String(new FormData(event.currentTarget).get("sim") ?? "").trim();
+            update({ cloudSim: number || undefined, number: "" });
+          }}>
+            <label className="ui-field">Cloud number with country code
+              <input name="sim" type="tel" placeholder="+919876543210" defaultValue={e.cloudSim ?? e.number}
+                pattern="[+][1-9][0-9]{6,14}" title="Use + followed by the country code and number, without spaces." />
+            </label>
+            <button type="submit">Save assignment</button>
+          </form>
+          {e.cloudSim && <small>Assigned to {e.name}: {e.cloudSim}. Clear the field and save to release it.</small>}
         </Card>
         <Card title="Archive employee">
           <p>

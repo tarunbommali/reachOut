@@ -354,6 +354,12 @@ export const api = {
     EmployeeRecord.parse(
       await request(`employees/${encodeURIComponent(draft.id)}`, draft, "PUT"),
     ),
+  staffTest: async (id: string, revision: number, confirmation?: string) =>
+    (await request(
+      `employees/${encodeURIComponent(id)}/staff-test`,
+      { revision, confirmation },
+      "POST",
+    )) as { confirmation?: string; attemptId?: string },
   chatWithEmployee: async (id: string, input: EmployeeChatInput) =>
     EmployeeChatResponse.parse(
       await request(`employees/${encodeURIComponent(id)}/chat`, input, "POST"),

@@ -4,3 +4,4 @@ export const dispatchGate = Object.freeze({
   canClaimCalls: false,
   provider: null,
 } as const);
+export { verifyStaffSim, callStaff } from "./staff-call.js";

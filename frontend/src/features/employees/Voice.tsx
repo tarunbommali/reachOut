@@ -5,6 +5,8 @@ import { Card, Choice, Switch } from "./Controls";
 import { languages, toggleItem, type EditorProps } from "./employee";
 
 import { voices, presets } from "@reachout/contracts";
+import { SpeechPreview } from "./SpeechPreview";
+
 function Ambient({ employee: e, update }: EditorProps) {
   const audio = useRef<HTMLAudioElement>(null);
   const [files, setFiles] = useState<Record<string, File>>({});
@@ -118,6 +120,7 @@ export function Voice(props: EditorProps & { pricing: () => void }) {
   );
   return (
     <div className="emp-stack">
+      <SpeechPreview key={e.id + e.language} {...props} />
       <div className="emp-fields">
         <Card title="Languages">
           <Switch

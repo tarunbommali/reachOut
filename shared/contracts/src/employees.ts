@@ -197,6 +197,8 @@ export const EmployeeRecord = z
     ]),
     fallbackNumber: text(20),
     number: text(20),
+    cloudSim: z.string().regex(/^\+[1-9]\d{6,14}$/).optional(),
+    previewVoice: text(500).optional(),
     connectors: z.array(ConnectorConfig).max(5).default([]),
   })
   .refine(

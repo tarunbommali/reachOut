@@ -1,3 +1,5 @@
+import { api } from "../../shared/api/client";
+import { useSession } from "../../app/session-context";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import {
@@ -58,10 +60,10 @@ function Overview({ employee: e, show }: { employee: Employee; show: Show }) {
       label: "Edit script",
     },
     {
-      title: "Assign a verified phone number",
-      done: false,
+      title: "Assign a cloud SIM",
+      done: Boolean(e.cloudSim),
       link: "settings",
-      label: "Get a number",
+      label: e.cloudSim ? "Manage assignment" : "Assign number",
     },
     {
       title: step,
@@ -156,7 +158,7 @@ function Overview({ employee: e, show }: { employee: Employee; show: Show }) {
             </ButtonLink>
             <ButtonLink to={employeePath(e.id, "settings")}>
               <Hash size={16} />
-              Get a number
+              Manage cloud SIM
             </ButtonLink>
           </div>
         </Card>
@@ -168,7 +170,7 @@ function Overview({ employee: e, show }: { employee: Employee; show: Show }) {
             <ModeIcon size={20} />
             <div>
               <strong>{job}</strong>
-              <small>{setup} · No verified number</small>
+              <small>{setup} · {e.cloudSim || "No SIM assigned"}</small>
             </div>
             <ArrowRight size={16} />
           </Link>
@@ -216,6 +218,36 @@ function Rehearsal({ employee }: { employee: Employee }) {
   );
 }
 
+function StaffTest({employee}: {employee: Employee}) {
+  const {user} = useSession();
+  const [confirmation, setConfirmation] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    setMessage("");
+    setConfirmation("");
+    try {
+      const result = await api.staffTest(employee.id, employee.revision, confirmation || undefined);
+      if (result.confirmation) {
+        setConfirmation(result.confirmation);
+        setMessage("Plivo verified this business line. Ready to call the configured staff phone.");
+      } else setMessage("Staff call submitted. Sarvam attempt: " + result.attemptId);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Staff test unavailable.");
+    } finally { setBusy(false); }
+  }
+  return <>
+    <p>{user.businessName} · {employee.name} · Revision {employee.revision}</p>
+    <p>{employee.cloudSim || "Assign a cloud SIM in Settings."}</p>
+    <p>The test sends the saved script and training to Sarvam. Only the configured staff phone can receive the call.</p>
+    <Button variant="primary" disabled={busy || !employee.cloudSim} onClick={() => void run()}>
+      {busy ? "Working…" : confirmation ? "Call staff phone" : "Verify cloud SIM"}
+    </Button>
+    <p role="status">{message}</p>
+  </>;
+}
+
 function EmployeeDialog({
   id,
   close,
@@ -250,10 +282,7 @@ function EmployeeDialog({
       )}
       {id === "test" && (
         <>
-          <p>
-            Calling is unavailable. Connect an approved phone route and verify a
-            staff number before running a test. No credits will be used.
-          </p>
+          <StaffTest key={e.id + ":" + e.revision} employee={e} />
           <Button variant="primary" onClick={() => show("rehearse")}>
             Rehearse the script
           </Button>

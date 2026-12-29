@@ -172,6 +172,13 @@ function repository(transaction: Transaction): EmployeeStore {
           ...draft,
           revision: (prior?.revision ?? 0) + 1,
         });
+        if (next.cloudSim && !next.archived) {
+          const [assigned] = await q(
+            readCurrent + " AND e.employee_id<>$2 AND e.status<>'ARCHIVED' AND r.configuration->>'cloudSim'=$3 LIMIT 1",
+            [access.businessId, next.id, next.cloudSim],
+          );
+          if (assigned) throw new Reject(409, "This cloud SIM is assigned to another employee.");
+        }
         await write(q, access.businessId, access.actorId, next);
         return next;
       }),

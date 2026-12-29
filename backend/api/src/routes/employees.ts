@@ -1,3 +1,5 @@
+import { callStaff, verifyStaffSim } from "@reachout/providers";
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -62,6 +64,34 @@ export function registerEmployeeRoutes(
       realUserId: user.id,
     };
   }
+
+  const confirmations = new Map<string, {token: string; expires: number; revision: number; number: string}>();
+  typedApp.post("/v1/employees/:id/staff-test", {
+    schema: {
+      params: z.strictObject({id: EmployeeId}),
+      body: z.strictObject({revision: z.int().positive(), confirmation: z.uuid().optional()}),
+      response: {200: z.strictObject({confirmation: z.string().optional(), attemptId: z.string().optional()})},
+    },
+  }, async (req) => {
+    const {store, access} = await resolveEmployeeAccess(req, "employees:write", true);
+    const employee = (await store.list(access)).find(e => e.id === req.params.id && !e.archived);
+    if (!employee?.cloudSim) throw new Reject(422, "Select an active employee with a saved cloud SIM.");
+    if (employee.revision !== req.body.revision) throw new Reject(409, "Reload the saved employee before testing.");
+    const key = JSON.stringify([access.businessId, access.actorId, employee.id]);
+    for (const [id, entry] of confirmations) if (entry.expires <= Date.now()) confirmations.delete(id);
+    if (req.body.confirmation) {
+      const entry = confirmations.get(key);
+      if (!entry || entry.token !== req.body.confirmation || entry.revision !== employee.revision || entry.number !== employee.cloudSim)
+        throw new Reject(409, "Verify the current employee number again.");
+      confirmations.delete(key);
+      await verifyStaffSim(access.businessId, employee.cloudSim);
+      return {attemptId: await callStaff(employee.cloudSim, employee)};
+    }
+    await verifyStaffSim(access.businessId, employee.cloudSim);
+    const token = randomUUID();
+    confirmations.set(key, {token, expires: Date.now() + 120000, revision: employee.revision, number: employee.cloudSim});
+    return {confirmation: token};
+  });
 
   typedApp.get(
     "/v1/employees",
@@ -168,7 +198,7 @@ export function registerEmployeeRoutes(
       }
 
       const queryTokens = lower
-        .split(/[^a-z0-9\u0900-\u097f\u0c00-\u0c7f]+/u)
+        .split(/[^\p{L}\p{M}\p{N}]+/u)
         .filter((t) => t.length >= 2);
 
       const scoredKnowledge = employee.knowledge
