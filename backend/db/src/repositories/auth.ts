@@ -1,9 +1,9 @@
+import { invitationStore } from "../invitations.js";
 import { updateMembership } from "../operations.js";
 import { readSessionUser } from "../session.js";
 import { randomUUID } from "node:crypto";
 import {
   permissionsForRole,
-  type AssignableStaffRole,
   type AuthUser,
   type StaffMemberView,
 } from "@reachout/contracts";
@@ -40,23 +40,10 @@ export interface CreateOwnerParams {
   passwordHash: string;
 }
 
-export interface CreateStaffParams {
-  businessId: string;
-  actorUserId: string;
-  email: string;
-  name: string;
-  passwordHash: string;
-  role: AssignableStaffRole;
-}
-
-export interface UpdateStaffParams {
-  successorId?: string;
-  businessId: string;
-  actorUserId: string;
-  membershipId: string;
-  role?: AssignableStaffRole;
-  status?: "active" | "deactivated";
-}
+type MembershipArgs =
+  Parameters<typeof updateMembership> extends [unknown, ...infer Rest]
+    ? Rest
+    : never;
 
 export interface AuditParams {
   businessId: string | null;
@@ -69,6 +56,7 @@ export interface AuditParams {
 
 export interface AuthRepo {
   createOwnerWithBusiness(params: CreateOwnerParams): Promise<AuthUser>;
+  loginBusinesses(userId: string): Promise<{id: string; name: string}[]>;
   findUserByEmail(email: string): Promise<StoredUserRow | null>;
   getUserContext(
     userId: string,
@@ -96,8 +84,10 @@ export interface AuthRepo {
   revokeSessionByRefreshHash(refreshTokenHash: string): Promise<void>;
   revokeSessionFamily(familyId: string): Promise<void>;
   listBusinessMembers(businessId: string): Promise<StaffMemberView[]>;
-  createStaffMember(params: CreateStaffParams): Promise<StaffMemberView>;
-  updateBusinessMember(params: UpdateStaffParams): Promise<StaffMemberView>;
+  invitations: ReturnType<typeof invitationStore>;
+  updateBusinessMember(
+    ...args: MembershipArgs
+  ): ReturnType<typeof updateMembership>;
   seedPlatformAdmin(params: {
     email: string;
     name?: string;
@@ -205,6 +195,13 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
       );
     },
 
+    loginBusinesses(userId) {
+      return pool.use(false, db => db.selectFrom("memberships as m")
+        .innerJoin("businesses as b", "b.id", "m.business_id")
+        .select(["b.id", "b.name"]).where("m.user_id", "=", userId)
+        .where("m.status", "=", "active").where("b.status", "=", "active")
+        .orderBy("b.name").execute());
+    },
     async findUserByEmail(email) {
       return pool.use(false, async (db) => {
         const row = await db
@@ -419,129 +416,10 @@ export function postgresAuth(pool: AuthPool): AuthRepo {
       });
     },
 
-    async createStaffMember(params) {
+    invitations: invitationStore(pool),
+    async updateBusinessMember(...args) {
       return pool.use(false, (db) =>
-        db.transaction().execute(async (tx) => {
-          let user = await tx
-            .selectFrom("users")
-            .select(["id", "name", "email"])
-            .where("email", "=", params.email)
-            .executeTakeFirst();
-
-          if (!user) {
-            const userId = `usr_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-            await tx
-              .insertInto("users")
-              .values({
-                id: userId,
-                email: params.email,
-                name: params.name,
-                password_hash: params.passwordHash,
-                is_platform_admin: false,
-              })
-              .execute();
-            user = { id: userId, name: params.name, email: params.email };
-          }
-
-          const existingMembership = await tx
-            .selectFrom("memberships")
-            .select("id")
-            .where("business_id", "=", params.businessId)
-            .where("user_id", "=", user.id)
-            .executeTakeFirst();
-          if (existingMembership) {
-            throw new Reject(
-              409,
-              "This user already belongs to your business.",
-            );
-          }
-
-          const membershipId = `mem_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
-          const now = new Date();
-          await tx
-            .insertInto("memberships")
-            .values({
-              id: membershipId,
-              business_id: params.businessId,
-              user_id: user.id,
-              role: params.role,
-            })
-            .execute();
-
-          await tx
-            .insertInto("auth_audit_logs")
-            .values({
-              id: `aud_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
-              business_id: params.businessId,
-              actor_user_id: params.actorUserId,
-              action: "team.member_added",
-              target_type: "membership",
-              target_id: membershipId,
-              metadata_json: { role: params.role },
-            })
-            .execute();
-
-          return {
-            membershipId,
-            userId: user.id,
-            name: user.name,
-            email: user.email,
-            role: params.role,
-            status: "active",
-            createdAt: now.toISOString(),
-          };
-        }),
-      );
-    },
-
-    async updateBusinessMember(params) {
-      return pool.use(false, (db) =>
-        db.transaction().execute(async (tx) => {
-          await updateMembership(tx, params);
-          const current = await tx
-            .selectFrom("memberships")
-            .innerJoin("users", "users.id", "memberships.user_id")
-            .select([
-              "memberships.id",
-              "memberships.user_id",
-              "memberships.role",
-              "memberships.status",
-              "memberships.created_at",
-              "users.name",
-              "users.email",
-            ])
-            .where("memberships.business_id", "=", params.businessId)
-            .where("memberships.id", "=", params.membershipId)
-            .executeTakeFirst();
-
-          if (!current) {
-            throw new Reject(404, "Team member not found.");
-          }
-          const nextRole = current.role,
-            nextStatus = current.status;
-          await tx
-            .insertInto("auth_audit_logs")
-            .values({
-              id: `aud_${randomUUID().replaceAll("-", "").slice(0, 16)}`,
-              business_id: params.businessId,
-              actor_user_id: params.actorUserId,
-              action: "team.member_updated",
-              target_type: "membership",
-              target_id: params.membershipId,
-              metadata_json: { role: nextRole, status: nextStatus },
-            })
-            .execute();
-
-          return {
-            membershipId: current.id,
-            userId: current.user_id,
-            name: current.name,
-            email: current.email,
-            role: nextRole,
-            status: nextStatus,
-            createdAt: new Date(current.created_at).toISOString(),
-          };
-        }),
+        db.transaction().execute((tx) => updateMembership(tx, ...args)),
       );
     },
 

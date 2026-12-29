@@ -42,15 +42,60 @@ export async function applySchema(tx: SchemaSession) {
 }
 
 export async function initializePostgres(client: Pick<pg.Client, "query">) {
+  return schemaTransaction(client, false);
+}
+
+const baseline =
+  "b0fb7c4c482e1cf06b64c17ba36596ea9176241d9100890fe6730ad8d8fb0723";
+
+export async function upgradeTeamStorage(client: Pick<pg.Client, "query">) {
+  return schemaTransaction(client, true);
+}
+
+async function schemaTransaction(
+  client: Pick<pg.Client, "query">,
+  upgrade: boolean,
+) {
   await client.query("BEGIN");
   try {
     await client.query("SET LOCAL lock_timeout = '5s'");
     await client.query("SET LOCAL statement_timeout = '30s'");
     await client.query("SELECT pg_advisory_xact_lock(812371)");
-    await applySchema({
-      exec: (sql) => client.query(sql),
-      query: (sql, params) => client.query(sql, params),
-    });
+    if (upgrade) {
+      const { sql, checksum } = await readSchema();
+      const start = sql.indexOf("-- WP03.2: retained upgrade starts here");
+      if (
+        // Do not silently include future schema changes in this upgrade.
+        checksum !==
+          "4513e016c6ce4c633b0aa63dba628a6e883e3a11d47293e83a2464d368d43d49" ||
+        start < 0 ||
+        createHash("sha256").update(sql.slice(0, start)).digest("hex") !==
+          baseline
+      )
+        throw new Error(schemaChanged);
+      await client.query(
+        "LOCK TABLE operations_instance, businesses, users, memberships, business_operations, business_receipts, task_assignment_events IN ACCESS EXCLUSIVE MODE",
+      );
+      const { rows } = await client.query(
+        "SELECT schema_checksum FROM operations_instance",
+      );
+      if (
+        rows.length !== 1 ||
+        ![baseline, checksum].includes(rows[0].schema_checksum)
+      )
+        throw new Error(schemaChanged);
+      if (rows[0].schema_checksum === baseline) {
+        await client.query(sql.slice(start));
+        await client.query(
+          "UPDATE operations_instance SET schema_checksum=$1",
+          [checksum],
+        );
+      }
+    } else
+      await applySchema({
+        exec: (sql) => client.query(sql),
+        query: (sql, params) => client.query(sql, params),
+      });
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

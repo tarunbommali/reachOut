@@ -1,3 +1,4 @@
+export { dockerSettings } from "./docker.js";
 import { operations } from "./operations.js";
 import { isAbsolute } from "node:path";
 export type { OperationsStore } from "./operations.js";
@@ -7,7 +8,12 @@ import { sql } from "kysely";
 import { postgresAuth } from "./repositories/auth.js";
 export { postgresAuth, type AuthRepo } from "./repositories/auth.js";
 import { readSchema, schemaChanged } from "./setup.js";
-export { applySchema, initializePostgres, readSchema } from "./setup.js";
+export {
+  applySchema,
+  initializePostgres,
+  readSchema,
+  upgradeTeamStorage,
+} from "./setup.js";
 import { processPool, type Settings } from "./pool.js";
 export { LockOrder, retryLocal } from "./locks.js";
 export { budget } from "./pool.js";
@@ -19,9 +25,7 @@ async function checkSchema(pool: ReturnType<typeof processPool>) {
       SELECT to_regclass('operations_instance') IS NOT NULL AS present
     `.execute(db);
     if (!instance.rows[0]?.present)
-      throw new Error(
-        "Initialize packages/db/schema.sql with npm run db:init.",
-      );
+      throw new Error("Initialize backend/db/schema.sql with npm run db:init.");
     const result = await sql<{ instance_id: string; schema_checksum?: string }>`
       SELECT * FROM operations_instance
     `.execute(db);

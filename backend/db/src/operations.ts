@@ -1,3 +1,8 @@
+import type {
+  MembershipResult,
+  RunMembershipTransaction,
+} from "@reachout/application";
+import type { StaffMemberView } from "@reachout/contracts";
 import { readSessionUser } from "./session.js";
 import { acquire } from "./locks.js";
 import { sql, type Transaction } from "kysely";
@@ -6,7 +11,6 @@ import { resolve } from "node:path";
 import {
   Reject,
   service,
-  transitionMember,
   type Member,
   type BusinessState,
   type Person,
@@ -45,7 +49,7 @@ type Operations = {
   reserved: string | null;
   offer: string | null;
   city: string | null;
-  invitations: TeamState["invitations"];
+
   changes: TeamState["history"];
   imports: BusinessState["imports"];
   audit: string[];
@@ -65,7 +69,7 @@ async function load(tx: Tx, b: string, write = false, includeTasks = false) {
       { table: "access", business: b, id: b, exclusive: true },
     ]);
   const info = (
-    await sql<Operations>`select o.booking_date::text,o.version,b.name,b.timezone,w.credit_balance_paise as balance,w.reserved_paise as reserved,o.offer,o.city,o.invitations,o.changes,o.imports,o.audit,o.stops
+    await sql<Operations>`select o.booking_date::text,o.version,b.name,b.timezone,w.credit_balance_paise as balance,w.reserved_paise as reserved,o.offer,o.city,o.changes,o.imports,o.audit,o.stops
  from businesses b left join business_operations o on o.business_id=b.id left join wallets w on w.business_id=b.id
  where b.id=${b} and b.status='active'`.execute(tx)
   ).rows[0];
@@ -143,7 +147,7 @@ async function load(tx: Tx, b: string, write = false, includeTasks = false) {
         generation: m.generation!,
         changedAtVersion: people[i]!.changed_version ?? undefined,
       })),
-      invitations: info.invitations ?? [],
+      invitations: [],
       history: info.changes ?? [],
     },
   };
@@ -201,9 +205,9 @@ async function publishChanges(
 ) {
   const t = state.team!;
   const json = (value: unknown) => sql`${JSON.stringify(value)}::jsonb`;
-  await sql`insert into business_operations(business_id,version,offer,city,invitations,changes,imports,audit,stops)
- values(${b},${state.version},${state.company.offer},${state.company.city},${json(t.invitations)},${json(t.history)},${json(state.imports)},${json(state.audit)},${json(state.stops)})
- on conflict(business_id) do update set version=excluded.version,invitations=excluded.invitations,changes=excluded.changes,imports=excluded.imports,audit=excluded.audit,stops=excluded.stops`.execute(
+  await sql`insert into business_operations(business_id,version,offer,city,changes,imports,audit,stops)
+ values(${b},${state.version},${state.company.offer},${state.company.city},${json(t.history)},${json(state.imports)},${json(state.audit)},${json(state.stops)})
+ on conflict(business_id) do update set version=excluded.version,changes=excluded.changes,imports=excluded.imports,audit=excluded.audit,stops=excluded.stops`.execute(
     tx,
   );
   for (const m of t.members) {
@@ -280,67 +284,150 @@ async function publishChanges(
     }
   }
 }
-// The member editor uses the same business lock, successor validation,
-// session invalidation and event persistence as the team access commands.
+// Both HTTP projections share the same locked snapshot and durable receipt.
 export async function updateMembership(
   tx: Tx,
-  params: {
-    businessId: string;
-    actorUserId: string;
-    membershipId: string;
-    role?: "MANAGER" | "STAFF";
-    status?: "active" | "deactivated";
-    successorId?: string;
-  },
+  session: { sub: string; businessId: string | null; familyId: string },
+  target: string,
+  execute: (
+    actor: Member,
+    run: RunMembershipTransaction,
+  ) => Promise<MembershipResult>,
 ) {
-  const { businessId: b, membershipId: memberId } = params;
+  const b = session.businessId;
+  if (!b || !session.familyId) throw new Reject(403, ACCESS_CHANGED);
   const { state, members, people } = await load(tx, b, true, true);
-  const actor =
-    members[people.findIndex((p) => p.user_id === params.actorUserId)];
-  const target = members.find((p) => p.id === memberId);
-  if (!actor?.active || actor.role !== "owner")
+  const activeBusiness = await tx
+    .selectFrom("businesses")
+    .select("id")
+    .where("id", "=", b)
+    .where("status", "=", "active")
+    .forShare()
+    .executeTakeFirst();
+  if (!activeBusiness) throw new Reject(403, ACCESS_CHANGED);
+  const actor = members[people.findIndex((p) => p.user_id === session.sub)];
+  const live =
+    await sql`SELECT id FROM auth_sessions WHERE user_id=${session.sub}
+    AND active_business_id=${b} AND family_id=${session.familyId} AND revoked_at IS NULL
+    AND expires_at>clock_timestamp() FOR SHARE`.execute(tx);
+  if (!live.rows.length || !actor || actor.role !== "owner" || !actor.active)
     throw new Reject(403, ACCESS_CHANGED);
-  if (!target) throw new Reject(404, "Team member not found.");
-  if (target.role === "owner")
-    throw new Reject(403, "Owner role cannot be modified here.");
-  const active = params.status ? params.status === "active" : target.active;
-  const role = params.role
-    ? params.role === "MANAGER"
-      ? "manager"
-      : "representative"
-    : target.role;
-  if (target.active === active && role === target.role) return;
-  if ((!active || !target.active) && role !== target.role)
-    throw new Reject(
-      409,
-      "Change roles separately while the member is active.",
-    );
-  const before = structuredClone(state);
-  const base = {
-    memberId,
-    version: state.version,
-    successorId: params.successorId,
+  if (!state.team || !state.callbacks)
+    throw new Reject(503, "Team unavailable.");
+  const snapshot = { ...state, team: state.team, callbacks: state.callbacks };
+  type Projection = Pick<StaffMemberView, "role" | "status" | "reviewOnly">;
+  let projection: Projection | undefined;
+  const digest = (value: string) =>
+    createHash("sha256").update(value).digest("hex");
+  const result = await execute(actor, async (business, id, work) => {
+    if (business !== b || actor.id !== id)
+      throw new Reject(403, ACCESS_CHANGED);
+    return work({
+      state: snapshot,
+      directory: members,
+      async requireReason(label) {
+        const reason = await sql<{
+          id: string;
+        }>`SELECT id FROM staff_reasons WHERE business_id=${b}
+          AND category='access' AND label=${label} AND retired_at IS NULL FOR SHARE`.execute(
+          tx,
+        );
+        if (!reason.rows[0])
+          throw new Reject(409, "Review the current access reasons.");
+        return reason.rows[0].id;
+      },
+      async previous(key, fingerprint) {
+        const prior = (
+          await sql<{
+            fingerprint: string;
+            receipt: MembershipResult & { projection: Projection };
+          }>`
+          SELECT fingerprint,receipt FROM business_receipts WHERE business_id=${b}
+          AND actor_id=${id} AND request_key=${key}`.execute(tx)
+        ).rows[0];
+        if (!prior) return;
+        projection = prior.receipt.projection;
+        const { version, message, changed } = prior.receipt;
+        return {
+          matches: prior.fingerprint === digest(fingerprint),
+          result: { version, message, changed },
+        };
+      },
+      async publish(next, reasonId) {
+        for (const a of next.attempts ?? [])
+          if (a.phase === "authorized") a.phase = "cancelled";
+        if (next.team.history[0]?.action === "reactivate") {
+          const pending =
+            await sql`SELECT 1 FROM invitations WHERE business_id=${b} AND member_id=${target} AND status='pending' AND expires_at>clock_timestamp()`.execute(
+              tx,
+            );
+          if (pending.rows.length)
+            throw new Reject(
+              409,
+              "Resolve the pending invitation before restoring access.",
+            );
+        }
+        publishable(next);
+        await publishChanges(tx, b, id, next, state);
+        const event = next.team.history[0]!;
+        await tx
+          .insertInto("auth_audit_logs")
+          .values({
+            id: "aud_" + randomUUID(),
+            business_id: b,
+            actor_user_id: session.sub,
+            action: "team.member_updated",
+            target_type: "membership",
+            target_id: target,
+            metadata_json: {
+              operation: event.action,
+              reasonId,
+              reason: event.reason,
+              from: event.from,
+              to: event.to,
+              version: next.version,
+            },
+          })
+          .execute();
+      },
+      async remember(key, fingerprint, receipt) {
+        const member = await tx
+          .selectFrom("memberships")
+          .select(["role", "status", "review_only"])
+          .where("business_id", "=", b)
+          .where("id", "=", target)
+          .executeTakeFirstOrThrow();
+        projection = {
+          role: member.role,
+          status: member.status,
+          reviewOnly: member.review_only,
+        };
+        await sql`INSERT INTO business_receipts(business_id,actor_id,request_key,fingerprint,receipt)
+          VALUES(${b},${id},${key},${digest(fingerprint)},${JSON.stringify({ ...receipt, projection })}::jsonb)`.execute(
+          tx,
+        );
+      },
+    });
+  });
+  if (!projection) throw new Reject(409, "Membership receipt unavailable.");
+  const user = await tx
+    .selectFrom("memberships as m")
+    .innerJoin("users as u", "u.id", "m.user_id")
+    .select(["m.created_at", "u.id", "u.email", "u.name"])
+    .where("m.business_id", "=", b)
+    .where("m.id", "=", target)
+    .executeTakeFirstOrThrow();
+  return {
+    result,
+    member: {
+      membershipId: target,
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.created_at.toISOString(),
+      ...projection,
+    },
   };
-  if (!active)
-    transitionMember(state, actor, members, {
-      ...base,
-      type: "remove",
-      reason: "Staff departure",
-    });
-  else if (!target.active)
-    transitionMember(state, actor, members, {
-      type: "reactivate",
-      memberId,
-      reason: "Access restored",
-    });
-  else
-    transitionMember(state, actor, members, {
-      ...base,
-      type: "changeRole",
-      role: params.role === "MANAGER" ? "manager" : "representative",
-      reason: "Responsibilities changed",
-    });
-  await publishChanges(tx, b, actor.id, state, before);
 }
 async function publish(
   tx: Tx,
@@ -387,6 +474,8 @@ export function operations(
     previous: (c) => transact((tx) => previous(tx, c), true),
     commit: (c, authorize, update) =>
       transact(async (tx) => {
+        if (["invite", "withdraw", "accept"].includes(c.action.type))
+          throw new Reject(422, "Use the invitation workflow.");
         const { state } = await load(
           tx,
           c.businessId,
@@ -507,48 +596,6 @@ export function operations(
     };
     return { actor, domain, reviews };
   }
-  async function invitation(
-    userId: string,
-    key?: string,
-    invitationId?: string,
-  ) {
-    // Recover only the original acceptance while its access grant is still current.
-    if (key && invitationId) {
-      const saved = await transact((tx) =>
-        sql<{ receipt: Receipt }>`
-        SELECT r.receipt FROM memberships m
-        JOIN business_operations o ON o.business_id=m.business_id
-        JOIN business_receipts r ON r.business_id=m.business_id AND r.actor_id=m.id
-        JOIN businesses b ON b.id=m.business_id AND b.status='active'
-        WHERE m.user_id=${userId} AND m.status='active'
-          AND r.request_key=${key} AND m.changed_version=(r.receipt->>'version')::int
-          AND EXISTS (SELECT 1 FROM jsonb_array_elements(o.invitations) i
-            WHERE i->>'memberId'=m.id AND i->>'id'=${invitationId} AND i->>'status'='accepted'
-            AND i->>'acceptedKey'=${createHash("sha256").update(key).digest("hex")})
-      `.execute(tx),
-      );
-      if (saved.rows[0]) return saved.rows[0].receipt;
-    }
-    const pending = await transact((tx) =>
-      sql<{
-        business_id: string;
-        id: string;
-      }>`select m.business_id,m.id from memberships m
-   join business_operations o on o.business_id=m.business_id where m.user_id=${userId} and m.status='deactivated' and
-   exists(select 1 from jsonb_array_elements(o.invitations) i where i->>'memberId'=m.id and i->>'status'='pending'
-   and (i->>'expiresAt')::timestamptz>now())`.execute(tx),
-    );
-    for (const row of pending.rows) {
-      const { members } = await snapshotRead((tx) => load(tx, row.business_id));
-      const { team } = service(storage, [], members);
-      const recipient = (await team.identities(row.id))[0];
-      if (!recipient?.invitation) continue;
-      if (!key) return recipient.invitation;
-      if (invitationId === recipient.invitation.id)
-        return team.accept(recipient.member, key, invitationId);
-    }
-    throw new Reject(403, "No active invitation.");
-  }
   async function reschedule(
     user: AuthUser,
     id: string,
@@ -601,9 +648,12 @@ export function operations(
     });
   }
   return {
+    async rememberAccess(business: string) {
+      ledger.remember(await raw.read(business, true));
+    },
     using,
     pipeline,
-    invitation,
+
     reschedule,
     storage,
     recovery: storage.recovery,

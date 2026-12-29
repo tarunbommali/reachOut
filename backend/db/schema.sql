@@ -353,3 +353,196 @@ CREATE TABLE operations_instance (
   instance_id uuid NOT NULL DEFAULT gen_random_uuid(),
   schema_checksum text NOT NULL CHECK (length(schema_checksum) = 64)
 );
+-- WP03.2: retained upgrade starts here
+ALTER TABLE memberships
+  ADD COLUMN manage_transfer_reasons boolean NOT NULL DEFAULT false,
+  ADD UNIQUE (business_id,id,user_id),
+  ADD CHECK (NOT manage_transfer_reasons OR (role='MANAGER' AND status='active'));
+
+CREATE FUNCTION clear_transfer_delegation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.role <> 'MANAGER' OR NEW.status <> 'active' THEN
+    NEW.manage_transfer_reasons := false;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER clear_delegation BEFORE UPDATE OF role,status ON memberships
+  FOR EACH ROW EXECUTE FUNCTION clear_transfer_delegation();
+
+CREATE TABLE staff_reasons (
+  business_id text NOT NULL REFERENCES businesses ON DELETE CASCADE,
+  id text NOT NULL CHECK (btrim(id)<>''),
+  category text NOT NULL CHECK (category IN ('access','transfer')),
+  label text NOT NULL CHECK (label=btrim(label) AND length(label) BETWEEN 1 AND 100),
+  system_code text CHECK (system_code IS NULL OR (system_code='staff_coverage' AND category='transfer'
+    AND id='staff_coverage' AND label='Staff coverage' AND retired_at IS NULL)),
+  author_id text,
+  version integer NOT NULL DEFAULT 1 CHECK (version>0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  retired_at timestamptz,
+  PRIMARY KEY (business_id,id),
+  UNIQUE (business_id,system_code),
+  FOREIGN KEY (business_id,author_id) REFERENCES memberships(business_id,id),
+  CHECK ((lower(label)='staff coverage' OR id='staff_coverage') = (system_code IS NOT NULL)),
+  CHECK (updated_at>=created_at AND retired_at>=created_at)
+);
+CREATE UNIQUE INDEX current_staff_label ON staff_reasons(business_id,category,lower(label))
+  WHERE retired_at IS NULL;
+
+CREATE FUNCTION seed_staff_reasons(b text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO staff_reasons(business_id,id,category,label,system_code) VALUES
+    (b,'departure','access','Staff departure',NULL),
+    (b,'responsibilities','access','Responsibilities changed',NULL),
+    (b,'concern','access','Access concern',NULL),
+    (b,'temporary','access','Temporary cover',NULL),
+    (b,'shift','transfer','Shift change',NULL),
+    (b,'language','transfer','Language support',NULL),
+    (b,'specialist','transfer','Specialist review',NULL),
+    (b,'workload','transfer','Workload balance',NULL),
+    (b,'staff_coverage','transfer','Staff coverage','staff_coverage')
+$$;
+SELECT seed_staff_reasons(id) FROM businesses;
+CREATE FUNCTION seed_business_reasons() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM seed_staff_reasons(NEW.id);
+  RETURN NEW;
+END $$;
+CREATE TRIGGER seed_reasons AFTER INSERT ON businesses
+  FOR EACH ROW EXECUTE FUNCTION seed_business_reasons();
+
+CREATE FUNCTION protect_staff_reason() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.system_code IS NOT NULL AND EXISTS (SELECT FROM businesses WHERE id=OLD.business_id) THEN
+    RAISE EXCEPTION 'Protected staff reason';
+  END IF;
+  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+  IF (OLD.business_id,OLD.id,OLD.category) IS DISTINCT FROM (NEW.business_id,NEW.id,NEW.category) THEN
+    RAISE EXCEPTION 'Immutable reason identity';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER protect_reason BEFORE UPDATE OR DELETE ON staff_reasons
+  FOR EACH ROW EXECUTE FUNCTION protect_staff_reason();
+
+-- Keep every historical label. Only new events must resolve to a current choice.
+ALTER TABLE task_assignment_events
+  DROP CONSTRAINT task_assignment_events_reason_check,
+  DROP CONSTRAINT task_assignment_events_check,
+  ADD COLUMN reason_id text,
+  ADD FOREIGN KEY (business_id,reason_id) REFERENCES staff_reasons(business_id,id),
+  ADD CHECK ((version=1 AND to_id IS NOT NULL AND from_id IS NULL AND from_name IS NULL
+              AND reason IS NULL AND reason_id IS NULL)
+    OR (version>1 AND from_name IS NOT NULL AND from_id IS DISTINCT FROM to_id AND reason IS NOT NULL
+        AND (reason_id IS NOT DISTINCT FROM 'staff_coverage' OR (from_id IS NOT NULL AND to_id IS NOT NULL)))) NOT VALID;
+UPDATE task_assignment_events e SET reason_id=r.id FROM staff_reasons r
+  WHERE r.business_id=e.business_id AND r.category='transfer' AND r.label=e.reason;
+ALTER TABLE task_assignment_events VALIDATE CONSTRAINT task_assignment_events_check;
+
+CREATE FUNCTION resolve_transfer_reason() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.version>1 THEN
+    SELECT id INTO STRICT NEW.reason_id FROM staff_reasons
+      WHERE business_id=NEW.business_id AND category='transfer' AND retired_at IS NULL
+        AND label=NEW.reason AND (NEW.reason_id IS NULL OR id=NEW.reason_id) FOR SHARE;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER transfer_snapshot BEFORE INSERT ON task_assignment_events
+  FOR EACH ROW EXECUTE FUNCTION resolve_transfer_reason();
+
+CREATE TABLE invitations (
+  business_id text NOT NULL REFERENCES businesses ON DELETE CASCADE,
+  id uuid NOT NULL,
+  email text NOT NULL CHECK (email=lower(btrim(email)) AND email<>''),
+  issuer_id text NOT NULL,
+  user_id text REFERENCES users(id),
+  member_id text,
+  role text NOT NULL CHECK (role IN ('manager','representative','reviewer')),
+  policy_revision text NOT NULL CHECK (btrim(policy_revision)<>''),
+  issued_at timestamptz NOT NULL,
+  original_expires_at timestamptz NOT NULL,
+  expires_at timestamptz NOT NULL CHECK (expires_at<=original_expires_at),
+  status text NOT NULL CHECK (status IN ('pending','accepted','expired','revoked','replaced')),
+  version integer NOT NULL DEFAULT 1 CHECK (version>0),
+  accepted_request_key text,
+  accepted_generation integer CHECK (accepted_generation>=0),
+  PRIMARY KEY (business_id,id),
+  UNIQUE (business_id,member_id,accepted_request_key),
+  FOREIGN KEY (business_id,issuer_id) REFERENCES memberships(business_id,id),
+  FOREIGN KEY (business_id,member_id,user_id) REFERENCES memberships(business_id,id,user_id),
+  FOREIGN KEY (business_id,member_id,accepted_request_key)
+    REFERENCES business_receipts(business_id,actor_id,request_key),
+  CHECK (member_id IS NULL OR user_id IS NOT NULL),
+  CHECK (original_expires_at>issued_at),
+  CHECK ((status='accepted' AND member_id IS NOT NULL AND accepted_request_key IS NOT NULL)
+     OR (status<>'accepted' AND accepted_request_key IS NULL AND accepted_generation IS NULL))
+);
+CREATE UNIQUE INDEX pending_recipient ON invitations(business_id,email) WHERE status='pending';
+
+-- Inner joins are checked against the source count below. Never guess a missing grant.
+INSERT INTO invitations(business_id,id,email,issuer_id,user_id,member_id,role,policy_revision,
+  issued_at,original_expires_at,expires_at,status,accepted_request_key,accepted_generation)
+SELECT o.business_id,(i->>'id')::uuid,lower(btrim(u.email)),i->>'issuerId',m.user_id,m.id,
+  i->>'role','local-24h-v1',(i->>'issuedAt')::timestamptz,(i->>'expiresAt')::timestamptz,
+  (i->>'expiresAt')::timestamptz,
+  CASE WHEN i->>'status'='withdrawn' THEN 'revoked'
+       WHEN i->>'status'='pending' AND (i->>'expiresAt')::timestamptz<=now() THEN 'expired'
+       WHEN i->>'status' IN ('pending','accepted') THEN i->>'status' END,
+  r.request_key,
+  CASE WHEN m.changed_version=(r.receipt->>'version')::integer AND m.status='active'
+       THEN m.access_generation END
+FROM business_operations o CROSS JOIN LATERAL jsonb_array_elements(o.invitations) i
+JOIN memberships m ON m.id=i->>'memberId'
+JOIN users u ON u.id=m.user_id
+LEFT JOIN business_receipts r ON r.business_id=m.business_id AND r.actor_id=m.id
+  AND i->>'status'='accepted' AND i->>'acceptedKey'=encode(sha256(convert_to(r.request_key,'UTF8')),'hex')
+  AND r.fingerprint=encode(sha256(convert_to('[0,{"type":"accept","invitationId":"' || (i->>'id') || '"}]','UTF8')),'hex')
+  AND (r.receipt->>'version')::integer>0
+WHERE m.business_id=o.business_id AND o.business_id=i->>'businessId';
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM invitations) <>
+     (SELECT coalesce(sum(jsonb_array_length(invitations)),0) FROM business_operations)
+     OR EXISTS (SELECT FROM invitations i JOIN memberships m ON m.id=i.member_id
+                WHERE i.status='pending' AND m.status='active') THEN
+    RAISE EXCEPTION 'Unresolved legacy invitations';
+  END IF;
+END $$;
+
+CREATE FUNCTION guard_invitation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP='UPDATE' AND (OLD.status<>'pending' OR NEW.expires_at>OLD.expires_at
+      OR NEW.original_expires_at<>OLD.original_expires_at OR NEW.version<>OLD.version+1
+      OR (NEW.business_id,NEW.id,NEW.email,NEW.issuer_id,NEW.issued_at,NEW.role)
+          IS DISTINCT FROM (OLD.business_id,OLD.id,OLD.email,OLD.issuer_id,OLD.issued_at,OLD.role)) THEN
+    RAISE EXCEPTION 'Closed or invalid invitation transition';
+  END IF;
+  IF NEW.status='pending' AND EXISTS (
+    SELECT FROM memberships m JOIN users u ON u.id=m.user_id
+    WHERE m.business_id=NEW.business_id AND m.status='active'
+      AND (m.user_id=NEW.user_id OR lower(btrim(u.email))=NEW.email)
+  ) THEN RAISE EXCEPTION 'Already active'; END IF;
+  IF NEW.user_id IS NOT NULL AND NOT EXISTS (
+    SELECT FROM users WHERE id=NEW.user_id AND lower(btrim(email))=NEW.email
+  ) THEN RAISE EXCEPTION 'Recipient mismatch'; END IF;
+  IF NEW.status='accepted' AND NOT EXISTS (
+    SELECT FROM memberships WHERE business_id=NEW.business_id AND id=NEW.member_id
+      AND status='active' AND access_generation=NEW.accepted_generation
+  ) THEN RAISE EXCEPTION 'Missing acceptance grant'; END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER invitation_guard BEFORE INSERT OR UPDATE ON invitations
+  FOR EACH ROW EXECUTE FUNCTION guard_invitation();
+
+CREATE FUNCTION preserve_legacy_offers() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (TG_OP='INSERT' AND NEW.invitations<>'[]'::jsonb)
+     OR (TG_OP='UPDATE' AND NEW.invitations IS DISTINCT FROM OLD.invitations) THEN
+    RAISE EXCEPTION 'Legacy invitations are read only';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER legacy_invitation_guard BEFORE INSERT OR UPDATE OF invitations ON business_operations
+  FOR EACH ROW EXECUTE FUNCTION preserve_legacy_offers();

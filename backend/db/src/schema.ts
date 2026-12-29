@@ -18,6 +18,7 @@ export type Schema = {
     created_at: Generated<Date>;
   };
   memberships: {
+    manage_transfer_reasons: Generated<boolean>;
     review_only?: boolean;
     id: string;
     business_id: string;
@@ -25,6 +26,35 @@ export type Schema = {
     role: "OWNER" | "MANAGER" | "STAFF";
     status: Generated<"active" | "deactivated">;
     created_at: Generated<Date>;
+  };
+  invitations: {
+    business_id: string;
+    id: string;
+    email: string;
+    issuer_id: string;
+    user_id: string | null;
+    member_id: string | null;
+    role: "manager" | "representative" | "reviewer";
+    policy_revision: string;
+    issued_at: Date;
+    original_expires_at: Date;
+    expires_at: Date;
+    status: "pending" | "accepted" | "expired" | "revoked" | "replaced";
+    version: Generated<number>;
+    accepted_request_key: string | null;
+    accepted_generation: number | null;
+  };
+  staff_reasons: {
+    business_id: string;
+    id: string;
+    category: "access" | "transfer";
+    label: string;
+    system_code: "staff_coverage" | null;
+    author_id: string | null;
+    version: Generated<number>;
+    created_at: Generated<Date>;
+    updated_at: Generated<Date>;
+    retired_at: Date | null;
   };
   auth_sessions: {
     id: string;

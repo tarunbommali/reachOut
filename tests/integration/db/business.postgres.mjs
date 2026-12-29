@@ -1,3 +1,4 @@
+import { fixtureMember } from "../../helpers/fixture-member.mjs";
 import { randomUUID } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -5,7 +6,7 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 import { parseSettings } from "@reachout/config";
 import { openWorker, openApplicationStore } from "@reachout/db";
-import { buildServer } from "../../../apps/api/dist/server.js";
+import { buildServer } from "../../../backend/api/dist/server.js";
 import pg from "pg";
 
 const cfg = parseSettings(process.env);
@@ -105,14 +106,7 @@ try {
       password: w.password,
     });
   };
-  const add = async (w, role) =>
-    request(
-      a,
-      "team/members",
-      "POST",
-      { name: w.name, email: w.email, password: w.password, role },
-      201,
-    );
+  const add = (w, role) => fixtureMember(db, biz, w, role);
   const biz = (await signup(a)).user.businessId;
   const manager = await add(m, "MANAGER"),
     staff = await add(s, "STAFF");
@@ -281,16 +275,23 @@ try {
   assert.equal(await eventCount(), 4);
   const next = make("Backup Rep");
   const backup = await add(next, "STAFF");
+  const accessVersion = async () => (await request(a, "team/access")).version;
   await login(next);
   await request(
     a,
     "team/members/" + staff.membershipId,
     "PATCH",
-    { status: "deactivated" },
+    {
+      version: await accessVersion(),
+      reason: "Staff departure",
+      status: "deactivated",
+    },
     409,
   );
   await checkStaff();
   await request(a, "team/members/" + staff.membershipId, "PATCH", {
+    version: await accessVersion(),
+    reason: "Staff departure",
     successorId: backup.membershipId,
     status: "deactivated",
   });
@@ -298,6 +299,8 @@ try {
   await request(s, path, "GET", undefined, 403);
   assert.equal((await request(next, path)).dueAt, seed.dueAt);
   await request(a, "team/members/" + manager.membershipId, "PATCH", {
+    version: await accessVersion(),
+    reason: "Responsibilities changed",
     role: "STAFF",
   });
   await patch(m, transfer, 403, key);
