@@ -1,3 +1,4 @@
+import { AccessReason } from "./team.js";
 import { z } from "zod";
 
 export const AuthRole = z.enum(["PLATFORM_ADMIN", "OWNER", "MANAGER", "STAFF"]);
@@ -19,6 +20,7 @@ export const Permission = z.enum([
   "reports:read",
   "team:read",
   "team:write",
+  "team:invitations:manage",
   "billing:manage",
   "settings:read",
   "settings:write",
@@ -43,6 +45,7 @@ export const ROLE_PERMISSIONS: Record<AuthRole, readonly Permission[]> = {
     "reports:read",
     "team:read",
     "team:write",
+    "team:invitations:manage",
     "billing:manage",
     "settings:read",
     "settings:write",
@@ -86,14 +89,28 @@ export type AssignableStaffRole = z.infer<typeof AssignableStaffRole>;
 
 export const SignupInput = z.strictObject({
   name: z.string().trim().min(1, "Enter your name.").max(80),
-  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(120),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email address.")
+    .max(120),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(128),
   businessName: z.string().trim().min(1, "Enter your business name.").max(100),
 });
 export type SignupInput = z.infer<typeof SignupInput>;
 
 export const LoginInput = z.strictObject({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(120),
+  businessId: z.string().min(1).max(100).optional(),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email address.")
+    .max(120),
   password: z.string().min(1, "Enter your password.").max(128),
 });
 export type LoginInput = z.infer<typeof LoginInput>;
@@ -115,18 +132,19 @@ export const AuthResponse = z.object({
 });
 export type AuthResponse = z.infer<typeof AuthResponse>;
 
-export const StaffCreateInput = z.strictObject({
-  name: z.string().trim().min(1, "Enter staff name.").max(80),
-  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(120),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(128),
-  role: AssignableStaffRole,
-});
-export type StaffCreateInput = z.infer<typeof StaffCreateInput>;
-
 export const StaffUpdateInput = z.strictObject({
+  version: z.int().nonnegative(),
+  reason: AccessReason,
   successorId: z.string().min(1).max(80).optional(),
   role: AssignableStaffRole.optional(),
   status: z.enum(["active", "deactivated"]).optional(),
+});
+export const MembershipEditInput = StaffUpdateInput.omit({
+  reason: true,
+  version: true,
+}).extend({
+  membershipId: z.string().min(1).max(80),
+  role: z.enum(["STAFF", "MANAGER", "REVIEWER"]).optional(),
 });
 export type StaffUpdateInput = z.infer<typeof StaffUpdateInput>;
 

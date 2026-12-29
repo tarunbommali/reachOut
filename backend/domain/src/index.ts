@@ -31,7 +31,7 @@ import { requireOpen, resolveDemo } from "./scheduling/index.js";
 
 export * from "./model.js";
 export * from "./assigned-work.js";
-export { transitionMember } from "./identity/team.js";
+export { owner as requireTeamOwner, recoverWork, transitionMember } from "./identity/team.js";
 import { pipeline } from "./leads/pipeline.js";
 export type { Batch } from "./leads/import.js";
 export { stageOrder } from "./leads/pipeline.js";
@@ -266,3 +266,5 @@ export function service(
     },
   };
 }
+
+export { planMembershipChange, type MembershipEdit } from "./identity/membership-change.js";

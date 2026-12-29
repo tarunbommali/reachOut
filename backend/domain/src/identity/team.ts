@@ -30,7 +30,7 @@ function masked(business: string, id: string) {
 function pending(i: Invitation, now: number) {
   return i.status === "pending" && Date.parse(i.expiresAt) > now;
 }
-function owner(state: BusinessState, actor: Member) {
+export function owner(state: BusinessState, actor: Member) {
   current(state, actor);
   if (actor.role !== "owner")
     throw new Reject(403, "Only the business owner can manage this team.");
@@ -155,6 +155,31 @@ function move(
     p.owner = to;
   }
 }
+export function recoverWork(
+  state: BusinessState,
+  actor: Member,
+  list: Member[],
+  successorId: string,
+) {
+  owner(state, actor);
+  const next = list.find((m) => m.id === successorId && eligible(m));
+  const work = items(state, queue);
+  if (!next || !work.length) throw new Reject(409, conflict);
+  const at = new Date().toISOString();
+  move(work, next, actor, at);
+  return record(
+    state,
+    actor,
+    next.id,
+    "recover",
+    "Staff recovery",
+    next.role,
+    "Coverage restored",
+    work.length + " assigned to " + masked(state.company.id, next.id) + ".",
+    at,
+  );
+}
+
 // Both staff APIs use the same ownership and access transition.
 export function transitionMember(
   state: BusinessState,
@@ -370,21 +395,8 @@ export function staff(store: Store, directory: Member[]) {
             "Invitation withdrawn.",
           );
         }
-        if (action.type === "recover") {
-          const next = list.find(
-            (m) => m.id === action.successorId && eligible(m),
-          );
-          const work = items(state, queue);
-          if (!next || !work.length) throw new Reject(409, conflict);
-          move(work, next, actor, at);
-          return log(
-            next.id,
-            "Staff recovery",
-            next.role,
-            "Coverage restored",
-            work.length + " assigned to " + masked(businessId, next.id) + ".",
-          );
-        }
+        if (action.type === "recover")
+          return recoverWork(state, actor, list, action.successorId);
         const m = list.find((m) => m.id === action.memberId);
         if (
           !m ||
