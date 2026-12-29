@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { settings } from "@reachout/config";
-import { openWorker } from "@reachout/db";
 
-const worker = openWorker(settings());
+import { dockerSettings, openWorker } from "@reachout/db";
+
+const worker = openWorker(await dockerSettings());
 const once = process.argv.includes("--once");
 const shutdown = new AbortController();
 for (const signal of ["SIGTERM", "SIGINT"])

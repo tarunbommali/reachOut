@@ -1,9 +1,9 @@
 import { buildServer } from "./server.js";
-import { settings } from "@reachout/config";
-import { openApplicationStore } from "@reachout/db";
+
+import { dockerSettings, openApplicationStore } from "@reachout/db";
 import { hashPassword } from "./auth/password.js";
 
-const cfg = settings();
+const cfg = await dockerSettings();
 const store = await openApplicationStore(cfg);
 
 const adminEmail = process.env.PLATFORM_ADMIN_EMAIL?.trim();

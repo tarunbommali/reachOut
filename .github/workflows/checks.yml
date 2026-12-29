@@ -25,17 +25,6 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U reachout -d reachout_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: reachout
-          POSTGRES_PASSWORD: local-only
-          POSTGRES_DB: reachout_local
-        ports:
-          - 5440:5432
-        options: >-
-          --health-cmd "pg_isready -U reachout -d reachout_local"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,6 +36,7 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5441/reachout_test
         run: npm run check
+      - run: npm run db:up
       - name: Verify schema installation and concurrent replay
         env:
           DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local

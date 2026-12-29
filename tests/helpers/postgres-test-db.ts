@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { Kysely, PostgresDialect } from "kysely";
-import {
-  applySchema,
-  postgresAuth,
-  type AuthRepo,
-  type Schema,
-} from "@reachout/db";
-import type { Pool } from "../../packages/db/src/pool.js";
+import { applySchema, postgresAuth, type AuthRepo } from "@reachout/db";
+import type { Schema } from "../../backend/db/src/schema.js";
+import type { processPool } from "../../backend/db/src/pool.js";
+type Pool = ReturnType<typeof processPool>;
 
 export const DEFAULT_TEST_DB_URL =
   "postgresql://reachout:local-only@127.0.0.1:5441/reachout_test";

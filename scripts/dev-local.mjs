@@ -1,6 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 
+import { dockerSettings } from "@reachout/db";
+
+await dockerSettings();
+
 const web = "http://127.0.0.1:5173";
 
 function portBusy(port) {
@@ -40,9 +44,7 @@ for (const port of [5173, 3100]) {
 if (busy.length) {
   if (busy.length === 2 && (await reachOutRunning())) {
     console.log(`reachOut is already running. Open ${web}/`);
-    console.log(
-      "Reusing the existing servers and their current database settings.",
-    );
+    console.log("Docker PostgreSQL and pgvector are available.");
     process.exit(0);
   }
   console.error(`Cannot start reachOut. Port(s) ${busy.join(", ")} in use.`);
@@ -52,23 +54,7 @@ if (busy.length) {
   process.exit(1);
 }
 
-const docker = spawnSync(
-  "docker",
-  ["compose", "-p", "reachout-dev16", "up", "-d", "--wait", "db"],
-  { stdio: "inherit" },
-);
-if (docker.status !== 0) {
-  console.error(
-    "Check that Docker Desktop is running and port 5440 is available for reachout-dev16.",
-  );
-  process.exit(1);
-}
-
-// Keep both schema setup and the API on the same Compose database.
-process.env.DATABASE_URL =
-  "postgresql://reachout:local-only@127.0.0.1:5440/reachout_local";
-
-for (const script of ["db:init", "dev"]) {
+for (const script of ["db:init", "dev:servers"]) {
   const result = spawnSync(
     process.execPath,
     [process.env.npm_execpath, "run", script],

@@ -1,7 +1,9 @@
-name: reachout-local
+name: reachout-db
 services:
   db:
-    image: pgvector/pgvector:pg16
+    container_name: reachout-db
+    image: reachout-db:latest
+    build: ./backend/db
     environment:
       POSTGRES_DB: reachout_local
       POSTGRES_USER: reachout
@@ -32,3 +34,4 @@ services:
       retries: 15
 volumes:
   pgdata:
+    name: reachout-db_data
