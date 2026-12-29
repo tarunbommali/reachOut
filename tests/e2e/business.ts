@@ -1,3 +1,4 @@
+import { browserMember } from "../helpers/fixture-member.mjs";
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 
@@ -23,12 +24,11 @@ export async function business(
   const headers = { "x-csrf-token": (await signup.json()).csrfToken };
   const members = { manager: "", staff: "" };
   for (const key of ["manager", "staff"] as const) {
-    const created = await page.request.post("/v1/team/members", {
-      headers,
-      data: { ...accounts[key], role: key.toUpperCase() },
-    });
-    expect(created.status()).toBe(201);
-    members[key] = (await created.json()).membershipId;
+    members[key] = await browserMember(
+      (await signup.json()).user.businessId,
+      accounts[key],
+      key === "manager" ? "MANAGER" : "STAFF",
+    );
   }
   const id = randomUUID();
   const employee = await page.request.post("/v1/employees", {
@@ -64,7 +64,7 @@ export async function business(
     csrf,
   };
 }
-import { phoneIdentity } from "../../packages/domain/src/leads/manual.js";
+import { phoneIdentity } from "../../backend/domain/src/leads/manual.js";
 import { Client } from "pg";
 import { seeds, testPhones } from "../fixtures/businesses.js";
 type Credentials = { name: string; email: string; password: string };

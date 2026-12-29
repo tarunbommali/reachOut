@@ -1,3 +1,4 @@
+import { browserMember } from "../helpers/fixture-member.mjs";
 import { randomUUID } from "node:crypto";
 import { test, expect, type Page } from "./stop-fixture";
 import { business, signOut } from "./business";
@@ -45,8 +46,16 @@ test("TC-F01.3-02 demotion clears both Manager tabs and denies a saved callback 
     const demotion = await request.patch(
       "/v1/team/members/" + account.members.manager,
       {
-        headers: { "x-csrf-token": (await owner.json()).csrfToken },
-        data: { role: "STAFF" },
+        headers: {
+          "x-csrf-token": (await owner.json()).csrfToken,
+          "idempotency-key": randomUUID(),
+        },
+        data: {
+          role: "STAFF",
+          version: (await (await request.get("/v1/team/access")).json())
+            .version,
+          reason: "Responsibilities changed",
+        },
       },
     );
     expect(demotion.status()).toBe(200);
@@ -116,15 +125,9 @@ test("signed-in staff gain and lose a callback without seeing manager history", 
     data: { ...account("Test Owner"), businessName: "Callback Academy" },
   });
   expect(owner.status()).toBe(201);
-  const headers = { "x-csrf-token": (await owner.json()).csrfToken };
-  async function member(person: typeof meera, role: string) {
-    const response = await request.post("/v1/team/members", {
-      headers,
-      data: { ...person, role },
-    });
-    expect(response.status()).toBe(201);
-    return (await response.json()).membershipId;
-  }
+  const biz = (await owner.json()).user.businessId;
+  const member = (person: typeof meera, role: "MANAGER" | "STAFF") =>
+    browserMember(biz, person, role);
   const managerId = await member(meera, "MANAGER");
   const staffId = await member(diya, "STAFF");
   const staff = await browser.newPage({ baseURL });
@@ -217,18 +220,14 @@ test("TC-F06.1-01 and TC-F13.4-02 overdue work follows the assignee and Back can
   browser,
   baseURL,
 }) => {
-  const { csrf, login, members } = await business(page, "owner");
+  const { csrf, login, members, businessId } = await business(page, "owner");
   const newRep = {
     name: "Second Representative",
     email: randomUUID() + "@example.com",
     password: randomUUID(),
   };
   const headers = { "x-csrf-token": csrf };
-  const member = await page.request.post("/v1/team/members", {
-    headers,
-    data: { ...newRep, role: "STAFF" },
-  });
-  expect(member.status()).toBe(201);
+  const newMember = await browserMember(businessId, newRep, "STAFF");
   const dueAt = "2024-01-02T00:30:00.000Z";
   const added = await page.request.post("/v1/tasks", {
     headers: { ...headers, "idempotency-key": randomUUID() },
@@ -265,7 +264,7 @@ test("TC-F06.1-01 and TC-F13.4-02 overdue work follows the assignee and Back can
     const transfer = await page.request.patch("/v1" + path, {
       headers: { ...headers, "idempotency-key": randomUUID() },
       data: {
-        assigneeId: (await member.json()).membershipId,
+        assigneeId: newMember,
         reason: "Shift change",
         expected_version: 1,
       },

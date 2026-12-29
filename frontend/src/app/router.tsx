@@ -798,6 +798,9 @@ export function App() {
   const logout = async (message = "") => {
     setChecking(true);
     await api.logout().catch(() => setCsrfToken(null));
+    // An in-flight read can report revoked access as logout clears the cookies.
+    // Keep the warning if another tab has established a replacement session.
+    if (!readCsrfFromCookie()) change(false);
     setChecking(false);
     setUser(null);
     setNotice(message);

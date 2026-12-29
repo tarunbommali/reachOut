@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { UserPlus, Users } from "lucide-react";
 import {
-  AssignableStaffRole,
-  StaffCreateInput,
+  AccessReason,
+  type StaffUpdateInput,
+  StaffRole,
+  IssueInvitation,
   type AssignableStaffRole as AssignableStaffRoleType,
 } from "@reachout/contracts";
-import { api } from "../../shared/api/client";
+import { api, RequestError } from "../../shared/api/client";
 import { formatIstInstant } from "../../shared/lib/format";
 import { Badge } from "../../shared/ui/Display";
 import { Button } from "../../shared/ui/Button";
@@ -18,78 +20,132 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
   const client = useQueryClient();
   const [successors, setSuccessors] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<AssignableStaffRoleType>("STAFF");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [role, setRole] = useState<StaffRole>("representative");
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const preview = useQuery({
+    queryKey: ["team", "members-preview"],
+    queryFn: api.team,
+    enabled: isOwner,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const membersQuery = useQuery({
     queryKey: ["team-members"],
     queryFn: api.teamMembers,
   });
 
-  const createMutation = useMutation({
-    mutationFn: api.createTeamMember,
-    onSuccess: async (created) => {
-      await client.invalidateQueries({ queryKey: ["team-members"] });
-      setStatusMessage(`Added ${created.name} (${created.role}).`);
+  const offers = useQuery({
+    queryKey: ["team", "invitations"],
+    queryFn: api.invitations,
+    enabled: isOwner,
+    refetchInterval: 30000,
+  });
+  const invite = useMutation({
+    mutationFn: (
+      command:
+        | { key: string; input: IssueInvitation }
+        | {
+            key: string;
+            action: "resend" | "revoke";
+            id: string;
+            version: number;
+          },
+    ) =>
+      "input" in command
+        ? api.issueInvitation(command.input, command.key)
+        : api.updateInvitation(
+            command.id,
+            command.version,
+            command.action,
+            command.key,
+          ),
+    retry: (n, err) =>
+      n === 0 && err instanceof RequestError && err.status >= 500,
+    onSuccess: async (receipt) => {
+      setStatusMessage(receipt.message);
       setErrorMessage("");
       setAdding(false);
-      setName("");
       setEmail("");
-      setPassword("");
-      setRole("STAFF");
+      await client.invalidateQueries({ queryKey: ["team"] });
     },
-    onError: (err) => setErrorMessage(err.message),
+    onError: async (err) => {
+      setStatusMessage("");
+      setErrorMessage(err.message);
+      await client.invalidateQueries({ queryKey: ["team"] });
+    },
   });
-
   const updateMutation = useMutation({
     mutationFn: ({
       membershipId,
-      role: nextRole,
-      status,
+      input,
+      key,
     }: {
       membershipId: string;
-      role?: AssignableStaffRoleType;
-      status?: "active" | "deactivated";
-    }) =>
-      api.updateTeamMember(membershipId, {
-        role: nextRole,
-        status,
-        successorId:
-          status === "deactivated"
-            ? successors[membershipId] || undefined
-            : undefined,
-      }),
+      input: StaffUpdateInput;
+      key: string;
+    }) => api.updateTeamMember(membershipId, input, key),
+    retry: (count, error) =>
+      count === 0 && error instanceof RequestError && error.status >= 500,
     onSuccess: async (updated) => {
+      setReasons({});
+      setSuccessors({});
+      await client.invalidateQueries({ queryKey: ["team"] });
       await client.invalidateQueries({ queryKey: ["team-members"] });
       setStatusMessage(
         `Updated ${updated.name} (${updated.role} · ${updated.status}).`,
       );
       setErrorMessage("");
     },
-    onError: (err) => setErrorMessage(err.message),
+    onError: async (err) => {
+      setStatusMessage("");
+      setErrorMessage(err.message);
+      if (err instanceof RequestError && err.status === 409) {
+        setReasons({});
+        setSuccessors({});
+        await Promise.all([preview.refetch(), membersQuery.refetch()]);
+      }
+    },
   });
+  function editMember({
+    membershipId,
+    role,
+    status,
+  }: {
+    membershipId: string;
+    role?: AssignableStaffRoleType;
+    status?: "active" | "deactivated";
+  }) {
+    if (!preview.data) return;
+    const input = {
+      role,
+      status,
+      version: preview.data.version,
+      reason: AccessReason.parse(reasons[membershipId]),
+      successorId:
+        status === "deactivated"
+          ? successors[membershipId] || undefined
+          : undefined,
+    };
+    updateMutation.mutate({ membershipId, input, key: crypto.randomUUID() });
+  }
 
   function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage("");
-    const parsed = StaffCreateInput.safeParse({ name, email, password, role });
-    if (!parsed.success) {
-      const nextErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "form");
-        nextErrors[key] = issue.message;
-      }
-      setFieldErrors(nextErrors);
-      setErrorMessage("Check the highlighted fields.");
+    const input = IssueInvitation.safeParse({
+      email,
+      role,
+      version: preview.data?.version,
+    });
+    if (!input.success) {
+      setErrorMessage("Enter a valid recipient email.");
       return;
     }
-    setFieldErrors({});
-    createMutation.mutate(parsed.data);
+    invite.mutate({ input: input.data, key: crypto.randomUUID() });
   }
 
   return (
@@ -100,7 +156,7 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
         aside={
           isOwner && !adding ? (
             <Button variant="primary" onClick={() => setAdding(true)}>
-              <UserPlus size={17} /> Add staff member
+              <UserPlus size={17} /> Invite staff
             </Button>
           ) : undefined
         }
@@ -123,76 +179,92 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
 
       {adding && isOwner && (
         <Panel subtle>
-          <form className="ui-stack" noValidate onSubmit={handleCreate}>
-            <h2>Add staff member</h2>
-            <div className="ui-form-grid">
-              <Field id="staff-name" label="Name" error={fieldErrors.name}>
-                <input
-                  id="staff-name"
-                  type="text"
-                  value={name}
-                  aria-invalid={Boolean(fieldErrors.name)}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, name: "" }));
-                  }}
-                />
-              </Field>
-              <Field id="staff-email" label="Email" error={fieldErrors.email}>
-                <input
-                  id="staff-email"
-                  type="email"
-                  value={email}
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, email: "" }));
-                  }}
-                />
-              </Field>
-              <Field
-                id="staff-password"
-                label="Temporary password"
-                error={fieldErrors.password}
+          <form className="ui-stack" onSubmit={handleCreate}>
+            <h2>Invite a teammate</h2>
+            <p>
+              Local invitation only. No email is sent. The recipient must review
+              and accept with a matching account.
+            </p>
+            <Field id="invite-email" label="Recipient email">
+              <input
+                id="invite-email"
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            <Field id="invite-role" label="Role">
+              <select
+                id="invite-role"
+                value={role}
+                onChange={(e) => setRole(StaffRole.parse(e.target.value))}
               >
-                <input
-                  id="staff-password"
-                  type="password"
-                  value={password}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, password: "" }));
-                  }}
-                />
-              </Field>
-              <Field id="staff-role" label="Role" error={fieldErrors.role}>
-                <select
-                  id="staff-role"
-                  value={role}
-                  onChange={(e) =>
-                    setRole(AssignableStaffRole.parse(e.target.value))
-                  }
-                >
-                  <option value="STAFF">STAFF</option>
-                  <option value="MANAGER">MANAGER</option>
-                </select>
-              </Field>
-            </div>
-            <div className="ui-actions">
+                <option value="representative">Representative</option>
+                <option value="manager">Manager</option>
+                <option value="reviewer">Reviewer</option>
+              </select>
+            </Field>
+            <Row>
               <Button
-                type="submit"
                 variant="primary"
-                disabled={createMutation.isPending}
+                type="submit"
+                disabled={invite.isPending || !preview.data}
               >
-                {createMutation.isPending ? "Saving…" : "Create member"}
+                Create invitation
               </Button>
-              <Button onClick={() => setAdding(false)}>Cancel</Button>
-            </div>
+              <Button type="button" onClick={() => setAdding(false)}>
+                Cancel
+              </Button>
+            </Row>
           </form>
         </Panel>
       )}
-
+      {isOwner && (
+        <Panel>
+          <Stack gap="sm">
+            <h2>Invitations</h2>
+            {offers.error && (
+              <Notice tone="danger" role="alert">
+                {offers.error.message}
+              </Notice>
+            )}
+            {offers.data?.length === 0 && <p>No invitations yet.</p>}
+            {offers.data?.map((i) => (
+              <div key={i.id} className="ui-staff-row">
+                <div style={{ overflowWrap: "anywhere" }}>
+                  <strong>{i.email}</strong>
+                  <small>
+                    {i.role} · Expiry {formatIstInstant(i.expiresAt)}
+                  </small>
+                </div>
+                <div className="ui-actions">
+                  <Badge tone={i.status === "pending" ? "accent" : "neutral"}>
+                    {i.status[0]!.toUpperCase() + i.status.slice(1)}
+                  </Badge>
+                  {i.status === "pending" &&
+                    (["resend", "revoke"] as const).map((action) => (
+                      <Button
+                        key={action}
+                        disabled={invite.isPending}
+                        onClick={() =>
+                          invite.mutate({
+                            id: i.id,
+                            version: i.version,
+                            action,
+                            key: crypto.randomUUID(),
+                          })
+                        }
+                      >
+                        {action === "resend" ? "Resend" : "Revoke"}
+                      </Button>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </Stack>
+        </Panel>
+      )}
       <Panel>
         <Stack gap="sm">
           <Row justify="start">
@@ -203,6 +275,11 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
           {membersQuery.error && (
             <Notice tone="danger" role="alert">
               {membersQuery.error.message}
+            </Notice>
+          )}
+          {preview.error && (
+            <Notice tone="danger" role="alert">
+              {preview.error.message}
             </Notice>
           )}
           {membersQuery.data?.map((member) => (
@@ -220,6 +297,21 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
                 </Badge>
                 {isOwner && member.role !== "OWNER" && (
                   <>
+                    <select
+                      aria-label={"Access reason for " + member.name}
+                      value={reasons[member.membershipId] ?? ""}
+                      onChange={(e) =>
+                        setReasons({
+                          ...reasons,
+                          [member.membershipId]: e.target.value,
+                        })
+                      }
+                    >
+                      <option value="">Choose a reason</option>
+                      {AccessReason.options.map((reason) => (
+                        <option key={reason}>{reason}</option>
+                      ))}
+                    </select>
                     {member.status === "active" && (
                       <>
                         <select
@@ -251,9 +343,14 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
                             ))}
                         </select>
                         <Button
-                          disabled={updateMutation.isPending}
+                          disabled={
+                            updateMutation.isPending ||
+                            !preview.data ||
+                            !!preview.error ||
+                            !reasons[member.membershipId]
+                          }
                           onClick={() =>
-                            updateMutation.mutate({
+                            editMember({
                               membershipId: member.membershipId,
                               role:
                                 member.role === "STAFF" ? "MANAGER" : "STAFF",
@@ -268,9 +365,14 @@ export function StaffTeamPage({ isOwner }: { isOwner: boolean }) {
                       variant={
                         member.status === "active" ? "stop" : "secondary"
                       }
-                      disabled={updateMutation.isPending}
+                      disabled={
+                        updateMutation.isPending ||
+                        !preview.data ||
+                        !!preview.error ||
+                        !reasons[member.membershipId]
+                      }
                       onClick={() =>
-                        updateMutation.mutate({
+                        editMember({
                           membershipId: member.membershipId,
                           status:
                             member.status === "active"

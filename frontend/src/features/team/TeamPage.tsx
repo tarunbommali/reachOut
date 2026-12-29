@@ -225,7 +225,11 @@ function TeamDecisionEditor({
     }
 
     if (panel.type === "withdraw") {
-      return save({ type: "withdraw", version, invitationId: panel.offer.id });
+      return save({
+        type: "withdraw",
+        version: panel.offer.version!,
+        invitationId: panel.offer.id,
+      });
     }
 
     if (panel.type === "recover") {
@@ -638,6 +642,9 @@ export function Team({ token }: { token: string }) {
         )}
       </Row>
 
+      <Link to="/app/settings/members" className="ui-link">
+        Invite by email and manage invitations
+      </Link>
       {(mutation.isPending || message) && (
         <div role="status">
           <Notice tone="success">

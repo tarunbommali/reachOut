@@ -23,6 +23,8 @@ export function LoginPage({
   initialNotice?: string;
   onAuthenticated: (user: AuthUser) => void;
 }) {
+  const [businessId, setBusinessId] = useState("");
+  const [businesses, setBusinesses] = useState<{id: string; name: string}[]>([]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +33,16 @@ export function LoginPage({
   const [formError, setFormError] = useState("");
 
   const [offer, setOffer] = useState<Offer>();
+  const [choices, setChoices] = useState<Offer[]>([]);
+  function showOffers(rows: Offer[]) {
+    setChoices(rows);
+    setOffer(rows.length === 1 ? rows[0] : undefined);
+  }
+  const review = useMutation({
+    mutationFn: api.reviewInvite,
+    onSuccess: showOffers,
+    onError: (error) => setFormError(error.message),
+  });
   const [notice, setNotice] = useState(initialNotice);
   const loginMutation = useMutation({
     mutationFn: api.login,
@@ -38,7 +50,7 @@ export function LoginPage({
     onError: async (err, input) => {
       if (err.message === "No active workspace membership found.") {
         try {
-          setOffer(await api.reviewInvite(input));
+          showOffers(await api.reviewInvite(input));
           return;
         } catch {
           /* Keep the sign-in error. */
@@ -52,7 +64,7 @@ export function LoginPage({
     e.preventDefault();
     setFormError("");
 
-    const parsed = LoginInput.safeParse({ email, password });
+    const parsed = LoginInput.safeParse({ email, password, businessId: businessId || undefined });
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -74,11 +86,31 @@ export function LoginPage({
         offer={offer}
         token={{ email, password }}
         exit={(message) => {
+          setChoices([]);
           setOffer(undefined);
           setNotice(message);
           setPassword("");
         }}
       />
+    );
+  if (choices.length)
+    return (
+      <main className="ui-signin">
+        <h1>Choose an invitation</h1>
+        {choices.map((i) => (
+          <button className="ui-button" key={i.id} onClick={() => setOffer(i)}>
+            {i.business} · {i.role} · {i.issuer}
+          </button>
+        ))}
+        <button
+          onClick={() => {
+            setChoices([]);
+            setPassword("");
+          }}
+        >
+          Back to sign in
+        </button>
+      </main>
     );
   const rightPanel = (
     <div className="space-y-6">
@@ -185,7 +217,8 @@ export function LoginPage({
               fieldErrors.email ? "login-email-error" : undefined
             }
             onChange={(e) => {
-              setEmail(e.target.value);
+              setBusinesses([]); setBusinessId("");
+            setEmail(e.target.value);
               setFieldErrors((prev) => ({ ...prev, email: "" }));
               setFormError("");
             }}
@@ -263,15 +296,45 @@ export function LoginPage({
           )}
         </div>
 
+        <button type="button" className="ui-button" onClick={async () => {
+          try {
+            const options = await api.loginBusinesses(email, password);
+            setBusinesses(options); setBusinessId(options[0]?.id ?? "");
+            setFormError(options.length ? "" : "No active business memberships.");
+          } catch (err) { setFormError(err instanceof Error ? err.message : "Could not list businesses."); }
+        }}>Choose business</button>
+        {businesses.length > 0 && <label className="ui-field">Business
+          <select value={businessId} onChange={event => setBusinessId(event.target.value)}>
+            {businesses.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </label>}
         <button
           type="submit"
-          disabled={loginMutation.isPending}
+          disabled={loginMutation.isPending || review.isPending}
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-accent)] px-5 py-2.5 font-[family-name:var(--font-ui-control)] text-sm font-semibold text-[var(--color-accent-contrast)] transition-all duration-150 hover:bg-[var(--color-accent-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
         >
           {loginMutation.isPending && (
             <Loader2 size={16} className="animate-spin" />
           )}
           {loginMutation.isPending ? "Signing in…" : "Sign in"}
+        </button>
+        <button
+          type="button"
+          className="ui-link"
+          disabled={review.isPending || loginMutation.isPending}
+          onClick={() => {
+            const input = LoginInput.safeParse({ email, password });
+            if (!input.success) {
+              setFormError(
+                "Enter your email and password to review invitations.",
+              );
+              return;
+            }
+            setFormError("");
+            review.mutate(input.data);
+          }}
+        >
+          Review invitations
         </button>
       </form>
 

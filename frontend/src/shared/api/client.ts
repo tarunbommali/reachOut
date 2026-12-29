@@ -31,7 +31,9 @@ import {
   type PipelineQuery,
   type RecheckImport,
   type SignupInput,
-  type StaffCreateInput,
+  InvitationView,
+  InvitationReceipt,
+  type IssueInvitation,
   type StaffUpdateInput,
   type TeamAction,
 } from "@reachout/contracts";
@@ -259,6 +261,8 @@ export const api = {
     setCsrfToken(res.csrfToken);
     return res;
   },
+  loginBusinesses: async (email: string, password: string) =>
+    await request("auth/login/businesses", {email, password}) as {id: string; name: string}[],
   login: async (input: LoginInput) => {
     const res = AuthResponse.parse(await request("auth/login", input, "POST"));
     setCsrfToken(res.csrfToken);
@@ -278,14 +282,39 @@ export const api = {
   me: async () => AuthUser.parse(await request("auth/me")),
   teamMembers: async () =>
     StaffMemberView.array().parse(await request("team/members")),
-  createTeamMember: async (input: StaffCreateInput) =>
-    StaffMemberView.parse(await request("team/members", input, "POST")),
-  updateTeamMember: async (membershipId: string, input: StaffUpdateInput) =>
+  invitations: async () =>
+    InvitationView.array().parse(await request("team/invitations")),
+  issueInvitation: async (input: IssueInvitation, key: string) =>
+    InvitationReceipt.parse(
+      await request("team/invitations", input, "POST", key),
+    ),
+  updateInvitation: async (
+    id: string,
+    version: number,
+    action: "resend" | "revoke",
+    key: string,
+  ) =>
+    InvitationReceipt.parse(
+      await request(
+        "team/invitations/" +
+          encodeURIComponent(id) +
+          (action === "resend" ? "/resend" : ""),
+        { version },
+        action === "resend" ? "POST" : "DELETE",
+        key,
+      ),
+    ),
+  updateTeamMember: async (
+    membershipId: string,
+    input: StaffUpdateInput,
+    key: string,
+  ) =>
     StaffMemberView.parse(
       await request(
         `team/members/${encodeURIComponent(membershipId)}`,
         input,
         "PATCH",
+        key,
       ),
     ),
 
@@ -354,10 +383,22 @@ export const api = {
     return res.state;
   },
   team: async () => TeamView.parse(await request("team/access")),
-  staff: async (action: TeamAction, key: string) =>
-    Receipt.parse(await request("team/access", action, "POST", key)),
-  reviewInvite: (input: LoginInput) =>
-    request("team/invitations/review", input).then((x) => Offer.parse(x)),
+  staff: async (action: TeamAction, key: string) => {
+    if (action.type === "invite") {
+      const { type, ...input } = action;
+      return api.issueInvitation(input, key);
+    }
+    if (action.type === "withdraw")
+      return api.updateInvitation(
+        action.invitationId,
+        action.version,
+        "revoke",
+        key,
+      );
+    return Receipt.parse(await request("team/access", action, "POST", key));
+  },
+  reviewInvite: async (input: LoginInput) =>
+    Offer.array().parse(await request("team/invitations/review", input)),
   accept: (input: LoginInput, invitationId: string, key: string) =>
     request(
       "team/invitations/accept",
