@@ -1,48 +1,52 @@
 # reachOut
 
-reachOut is a workspace for handling enquiries, assigning callbacks and scheduling appointments. The team is building AI calling support for Telugu and Hindi.
+[Features and status (`F01`–`F18`)](FEATURE_LIST.md) · [Build order and sign-off](PROGRESS.md) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
-**Development is paused.** The current build runs locally with synthetic data. Live calling, outbound messages and payments are disabled. Email OTP, privileged MFA and account recovery are planned. The F04 privacy retest is still open.
+[Work packages](docs/work-packages/README.md) · [Acceptance cases](docs/06-planning/MANUAL_TESTING.md#acceptance-cases) · [API contracts](docs/04-engineering/API_SPECIFICATIONS.md#package-contracts) · [Installed database](docs/04-engineering/DATABASE_DESIGN.md#installed-schema)
 
-[Feature list](FEATURE_LIST.md) · [Roadmap and progress](PROGRESS.md) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
+**reachOut** is an AI voice and lead-operations platform built as a TypeScript modular monolith (`Fastify` + `React` + `PostgreSQL`). It currently supports signed-in lead entry and CSV imports, callbacks, staff access & RBAC, sales stops, local booking holds, and AI employee drafts. The application requires PostgreSQL initialized from [`backend/db/schema.sql`](backend/db/schema.sql). Live calls, outbound messages, and payments remain disabled.
 
-## Start
+---
 
-Install Node.js 24 and run these commands from the repository root. On Windows, use `npm.cmd` if PowerShell blocks `npm`.
+## Quick Start
 
-```sh
-npm ci
-npm run dev
+Only **PostgreSQL 16 with pgvector** runs in Docker, on port `5440`. The **Fastify backend** (port `3100`) and **React + Vite frontend** (port `5173`) run locally with Node.js.
+
+With Docker Desktop running and dependencies installed, run these two commands in order from the repository root in PowerShell or Command Prompt.
+
+```powershell
+npm.cmd run db:up
+npm.cmd run dev
 ```
 
-Open [the local workspace](http://127.0.0.1:5173). This starts the web app, API and worker. Press Ctrl+C to stop them. The default setup needs no provider credentials. See [.env.example](.env.example) for optional settings.
+The first command builds the local image `reachout-db:latest` from PostgreSQL 16 with pgvector, starts the `reachout-db` container, and enables the vector extension. Its data persists in the `reachout-db_data` volume. The second checks the database connection and pgvector, then installs or verifies the schema before starting the API and web client. For a schema mismatch, follow the [database recovery instructions](CONTRIBUTING.md#database-changes-during-development). If the connection or pgvector check fails, startup stops with **Database is not connected**.
 
-## Try the local build
+Open [reachOut](http://127.0.0.1:5173). Keep the terminal open and press `Ctrl+C` to stop the local servers.
 
-1. Sign up with a fictional business and sign in as its owner.
-2. Add a manager and staff member under **Team & Roles**. Use separate browser profiles to compare access.
-3. [Create an AI employee](http://127.0.0.1:5173/app/employees/new) and save a draft. Confirm the manager can see it and staff cannot.
-4. Follow the [local walkthrough](docs/LOCAL_TESTING.md#try-the-walkthrough) to test lead imports, pipeline updates, callback assignments and shared-phone stops.
+---
 
-By default, restarting the API clears accounts and sessions. Employee drafts persist separately in `.local-employees/`. Use [standalone PostgreSQL](docs/LOCAL_TESTING.md#optional-postgresql) to persist accounts too. Switching databases does not transfer records.
+## Try the Local Build
 
-## Repository
+1. Sign up with a test business.
+2. [Prepare separate business profiles](docs/06-planning/MANUAL_TESTING.md#prepare-business-accounts). Invite existing test identities in **Team & Roles** and confirm the business after acceptance.
+3. Follow [WP01 Progress](docs/06-planning/MANUAL_TESTING.md#wp01-progress-walkthrough) and [WP02 callback privacy](docs/06-planning/MANUAL_TESTING.md#callback-privacy-review). For the separate employee check, save an AI employee draft.
+4. Sign out, restart the API, and sign back in to verify PostgreSQL persistence.
 
-| Path | Purpose |
-| --- | --- |
-| [apps/web](apps/web) | React and Vite workspace |
-| [apps/api](apps/api) | Fastify API, sessions and [local OpenAPI schema](http://127.0.0.1:3100/v1/openapi.json) |
-| [apps/worker](apps/worker) | Processes simulation events with live dispatch disabled |
-| [packages](packages) | Business rules, API contracts, storage, fixtures, providers and configuration |
-| [tests](tests) and [e2e](e2e) | Unit, integration and browser tests |
+---
 
-## Checks
+## Repository Structure
 
-Run `npm run check` for linting, TypeScript, module boundaries, unit tests and the production build. To test browser flows, stop the development servers so ports 3100 and 5173 are free.
+- [Frontend](frontend/) contains the React and Vite web client.
+- [Backend](backend/) contains the [Fastify API](backend/api/) and [background worker](backend/worker/).
+- Both folders use the root npm workspace and share [API contracts](shared/contracts/).
+- The [application workspace](backend/application/) exports the [WP03 membership workflow](docs/work-packages/wp03-team.md#phase-3-roles-and-removal). Both staff editing routes use it. Owners can [invite staff by email](docs/work-packages/wp03-team.md#phase-4-invitation-lifecycle). Delivery is simulated locally. Recipients use **Review invitations** at sign-in with an existing local account.
+- Backend packages include [domain logic](backend/domain/), [database access](backend/db/), [providers](backend/providers/), [configuration](backend/config/) and [RAG](backend/rag/).
+- **Engineering Docs:** [API Design](docs/04-engineering/API_SPECIFICATIONS.md) · [Database Design](docs/04-engineering/DATABASE_DESIGN.md) · [Low-Level Design](docs/04-engineering/REACHOUT_LLD.md) · [System Design](docs/04-engineering/SYSTEM_DESIGN.md)
 
-```sh
-npx playwright install chromium
-npm run test:e2e
-```
+See [docs/INDEX.md](./docs/INDEX.md) for a quick guide to all documentation files.
 
-Use a disposable database for [PostgreSQL recovery checks](docs/LOCAL_TESTING.md#isolated-f05-database-checks). See [manual tests](docs/06-planning/MANUAL_TESTING.md) for role checks and [the team workflow](CONTRIBUTING.md) for PR requirements.
+---
+
+## Verification
+
+See [the latest verification and its limits](docs/06-planning/PROJECT_STATUS.md#browser-regressions), [local testing](docs/LOCAL_TESTING.md#checks) for browser tests, and [manual testing](docs/06-planning/MANUAL_TESTING.md) for approval steps. The [feature register](FEATURE_LIST.md#master-feature-index) now tracks 122 IDs, including 32 platform features. The generator and browser test check all 122 in [work package order](PROGRESS.md#work-packages-in-build-order).

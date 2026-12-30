@@ -1,8 +1,14 @@
 # reachOut · Service quality and competitor benchmarks
 
+For the [shared chat turn](../04-engineering/API_SPECIFICATIONS.md#first-chat-workflow), record time to first text, total delay, retrieval quality, verified actions and cost separately. A completed stream cannot prove that a booking was saved. Today the keyword handler reports total elapsed time only. Establish a separate baseline with the first model call and repeat on speech.
+
 **23 December 2026 · Product and operations plan.** The promise is simple. A caller can finish in a supported language, reach a person when needed, and rely on the time and outcome they were given. An owner can check what happened and get help when something went wrong.
 
-**Measurement boundary.** [Saved employee settings](../../PROGRESS.md#phase-2-build) establish configuration only. A text rehearsal, a selected voice or an empty results screen supplies no evidence for call quality, latency, qualification or cost.
+**Measurement boundary.** [Saved employee settings](../../PROGRESS.md#phase-2) establish configuration only. A text rehearsal, a selected voice or an empty results screen supplies no evidence for call quality, latency, qualification or cost.
+
+**Chat readiness.** Compare the same [reviewed questions](../06-planning/MANUAL_TESTING.md#chat-acceptance) by language and revision. Count supported answers, missed sources, correct tool choices, confirmed bookings and duplicate events. Record first text, total response time and cost. Report blocked cases separately. Any critical privacy failure, invented commitment or unauthorized write blocks approval.
+
+**F07.2 comparison.** The current display measures total chat time only. Begin recording expected answers and costs in [Stage 1](../../FEATURE_LIST.md#72-business-knowledge). Keep the Stage 3 baseline for the Stage 7 decision. Run the [retrieval experiment](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment) on the same reviewed questions. Report how often the expected authorized passage appears in the returned results, how many cited answers are supported and how often the employee correctly declines an unanswerable question. Separate exact terms, paraphrases and languages. Track delay and cost. Reject any cross-business or withdrawn result.
 
 ## What to learn from other products
 
@@ -33,7 +39,7 @@ Compare V1 results by employee, published revision and mode. Track incoming answ
 
 ## Pilot scorecard
 
-Use the [phase plan](../../PROGRESS.md#phases) to collect evidence as each capability appears. Keep one result per feature ID. Verify sign-in, permissions and privacy separately. Compare each Phase 8 text revision on the same scenarios for every release language. Score intent, facts, denied actions and fallback in text. Check pronunciation in Phase 9. Measure audible delay and transfer success on a phone in Phase 10. Review the first 20 live inbound calls in each enabled language in Phase 10 before enabling callbacks. Track unanswered work, original assignments, staff time and actual supplier costs from the beginning. In phase 12 check F09F comparisons over equal observation periods and F09G quality and cost by language and workflow. Measure retrieval and action accuracy before adding voice. Repeat the same cases in Phase 9 for speech and Phase 10 for telephony. Measure local password login separately from production OTP delivery, privileged verification and recovery. A fast local login gives no evidence about email delivery or access removal across tabs.
+Use the [phase plan](../../PROGRESS.md#phases) to collect evidence as each capability appears. Keep one result per feature ID. Verify sign-in, permissions and privacy separately. Compare each Phase 8 text revision on the same scenarios for every release language. Score intent, facts, denied actions and fallback in text. Check pronunciation in Phase 9. Measure audible delay and transfer success on a phone in Phase 10. Review the first 20 live inbound calls in each enabled language in Phase 10 before enabling callbacks. Track unanswered work, original assignments, staff time and actual supplier costs from the beginning. In phase 12 check F14.4 comparisons over equal observation periods and F14.5 quality and cost by language and workflow. Measure retrieval and action accuracy before adding voice. Repeat the same cases in Phase 9 for speech and Phase 10 for telephony. Measure local password login separately from production OTP delivery, privileged verification and recovery. A fast local login gives no evidence about email delivery or access removal across tabs.
 
 These are **internal acceptance targets**. Publish results with time window, language, workflow, sample size and exclusions. A small sample is directional. Mark empty samples “No data”. A critical failure overrides all averages.
 
@@ -50,6 +56,8 @@ These are **internal acceptance targets**. Publish results with time window, lan
 Use [Project status](../06-planning/PROJECT_STATUS.md) for sample sizes and required tests. Compare shortlisted providers on identical test cases, including accents, code switching, background noise and interruptions. A provider evaluation record must include route, plan, version, test IDs, language scores, transfer results, billable units, support escalation path, data handling and unresolved issues. Choose only among candidates that pass critical protections.
 
 ## Support and incident handling
+
+[System health and incidents](../../FEATURE_LIST.md#f18--platform-administration-and-finance) have separate checks. F18.31 reports the latest observation and its age. F18.32 tracks impact, ownership and verified resolution. Repeat the [recovery procedure](RUNBOOK_RECOVERY.md) for affected phone routes in Phase 10. F18.15 governs alert delivery in Phase 12.
 
 Verify the assigned number on an approved staff line. For an unanswered inbound call or message, check that exactly one staff follow-up appears without permission to dial. Respect quiet hours for optional summaries. Keep urgent safety and service alerts available and assign failed deliveries to an owner.
 

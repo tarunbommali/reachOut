@@ -1,8 +1,10 @@
 # reachOut · Business rules and conceptual domain contract
 
+The [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts) use the same rules for staff, worker and agent requests. The server checks authority on each operation, including retries. A saved draft, retrieved passage or connector response cannot expand permissions. A local chat flag records no suppression. Customer-facing confirmation requires the stop receipt. Pending or uncertain capture must keep selling blocked.
+
 **V1.3 · managed telephony commercial gates · 23 December 2026 · Pre-development review**
 
-[Scope](../01-product/V1_SCOPE.md) · [Design decisions](../06-planning/BUILD_READINESS.md) · [Functional trace](../04-engineering/API_DESIGN.md) · [Evidence gates](../06-planning/PROJECT_STATUS.md)
+[Scope](../01-product/V1_SCOPE.md) · [Design decisions](../06-planning/BUILD_READINESS.md) · [Phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts) · [Evidence gates](../06-planning/PROJECT_STATUS.md)
 
 This revision reconciles the supplied V1.1 rules, the owner’s conceptual architecture v1.0 and the existing project specifications. It retains the original 99 rules and 23 confirmed decisions. Six proposed or gated rules bring the catalogue to **105 rules and 58 acceptance scenarios**. [BD19](#143-managed-cloud-telephony-and-commercial-release-gate) remains open. No managed bundle, provider or tariff has been approved. See [ownership and cardinality](#172-conceptual-entity-architecture), [acceptance](#20-minimum-acceptance-scenarios), [confirmed decisions](#21-confirmed-decision-register) and [open policy](#22-outstanding-decisions-and-release-evidence). A confirmed principle does not approve a provider, tariff, configuration or launch.
 
@@ -14,11 +16,11 @@ The product helps businesses answer enquiries, remember commitments across calls
 
 ### 1.1 Evidence and status
 
-**Current employee rules.** The [local editor](../../PROGRESS.md#phase-2-build) limits drafts to business owners and managers. One employee keeps one mode. Archiving hides the shortcut for the business and retains the saved setup. Selecting an action, requesting a number or switching on Taking calls grants no permission to contact a person.
+**Current employee rules.** The [local editor](../../PROGRESS.md#phase-2) limits drafts to business owners and managers. One employee keeps one mode. Archiving hides the shortcut for the business and retains the saved setup. Selecting an action, requesting a number or switching on Taking calls grants no permission to contact a person.
 
 Decision sources
 
-- Independent Product & Architecture Review (23 December 2026; findings C01–C07, H01–H18 and M01–M07/L01).
+- Independent Product & Architecture Review (23 December 2026; findings C01–C07, H01–H18 and M01–M06 and L01).
 - Follow-up improvement recommendations (critical contracts, domain improvements and document roadmap).
 - V1 Business Rules and Conceptual Model draft (23 December 2026, R1–R7 and lifecycle table).
 - Owner interview rounds 1–21, as recorded in the supplied business rules V1.1.
@@ -47,9 +49,9 @@ The legacy R1–R7 names remain navigation aliases. R1 covers access and routes 
 | B — Approved pilot | One real business and active offer; public inbound help, verified actions, approved requested callbacks, demo appointments, staff handoff and outcome reporting | Enable individual capabilities only after evidence gates pass |
 | C — Paid V1 | Tenant subscription, allowances, renewal, cancellation and payment reconciliation | Approved pricing, billing controls and support commitments required |
 
-Apply these rules to each feature in [phase order](../../PROGRESS.md#phases). Check [permission and protection](../../FEATURE_LIST.md#10-calling-permission-and-customer-protection) in F05 and F12 through F12B, then recheck the same rules before each [callback](../../FEATURE_LIST.md#11-requested-callbacks). Start with one active offer and one shared demo calendar per pilot business. Start the pilot with Telugu and Hindi. Verify language switching and mixed speech on the selected line. Manual lead entry and approved CSV ingestion support the pilot. Optional booking confirmations require separate channel permission and release approval. Live cold outreach, unsolicited promotional campaigns, autonomous negotiation, multiple calendars, self-service provider provisioning, plugin marketplace and advanced CRM automation remain outside initial V1.
+Apply these rules to each feature in [package order](../../PROGRESS.md#work-packages-in-build-order). Check [permission and protection](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) in F10.1–F10.5, then recheck the same rules before each [callback](../../FEATURE_LIST.md#f11--requested-callbacks). Start with one active offer and one shared demo calendar per pilot business. Start the pilot with Telugu and Hindi. Verify language switching and mixed speech on the selected line. Manual lead entry and approved CSV ingestion support the pilot. Optional booking confirmations require separate channel permission and release approval. Live cold outreach, unsolicited promotional campaigns, autonomous negotiation, multiple calendars, self-service provider provisioning, plugin marketplace and advanced CRM automation remain outside initial V1.
 
-**Employee authority across phases.** In [Phases 3–8](../../FEATURE_LIST.md#employee-journey-by-phase), an answer needs approved evidence. A write also needs current authorization, confirmation where required and a durable result. Retrieved documents, tool descriptions, CRM notes and model suggestions cannot change permissions. Carry the same rules into speech and calls. A customer stop takes effect without model approval.
+**Employee authority across phases.** In [Phases 3–8](../../FEATURE_LIST.md#chat-ready-employee), an answer needs approved evidence. A write also needs current authorization, confirmation where required and a durable result. Retrieved documents, tool descriptions, CRM notes and model suggestions cannot change permissions. Carry the same rules into speech and calls. A customer stop takes effect without model approval.
 
 **Revocation.** Apply [the employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) at search, disclosure, execution and retry. Use only the access shared by the business, approved employee version, current assignment or verified caller, purpose and connected account. Cancel unused confirmations and block new work after revocation. Reconcile actions already submitted before any retry. Record a masked reason without storing the private request.
 
@@ -88,6 +90,12 @@ BR-GOV-002 [B] — No false success. An accepted proposal, queued job, provider 
 BR-GOV-003 [P] — Rule changes. A new policy revision affects new decisions according to its effective time; existing commitments must be assessed against current mandatory protections. Preserve historic policies used for past actions and report exceptions instead of silently rewriting history.
 
 ### Applying admin settings
+
+**Platform access (F18.21–F18.22).** Account status, platform grants and business memberships have separate effects. Preview affected businesses before global changes. Protect the last authorized administrator, deny self-promotion and revoke affected sessions. Restoring an account cannot recreate a revoked grant. Distinguish a disabled identity from a service suspension. During suspension preserve authorized stop intake and recovery without reopening ordinary work.
+
+**AI capabilities (F18.23–F18.27).** Check the approved model, source policy, tool, connector and voice for the current phase. A catalog entry cannot authorize access to business data or a write. F18.10 checks that the selected capabilities can be used together.
+
+**Specialist access.** Finance reviews subscriptions, wallets and invoices (F18.28–F18.30) against the original terms and ledger. Operations monitors health and incidents (F18.31–F18.32). Resolving an incident cannot repeat an uncertain operation or lift a customer stop.
 
 Check platform and business permissions independently. An operator acting for one business must have the applicable grant for that business and action. Do not combine access from different roles or businesses. Grant finance, operations, restoration and privacy actions separately.
 
@@ -128,14 +136,14 @@ The invitation, email code and app code expire independently. No code or deliver
 | BR-TEN-003 B | Activation requires an active owner. Planned removal of the last owner requires replacement. Emergency revocation is immediate. | If no valid owner remains, restrict the business and open audited owner recovery. Revoke compromised access even if it was the last owner. |
 | BR-ACL-001 B | Bind the invitation to the recipient, issuer, business, role and expiry. Use the approved sender. Require a verified email match, any required MFA and explicit acceptance. Recheck authority and seats. | Delivery never creates membership. Reject expired, replaced, revoked, accepted or mismatched invitations. Enforce role changes and revocations independently of email delivery. |
 | BR-ACL-002 B | Deny unlisted privileges. Verify current authority at execution, not just when UI or session was opened. | Role revocation invalidates cached access and pending restricted actions. |
-| BR-ACL-003 B | Reassign actionable work safely before planned staff removal; emergency revocation is immediate and invokes backup assignment. | Removing a representative cannot delete a customer commitment or change its deadline. |
+| BR-ACL-003 B | Planned removal with open work requires an eligible same-business successor. Emergency revocation uses a valid backup or the Owner recovery queue. | Preserve the deadline and transfer history. Review-only staff cannot receive sales work. Restoring access requires fresh login. |
 | BR-ACL-004 B/P | Owners manage business roles/billing; managers manage approved content, operations and budgets; representatives handle assigned work; QA receives masked review access; finance and platform operations have separate limited grants. | No automatic customer-record access from billing/QA/platform roles. Exact permissions require role-matrix approval. |
 | BR-TEN-004 B/G | Authoritative route mapping links authenticated provider account, environment, deployed configuration, called line and current assignment to exactly one business. | Unknown, stale, conflicting or quarantined route cannot retrieve or mutate customer data. Late events refer to original assignment. |
 | BR-TEN-005 B/G | Authenticate post-call events and synchronous tool requests independently. Verify freshness/replay identity and bind every request to the trusted session and route. | Caller-provided business ID or AI-selected number cannot establish tenant identity. Actual provider mechanisms must pass account tests. |
 
 ### Role permissions
 
-These proposed boundaries apply to BR-ACL-004. Use the [user roles](../../FEATURE_LIST.md#user-roles) for the full scope and [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) for delivery checks. Deny unlisted actions. Verify the selected business, current assignment and permission when acting. Record the decision.
+These proposed boundaries apply to BR-ACL-004. Use the [user roles](../../FEATURE_LIST.md#user-roles) for the full scope and [role permissions by phase](../../FEATURE_LIST.md#separate-permissions-by-phase) for delivery checks. Deny unlisted actions. Verify the selected business, current assignment and permission when acting. Record the decision.
 
 | Role | Permitted scope | Restrictions |
 |---|---|---|
@@ -329,6 +337,10 @@ An unresolved customer request creates an owned actionable task with relevant mi
 
 ## 12. AI authority, memory and knowledge
 
+**First booking in text.** A source can explain a course. Only the current fee record can establish its price. Only a matching calendar result can establish the booked time. Corrections replace the pending choice and require fresh agreement. Track the lead update separately so a failed update never repeats a successful booking. Apply the same rules to voice. See the [chat tasks](../../FEATURE_LIST.md#chat-ready-employee).
+
+**F07.2 · Shared knowledge.** Apply the [Stage 1 access rules](../../FEATURE_LIST.md#72-business-knowledge) to every later search method, including refreshes and previously opened conversations. A source belongs to one business. An employee may use only the reviewed versions granted to its current release and audience. Verify scope before search and again before displaying an answer or citation. Withdrawal overrides pinned content, cached answers and queued work. Revoking one assignment must leave other authorized assignments intact. Treat retrieved instructions as data. See [relationships](CONCEPTUAL_ENTITY_ARCHITECTURE.md#business-knowledge-relationships).
+
 BR-AI-001 [C] — AI action authority (Round 17)
 
 AI may communicate approved offers, discounts and commitments only. Unauthorized requests (e.g. discount not granted by current business policy) are referred to staff. AI interpretation, generated text or tool arguments never authorize consequential operations; deterministic business checks do.
@@ -437,7 +449,7 @@ Stage A uses isolated accounts and controlled staff checks. Product approval req
 
 Apply the [phase 12 reporting checks](../../PROGRESS.md#phase-12) to totals, detail and any separately authorized export. Exclude test calls from live results and charges. Use the same filters and role restrictions throughout.
 
-For [Leads & Results](../../FEATURE_LIST.md#44-lead-pipeline), count distinct enquiries in the permitted filtered set. A pending callback requires an open promise. Qualification, Hot and Difficulty each need their own evidence. A failed call changes the attempt result without erasing earlier facts. Keep the last attempt time separate from the last successful contact. Neither a flag nor a source connection grants calling permission.
+For [Leads & Results](../../FEATURE_LIST.md#f04--leads-and-enquiries), count distinct enquiries in the permitted filtered set. A pending callback requires an open promise. Qualification, Hot and Difficulty each need their own evidence. A failed call changes the attempt result without erasing earlier facts. Keep the last attempt time separate from the last successful contact. Neither a flag nor a source connection grants calling permission.
 
 BR-REP-001 [C] — Separate conversion milestones (Round 20)
 
@@ -765,31 +777,31 @@ The following are not silently settled by this rewrite. Review the highest-impac
 
 | Prior finding | Business-resolution reference | Dependent docs to update / remaining verification |
 |---|---|---|
-| C01 | BR-ID-001–004, BR-ACL-002 | PRD, API_DESIGN, DATABASE_DESIGN, CALL_SCRIPTS; BD01 |
-| C02 | BR-TEN-004/005 | API_DESIGN, CONFIGURATION, [THIRD_PARTY_APPS](../05-operations/THIRD_PARTY_APPS.md#phase-10) · BD02 |
+| C01 | BR-ID-001–004, BR-ACL-002 | PRD, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes), DATABASE_DESIGN, CALL_SCRIPTS; BD01 |
+| C02 | BR-TEN-004/005 | [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes), CONFIGURATION, [THIRD_PARTY_APPS](../05-operations/THIRD_PARTY_APPS.md#phase-10) · BD02 |
 | C03 | BR-AUD-002–005 | SYSTEM_DESIGN, CONFIGURATION, RUNBOOK_RECOVERY; BD03 and BD14 |
-| C04 | BR-CB-004/005, BR-CALL-002 | DATABASE_DESIGN, ADR_001_MODULAR_MONOLITH, API_DESIGN; AT-08/09/12 |
+| C04 | BR-CB-004/005, BR-CALL-002 | DATABASE_DESIGN, ADR_001_MODULAR_MONOLITH, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes); AT-08/09/12 |
 | C05 | BR-CALL-004–006 | [THIRD_PARTY_APPS](../05-operations/THIRD_PARTY_APPS.md#phase-10), BUILD_READINESS · BD02 |
 | C06 | BR-AI-002, BR-PRV-001/002 | CONFIGURATION, BUILD_READINESS; BD05 |
 | C07 | BR-ELG-003/007 | V1_SCOPE, CONFIGURATION, [THIRD_PARTY_APPS](../05-operations/THIRD_PARTY_APPS.md#phase-10) · BD04 |
 | H01 | Section 1.2; BR-REP-003/004 | PRD, SERVICE_QUALITY, BUILD_READINESS; BD17 |
-| H02/H03 | BR-ENQ-001–006, BR-CB-001/002/008 | DATABASE_DESIGN, PRD, API_DESIGN |
-| H04 | BR-APT-001–008 | SYSTEM_DESIGN, DATABASE_DESIGN, API_DESIGN; BD08 |
-| H05/H06 | BR-ACL-001–004, BR-OPS-001–007 | PRD, API_DESIGN, UX; BD09 |
+| H02/H03 | BR-ENQ-001–006, BR-CB-001/002/008 | DATABASE_DESIGN, PRD, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes) |
+| H04 | BR-APT-001–008 | SYSTEM_DESIGN, DATABASE_DESIGN, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes); BD08 |
+| H05/H06 | BR-ACL-001–004, BR-OPS-001–007 | PRD, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes), UX; BD09 |
 | H07/H08 | BR-REP-001–007 | SERVICE_QUALITY, PROJECT_STATUS, reports; BD13 |
-| H09/H10/H11 | BR-ENQ-004, BR-ELG-001/002, role matrix | API_DESIGN, PRD, UX; BD09 |
-| H12/H13 | BR-BIL-001–011 | PRD, API_DESIGN, DATABASE_DESIGN, COSTS; BD10–BD12 |
+| H09/H10/H11 | BR-ENQ-004, BR-ELG-001/002, role matrix | [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes), PRD, UX; BD09 |
+| H12/H13 | BR-BIL-001–011 | PRD, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes), DATABASE_DESIGN, COSTS; BD10–BD12 |
 | Managed telephony | BR-BIL-012–017, AT-E13–18, BD19 | Provider guide, costs, readiness, PRD, scope, configuration, entity model, API, data, system design and recovery describe a gated proposal. Enable only after evidence and approval. |
 | H14 | BR-AI-006/008, BR-GOV-002 | CALL_SCRIPTS; test Telugu/Hindi degraded-state dialogues |
 | H15/H16 | BR-GOV-001, BR-CALL-002, BR-AUD-004/005 | DATABASE_DESIGN (complete lock ordering), SYSTEM_DESIGN, CONFIGURATION; BD14 |
 | H17/H18 | BR-BIL-010, section 1.2 | COSTS, BUILD_READINESS; BD12 and BD18 |
 | M01 | BR-AI-003/004 | PRD, UX, CALL_SCRIPTS publication order |
-| M02 | BR-MSG-002, BR-APT-005/006 | DATABASE_DESIGN, API_DESIGN |
-| M03/M06 | Section 1.2, BR-CALL-001 | V1_SCOPE, README, product guide, Stitch screens; remove live cold-calling implication |
+| M02 | BR-MSG-002, BR-APT-005/006 | DATABASE_DESIGN, [API](../04-engineering/API_SPECIFICATIONS.md#registered-routes) |
+| M03/M06 | Section 1.2, BR-CALL-001 | V1_SCOPE, README, product guide and the UI/UX specification. Remove any implication of live cold calling |
 | M04/M05 | BR-OPS-007, BR-REP-007 | SERVICE_QUALITY, PROJECT_STATUS; BD15 |
-| M07/L01 | Section 1, scope/authority | STITCH_PROMPTS.html exclusion header; clearly mark historical docs |
+| L01 | Section 1, scope/authority | Mark superseded documents as historical and link to current scope |
 
-Use the existing [account approvals and evidence](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase), [recovery procedure](../05-operations/RUNBOOK_RECOVERY.md) and [action trace](../04-engineering/API_DESIGN.md). The conceptual model belongs here. Storage examples remain provisional until the affected policy decisions are approved.
+Use the existing [account approvals and evidence](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase), [recovery procedure](../05-operations/RUNBOOK_RECOVERY.md) and [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts). The conceptual model belongs here. Storage examples remain provisional until the affected policy decisions are approved.
 
 ## 24. Readiness and change control
 

@@ -1,8 +1,26 @@
 # reachOut
 
+For each tab, compare the [registered operations](../04-engineering/API_SPECIFICATIONS.md#registered-routes) with the [phase contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts). Show draft saved, processing, waiting for confirmation, verified and failed as separate states. A preview cannot imply a real call or charge.
+
 ## UI/UX Design Specification
 
 **V1.0 · Proposed design · India**
+
+Maintain navigation, page layouts and interaction states here. Use [call scripts](CALL_SCRIPTS.md) for spoken wording and [typography.css](typography.css) for the type scale.
+
+[Navigation](#3-application-sitemap) · [Role journeys](#4-user-journeys) · [Loading and errors](#5-empty-loading-and-error-states) · [Visual design](#6-visual-design) · [Mobile layouts](#8-responsive-layout) · [AI employees](#13-ai-employee-setup)
+
+### Page review checklist
+
+| Area | What to check |
+|---|---|
+| Sign-in and workspace | The local form uses email and password. Show business selection, email codes, privileged MFA and recovery only when supported. Check [role permissions](../../FEATURE_LIST.md#separate-permissions-by-phase) on entry and after switching businesses. |
+| Dashboard, leads and tasks | Show the next action, owner and deadline. Representatives see assigned work only. Keep private transfer reasons and backup names out of their views. Distinguish no results from denied access. Show due and overdue counts for the active business and current assignments. Clear private details and forms after access loss. |
+| Team coverage | Offer eligible successors only. Show the Owner the work and deadlines before planned removal. Emergency removal with no backup puts work in recovery until the Owner assigns it. |
+| AI employees | Keep the directory, hiring form and employee details separate. Reopen the saved draft in its original mode. Distinguish text testing, voice testing, publication and live calling. |
+| Business knowledge | Use one [shared library](../../FEATURE_LIST.md#72-business-knowledge). Show the source version, selected pages, review status and employee access. Let reviewers inspect evidence and retry failed processing without losing the approved version. |
+| Calling and billing | Show why a scheduled call, dispatch or retry is blocked and who can resolve it. Keep spending controls with authorized billing users. |
+| Platform console | Keep [provider settings](../../FEATURE_LIST.md#f18--platform-administration-and-finance) in the platform area. Separate configuration, operational checks and financial decisions by permission. |
 
 Use the [feature list](../../FEATURE_LIST.md) for the behavior behind each screen and [Progress](../../PROGRESS.md#phases) for acceptance. A shared screen can have several decisions. For example, customer details, privacy requests and enquiry closure have separate checks even when opened from the same record.
 
@@ -20,18 +38,18 @@ Give a busy sales team a simple answer to “What do I need to do now?” A cust
 
 Use [feature names](../04-engineering/FRONTEND_ARCHITECTURE.md#feature-folders) and [screens by phase](../04-engineering/FRONTEND_ARCHITECTURE.md#screens-by-phase). Make each journey work through the server and the saved result. Restrict internal test controls, project status and team assignments to the development workspace.
 
-Show the selected business, such as reachOut, separately from the product logo. The private sales workspace supports owners, managers, representatives and reviewers. Platform operations use a separate console. The entire customer journey works by phone. A verified caller may optionally request one WhatsApp booking confirmation where enabled. See [Screen References](STITCH_SCREENS.md) and [Call Scripts](CALL_SCRIPTS.md).
+Show the selected business, such as reachOut, separately from the product logo. The private sales workspace supports owners, managers, representatives and reviewers. Platform operations use a separate console. The entire customer journey works by phone. A verified caller may optionally request one WhatsApp booking confirmation where enabled. See [Call Scripts](CALL_SCRIPTS.md).
 
 ## 1.3 Brand assets
 
-Use the supplied files in [the web brand folder](../../apps/web/public/brand/) at their original aspect ratios. The web app serves them under `/brand/`.
+Use the supplied files in [the web brand folder](../../frontend/public/brand/) at their original aspect ratios. The web app serves them under `/brand/`.
 
 | File | Where it appears |
 |---|---|
-| [`reachout-logo.svg`](../../apps/web/public/brand/reachout-logo.svg) | Sign-in (`/sign-in`), expanded desktop sidebar header in both consoles and email headers |
-| [`favicon.svg`](../../apps/web/public/brand/favicon.svg) | Browser tabs, bookmarks and PWA/mobile home-screen icons |
-| [`reachout-icon.svg`](../../apps/web/public/brand/reachout-icon.svg) | Collapsed sidebar, compact mobile header and loading spinners |
-| [`reachout-logo-mono.svg`](../../apps/web/public/brand/reachout-logo-mono.svg) | Printable invoices and billing receipts, including PDFs, at `/app/settings/billing` and `/admin/payments` |
+| [`reachout-logo.svg`](../../frontend/public/brand/reachout-logo.svg) | Sign-in (`/sign-in`), expanded desktop sidebar header in both consoles and email headers |
+| [`favicon.svg`](../../frontend/public/brand/favicon.svg) | Browser tabs, bookmarks and PWA/mobile home-screen icons |
+| [`reachout-icon.svg`](../../frontend/public/brand/reachout-icon.svg) | Collapsed sidebar, compact mobile header and loading spinners |
+| [`reachout-logo-mono.svg`](../../frontend/public/brand/reachout-logo-mono.svg) | Printable invoices and billing receipts, including PDFs, at `/app/settings/billing` and `/admin/payments` |
 
 Give the product image the accessible name “reachOut”. Keep the loading icon decorative beside a visible status message. Only the surrounding ring rotates, and it stays still with reduced motion. The home-screen PNGs at 180, 192 and 512 px are exports of `favicon.svg`. Refresh them when the favicon changes.
 
@@ -64,7 +82,7 @@ For email headers, use the full logo with an absolute HTTPS asset URL and a text
 | Reports | `/app/reports` | Compare attendance and cost |
 | Settings | `/app/settings` | Review business details and phone routes |
 
-These paths are proposed navigation contracts. A frame can be an alternate state on one route. Recheck current access before resolving any deep link, including Back and cached tabs. An expired session goes to sign-in. On a revoked grant, wrong business or unassigned record, clear sensitive data and show “You do not have access” without confirming whether the record exists. On stale edits refresh the authorized version and require a fresh decision. Do not silently repeat a submission.
+These paths are proposed navigation contracts. One route can show several states. Recheck current access before resolving any deep link, including Back and cached tabs. An expired session goes to sign-in. On a revoked grant, wrong business or unassigned record, clear sensitive data and show “You do not have access” without confirming whether the record exists. On stale edits refresh the authorized version and require a fresh decision. Do not silently repeat a submission.
 
 Representatives see assigned records. Verified caller context unlocks only approved fields for that subject and action. Reviewers see masked outcomes and a flag action. Only the business owner sees billing. Platform grants expose only their permitted administrative fields, with a separate finance grant for reconciliation. Enforce field access on the server before rendering.
 
@@ -77,20 +95,29 @@ Use the [required workspace flow](../../FEATURE_LIST.md#required-workspace-flow)
 | Numbers & channels, Credits & billing, Settings | Settings → Phone & access or Billing | Status, remaining setup, who can act and a way back after checkout. Show Developers only for approved connections and roles. |
 | AI employees | AI EMPLOYEES → All employees | Active count, mode, status, assignment and published version. Keep Hire an employee visible beside the list. Open an employee to edit its own draft. |
 | Calling | Phone & access for Inbound, Leads → Instant leads, Campaigns for Bulk and Today’s work for requested callbacks | Show who handles each entry point and whether it is ready. Keep import separate from launch. On mobile, put Campaigns under More. |
-| Leads & Results | Leads → Pipeline or List | Keep [totals, filters and cards](../../FEATURE_LIST.md#44-lead-pipeline) consistent. Label Hot and Difficulty in text. Show permitted export and follow-up actions. |
+| Leads & Results | Leads → Pipeline or List | Keep [totals, filters and cards](../../FEATURE_LIST.md#f04--leads-and-enquiries) consistent. Label Hot and Difficulty in text. Show permitted export and follow-up actions. |
 | Conversations and Performance | Calls and Reports | Link the enquiry, call log and employee results. Preserve filters and position on return. Recheck access before showing any detail. |
 
 ## 3.1 Business billing and platform routes
 
 A business owner opens Billing under Settings. A platform administrator enters a separate console after authorization. Use the same logo with a separate “Platform admin” label. Show the current business or platform context in the header. An owner with multiple memberships explicitly selects the active business. On mobile, offer owner billing under More → Settings. Keep platform navigation separate. Show the saved monthly terms, available minutes and renewal date. Explain actual call duration and billed minutes separately. Warnings explain the effect on new calls. Never imply an automatic charge or present an unapproved price as an offer.
 
-| Area | Route | Frames and task |
+| Area | Route | Task |
 |---|---|---|
-| Owner billing | /app/settings/billing | B01, B03–B05 · See quota, complete hosted checkout, review invoices and schedule cancellation |
-| Overview | /admin/dashboard | P01 · Inspect business counts, monthly recurring revenue and exceptions |
-| Businesses | /admin/businesses and /admin/businesses/:id | P02–P03 · Invite an owner, inspect limits, suspend or restore service |
-| Subscriptions | /admin/subscriptions | P06 · Inspect contracts, changes and effective dates |
-| Payments | /admin/payments | P08 · Inspect attempts and provider refunds. Reconciliation requires the finance grant. |
+| Owner billing | /app/settings/billing | See quota, complete hosted checkout, review invoices and schedule cancellation |
+| Overview | /admin/dashboard | Inspect business counts, monthly recurring revenue and exceptions |
+| Businesses | /admin/businesses and /admin/businesses/:id | Invite an owner, inspect limits, suspend or restore service |
+| Subscriptions | /admin/subscriptions | Inspect contracts, changes and effective dates |
+| Payments | /admin/payments | Inspect attempts and provider refunds. Reconciliation requires the finance grant. |
+
+**Planned platform navigation.** Use [the feature register](../../FEATURE_LIST.md#f18--platform-administration-and-finance) for status. Show sections only when implemented and permitted. Use the current environment and role in the header. Never show private customer details in a platform view.
+
+| Phase | Area | Permitted work |
+|---|---|---|
+| 1 | Global users and Access | F18.21–F18.22 · Find a masked identity, preview the impact and revoke access. Keep business memberships in the Owner workspace. |
+| 1, 10 | Health and Incidents | F18.31–F18.32 · Show a masked summary on Overview. Operations can open the affected service, assign an incident and verify recovery. Add phone routes in Phase 10. |
+| 3–6, 9 | AI capabilities | F18.23–F18.27 · Separate Models, Knowledge settings, Tools, Connectors and MCP, and Voices. Explain blocked combinations and link to provider approval. |
+| 11 | Subscriptions, Wallets and Invoices | F18.28–F18.30 · Finance follows an accepted term through reservations, usage, invoice and payment evidence. Keep checkout in Owner billing. |
 
 **Owner journey.** Check usage → check the accepted model, price and effective date → use hosted checkout when payment is required → wait for verified settlement → see receipt. A payment in progress exposes Check status. Only a verified retryable failure exposes retry on that invoice. A second actual charge shows finance review, separate from the single accepted settlement. Show a verified provider refund against its original charge. No owner or console refund initiation. Scheduled cancellation shows remaining access and its cutoff.
 
@@ -114,7 +141,7 @@ Give the business name and AI disclosure. Answer in the language requested. Allo
 
 ## 4.4 Other role views
 
-Use the [role permissions by phase](../../PROGRESS.md#role-permissions-by-phase) for each screen. Show the owner Team and Billing within scope. A manager sees business settings and spending limits. A Reviewer opens a masked call and can flag an outcome. Keep correction, approval and restoration controls out of that view.
+Use the [role permissions by phase](../../FEATURE_LIST.md#separate-permissions-by-phase) for each screen. Show the owner Team and Billing within scope. A manager sees business settings and spending limits. A Reviewer opens a masked call and can flag an outcome. Keep correction, approval and restoration controls out of that view.
 
 In the platform console, show policy controls to Platform Admin, connection checks to Operations and financial evidence to Finance. Show a masked status where detail is restricted. Clear earlier details when access changes.
 
@@ -130,7 +157,7 @@ In the platform console, show policy controls to Platform Admin, connection chec
 | Demo only, unsent callback closed | Kavya booked at 4:05 pm. The 5 pm call was cancelled. | View booking |
 | Demo confirmed, fees outstanding | Demo booked. The 5 pm call about fees is still scheduled. | View remaining question |
 | Free minutes exhausted | No minutes left for new promises. Eligible reserved calls can continue. | Review reservations |
-| Hard spend or safety cap · E06 | Affected outgoing calls are paused, including reserved calls. Inbound fallback remains available. | Review limit |
+| Hard spend or safety cap | Affected outgoing calls are paused, including reserved calls. Inbound fallback remains available. | Review limit |
 | Approved renewal grace | Only eligible calls already funded can run before the cutoff. | View approved cutoff |
 | Grace expired or unapproved | Automated follow-up paused. Staff review required. | Open work queue |
 | Administrative suspension | Service restricted. Payment cannot remove this restriction. | View reason and support |
@@ -151,13 +178,13 @@ Use Inter throughout the business workspace, platform console and billing screen
 
 ## 6.1 Responsive typography & tokens
 
-The web app implements this visual system through two centralized stylesheets in `apps/web/src/styles/`:
+The web app implements this visual system through two centralized stylesheets in `frontend/src/styles/`:
 - `tokens.css` (single source of truth for palette, `clamp()` typography, spacing, radii, and touch targets)
 - `system.css` (`@layer reset, base, layout, primitives;` consuming `var(--*)` tokens exclusively)
 
 Do not create per-component CSS files or hardcode colors/sizes in `.tsx` files. See [Frontend Architecture & UI Design Pattern](../04-engineering/FRONTEND_ARCHITECTURE.md) for the full component, validation, and security rules.
 
-Use [typography.css](typography.css) for the reference CSS scale and [the shared Stitch style](STITCH_GEMINI_MASTER.md#shared-style) when generating frames. Inter loads at weights 400, 500, 600 and 700. The fallback stack uses the Apple system font, Roboto, Segoe UI and available script fonts. Keep the browser’s root font size adjustable.
+Use [typography.css](typography.css) for the reference CSS scale. Inter loads at weights 400, 500, 600 and 700. The fallback stack uses the Apple system font, Roboto, Segoe UI and available script fonts. Keep the browser’s root font size adjustable.
 
 | Role | CSS size token | Range at a 16 px root | Weight | Line height |
 |---|---|---|---|---|
@@ -186,50 +213,50 @@ At desktop width, use a 240 px sidebar, a work list and a detail panel. On mobil
 
 # 9. V1 workspace checks
 
-- D13 shows the configured provider’s draft answers and voice preview alongside observed staff checks. D10 shows masked review data. D14 shows the managed route and optional confirmation readiness.
-- D05 can show the caller’s separate decision after confirmed booking. D08 reports message delivery independently. Never prompt when disabled. D07 allows explicit reassignment with no change to the due time.
-- On M03, allow the source note to collapse and scroll the sheet independently of Save. On M05, keep Stop sales calls near the customer header and View booking in the footer. Stop remains immediate and always visible.
-- At 1280 and 1366 px, P02 uses four primary columns and a drawer. P06 reports stale data as “This subscription changed. Refresh to continue.” Do not display technical locks.
-- At 360, 390 and 430 px, stack the B01, B03, B04 and B05 labels, totals and primary actions. No extra mobile routes. Verify keyboard access, script wrapping, target separation and horizontal overflow before sign-off.
+- The script editor shows the configured provider’s draft answers and voice preview alongside observed staff checks. Quality review shows masked review data. Phone setup shows the managed route and optional confirmation readiness.
+- Booking confirmation can show the caller’s separate decision after confirmed booking. The calendar reports message delivery independently. Never prompt when disabled. The task list allows explicit reassignment with no change to the due time.
+- On the mobile callback form, allow the source note to collapse and scroll the sheet independently of Save. On mobile customer details, keep Stop sales calls near the customer header and View booking in the footer. Stop remains immediate and always visible.
+- At 1280 and 1366 px, the business list uses four primary columns and a drawer. the subscriptions page reports stale data as “This subscription changed. Refresh to continue.” Do not display technical locks.
+- At 360, 390 and 430 px, stack billing labels, totals and primary actions. No extra mobile routes. Verify keyboard access, script wrapping, target separation and horizontal overflow before sign-off.
 
 # 10. Support and integration states
 
-V1 uses existing surfaces. D14 shows configured service health and fallback. D07 shows owner, next action and deadline for unresolved work. D10 includes a masked reference for reporting a problem. P01 shows service exceptions without exposing customer content. B04 distinguishes a pending check from an actionable failure. Include last checked time and one safe next step.
+V1 uses existing surfaces. Phone setup shows configured service health and fallback. The task list shows owner, next action and deadline for unresolved work. Quality review includes a masked reference for reporting a problem. The platform overview shows service exceptions without exposing customer content. The billing page distinguishes a pending check from an actionable failure. Include last checked time and one safe next step.
 
-Reserve a future Settings → Connections page for owner-managed accounts. Follow the setup, mapping, preview, conflict and disconnect states in [Integration design](../04-engineering/INTEGRATIONS.md). Keep connection credentials, arbitrary endpoints and MCP controls outside the current 42-state design brief.
+Reserve a future Settings → Connections page for owner-managed accounts. Follow the setup, mapping, preview, conflict and disconnect states in [Integration design](../04-engineering/INTEGRATIONS.md). Keep connection credentials, arbitrary endpoints and MCP controls outside the current workspace.
 
 ## 11. Customer safety and staff continuity
 
-**Current screens.** The [router](../../apps/web/src/app/router.tsx) exposes Login and Sign up. An Owner adds a member directly. Managers can read Team & Roles. The [Phase 1 access review](../../PROGRESS.md#authentication-and-rbac) distinguishes the active form from D11. Keep the email entry and workspace context familiar as verification changes. Only show a code prompt when the server requires it.
+**Current screens.** The [router](../../frontend/src/app/router.tsx) exposes Login and Sign up. An Owner adds a member directly. Managers can read Team & Roles. The [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today) distinguishes the active form from planned verification steps. Keep the email entry and workspace context familiar as verification changes. Only show a code prompt when the server requires it. Show a workspace load failure separately from a successful empty list. Do not show a confirmed customer action based on a local chat response.
 
 **Sign-in and permissions.** Sign-in establishes identity. Role-based access control (RBAC) determines the screens, actions and fields for this business. Representatives see current work and deadline only within their assignment. Never render a hidden backup as “unassigned”. Clear restricted data on access loss.
 
-**D11 · Email and authenticator.** Ask for the invited or registered address. Use “If this email is eligible, we’ll send a code.” Support paste and keyboard entry for the six digits. Show the five-minute expiry, resend cooldown, attempt limit and an option to change the address. State that only the newest email code works.
+**Email and authenticator.** Ask for the invited or registered address. Use “If this email is eligible, we’ll send a code.” Support paste and keyboard entry for the six digits. Show the five-minute expiry, resend cooldown, attempt limit and an option to change the address. State that only the newest email code works.
 
 For [privileged roles](../../FEATURE_LIST.md#sign-in-by-role), label the next step “Enter the code from your authenticator app”. For initial setup show the pairing QR code and an accessible manual setup option in the protected flow. Confirm with an app code. Never display setup secrets again after enrollment. Offer “Lost your device?” and show recovery status without opening the workspace. Never include codes or setup data in screenshots or analytics.
 
-- D03 stays anonymous until an authorized employee completes the approved check. D04 indicates staff verification, scope and expiry. Loss of proof clears private panels and cached history. Only a signed-in authorized verifier issues or revokes proof. Record verifier, method reference, result, time, session, association, scope and expiry. For two linked people never list both to a caller. Failure, expiry or a new speaker clears cached details and stops private actions immediately. Keep public help and stop available. BD01 method and lifetime remain open.
-- D08 displays one shared calendar. Pilot capacity is one across all hosts. Require the staffed team and a named active backup covering the interval before D04–05 confirmation or a move. Host may be pending. During an uncertain move protect old and new intervals. Show held, confirmed and uncertain separately without double counting. Show another date for zero available slots and one choice for a single slot. A conflict refreshes availability. Unknown calendar results show E02 and an owner, with no resubmit. Show a stale delivered summary separately.
-- D02, M02, M05 and in-call stop invoke the same immediate policy. On E03 and M06 show saved only for committed suppression plus independently recoverable evidence. A durable 202 is pending. An unverified 503 is urgent. Neither permits a success claim or forced restoration. Pending capture and unverified capture show separate paused states, owner and status lookup. Never ask for a second confirmation.
-- D07, E04 and E08 show the current owner, original deadline and next action. Show the fallback owner and private cause only to authorized supervisors. A conflicting assignment refreshes before another edit. Escalate gaps to the backup or show a coverage incident. D10 flags create review work. QA has no restoration controls.
-- D11 clears the old workspace on switch. Deny expired invitations, removed members and unassigned records even via deep links. P03 preserves existing work on restriction. P08 reconciliation needs finance authority. B01 shows the accepted price, usage units and cutoff. Never invent a price or allow unapproved overage.
-- Check each state with keyboard, screen reader, enlarged text, narrow screen and interrupted network. Announce pending and failed status in text, preserve focus and never use color alone. Review [action and test coverage](../04-engineering/API_DESIGN.md) before signing off.
+- The incoming caller stays anonymous until an authorized employee completes the approved check. The caller panel indicates staff verification, scope and expiry. Loss of proof clears private panels and cached history. Only a signed-in authorized verifier issues or revokes proof. Record verifier, method reference, result, time, session, association, scope and expiry. For two linked people never list both to a caller. Failure, expiry or a new speaker clears cached details and stops private actions immediately. Keep public help and stop available. BD01 method and lifetime remain open.
+- The booking page displays one shared calendar. Pilot capacity is one across all hosts. Require the staffed team and a named active backup covering the interval before booking confirmation or a move. Host may be pending. During an uncertain move protect old and new intervals. Show held, confirmed and uncertain separately without double counting. Show another date for zero available slots and one choice for a single slot. A conflict refreshes availability. Unknown calendar results show a pending check and an owner, with no resubmit. Show a stale delivered summary separately.
+- Desktop, mobile and in-call stop requests follow the same immediate policy. Show “Saved” only for committed suppression plus independently recoverable evidence. A durable 202 is pending. An unverified 503 is urgent. Neither permits a success claim or forced restoration. Pending capture and unverified capture show separate paused states, owner and status lookup. Never ask for a second confirmation.
+- Tasks and escalation notices show the current owner, original deadline and next action. Show the fallback owner and private cause only to authorized supervisors. A conflicting assignment refreshes before another edit. Escalate gaps to the backup or show a coverage incident. Quality flags create review work. QA has no restoration controls.
+- Clear the previous workspace when switching businesses. Deny expired invitations, removed members and unassigned records even via deep links. Preserve existing work when restricting a business. Payment reconciliation needs finance authority. Billing shows the accepted price, usage units and cutoff. Never invent a price or allow unapproved overage.
+- Check each state with keyboard, screen reader, enlarged text, narrow screen and interrupted network. Announce pending and failed status in text, preserve focus and never use color alone. Review [pending and final responses](../04-engineering/API_SPECIFICATIONS.md#contract-review) and [manual cases](../06-planning/MANUAL_TESTING.md) before signing off.
 
 ## 12. Commitment and funding variations
 
 | Surface | Visible decision | Error or alternate state |
 |---|---|---|
-| D02, E01, M02–03 | Show enquiry, agreed purposes and current callback revision. Explicitly accept combined purposes and a replacement time. | No agreement leaves original scope intact. No funding means no confirmation. Hold a time the customer has explicitly rejected. |
-| D01, D05–07, M01, M04–05 | Start at 3 due / 2 booked. Demo only ends at 2 / 3. Demo plus open fees ends at 3 / 3. Show one booking. Optional permission requires verified booking independently of callback closure. | Partial completion leaves the outstanding question visible and retains its call. No blanket cancellation claim. |
-| D02, D07, D09, E08, M02, M04 | Distinguish local skip, carrier acceptance, verified no-answer, bounded retry scheduled, unknown submission, cancellation requested and staff disposition. Include attempt ordinal and next eligible time. | Unknown carrier outcome blocks every new dial on the phone. No manual retry shortcut. |
-| B01, B04 and P03 | For December show 620 consumed + 80 reserved + 300 free = 1,000 minutes. Label the term. Show a grace cutoff only if approved. Separate grace end from contract expiry. | Free balance of zero preserves eligible funded work. Unfunded, expired or suspended obligations go to staff. |
-| P08 | Show distinct funds captured, invoice settlement, surplus and provider refunds separately. | Repeated receipt counts once. A second transaction opens a finance exception without a second term. |
+| Callback scheduling and conflicts | Show enquiry, agreed purposes and current callback revision. Explicitly accept combined purposes and a replacement time. | No agreement leaves original scope intact. No funding means no confirmation. Hold a time the customer has explicitly rejected. |
+| Dashboard, booking and follow-up | Start at 3 due / 2 booked. Demo only ends at 2 / 3. Demo plus open fees ends at 3 / 3. Show one booking. Optional permission requires verified booking independently of callback closure. | Partial completion leaves the outstanding question visible and retains its call. No blanket cancellation claim. |
+| Callback tasks and call history | Distinguish local skip, carrier acceptance, verified no-answer, bounded retry scheduled, unknown submission, cancellation requested and staff disposition. Include attempt ordinal and next eligible time. | Unknown carrier outcome blocks every new dial on the phone. No manual retry shortcut. |
+| Usage and account restrictions | For December show 620 consumed + 80 reserved + 300 free = 1,000 minutes. Label the term. Show a grace cutoff only if approved. Separate grace end from contract expiry. | Free balance of zero preserves eligible funded work. Unfunded, expired or suspended obligations go to staff. |
+| Payments | Show distinct funds captured, invoice settlement, surplus and provider refunds separately. | Repeated receipt counts once. A second transaction opens a finance exception without a second term. |
 
 ---
 
 # 13. AI employee setup
 
-**Current local workflow.** Owners and managers open [AI employees](../../PROGRESS.md#phase-2-build) from the sidebar or **More** on mobile. Use **All employees**, **Hire an employee** or an employee’s name. The detail page contains Overview, one mode tab, Call script, Training, Test chat, Connectors, Actions, Outcomes, Voice and Settings. Show the difference between saved preferences and a connected account. Follow the [access table](../../FEATURE_LIST.md#current-access-and-planned-roles) on direct links and in the menu. Staff accounts stay in Team. Live readiness and publication below remain design targets.
+**Current local workflow.** Owners and managers open [AI employees](../../PROGRESS.md#phase-2) from the sidebar or **More** on mobile. Use **All employees**, **Hire an employee** or an employee’s name. The detail page contains Overview, one mode tab, Call script, Training, Test chat, Connectors, Actions, Outcomes, Voice and Settings. Show the difference between saved preferences and a connected account. Follow the [access table](../../FEATURE_LIST.md#current-access-and-planned-roles) on direct links and in the menu. Staff accounts stay in Team. Live readiness and publication below remain design targets.
 
 ### Planned employee navigation
 
@@ -245,9 +272,13 @@ For [privileged roles](../../FEATURE_LIST.md#sign-in-by-role), label the next st
 
 Keep business connections, number inventory, wallet and billing in the workspace. The employee selects approved resources only. A draft can reach Test chat before number assignment. See [phase checks](../06-planning/MANUAL_TESTING.md#employee-journey-checks).
 
+**Test chat first.** Keep the current employee, revision and language visible. Let a tester start fresh, inspect the source passage and see a pending operation resolve. When the date changes, remove the old confirmation. Show a saved booking separately from a pending lead update. Distinguish an unavailable model from an unanswered question. Use the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) for the review screen.
+
+**Phase 4 · Knowledge.** Today the tester sees a source title and type. Design the [Stage 3 citation](../../FEATURE_LIST.md#72-business-knowledge) to open the permitted passage and its version. Add import and refresh states in Stage 4. Let authorized managers open the [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge) from Training. Show owner, language, audience, source type, current version, assigned employees, last refresh and status. Separate source removal from removing this employee’s access. Before withdrawal, show affected employees. Keep the previous valid version visible during refresh. Explain failed steps, show retry where allowed and avoid exposing private source addresses.
+
 ## AI employees menu
 
-Place this group between Dashboard and Leads in the business sidebar. Use the same group under **More** on mobile. The shortcuts open the existing D12 setup views.
+Place this group between Dashboard and Leads in the business sidebar. Use the same group under **More** on mobile. The shortcuts open the employee setup views.
 
 ```text
 AI EMPLOYEES
@@ -268,15 +299,15 @@ AI EMPLOYEES
 Use the [settings matrix](../05-operations/CONFIGURATION.md#who-controls-each-setting) to decide what each person can edit. Show the selected business, source of each limit, units, effective date and permitted range. Describe the affected work before saving. Explain why an edit is blocked and who can resolve it. On a conflict, show the current version and preserve the proposed changes for comparison.
 
 - **[Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase).** Show service health, businesses, languages, limits and approved choices. Keep platform policy edits separate from the values selected by a business.
-- **Providers (P01).** Show service, environment, business scope, masked account, last check and blocking reason. Let Platform Admin compare choices, review affected work and record a reason before enabling, pausing or restoring a provider. Show who can verify each blocker. Never preselect a replacement based on price. Keep account secrets and payment routing controls out of P08. See the [account approvals by phase](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase).
+- **Providers.** Show service, environment, business scope, masked account, last check and blocking reason. Let Platform Admin compare choices, review affected work and record a reason before enabling, pausing or restoring a provider. Show who can verify each blocker. Never preselect a replacement based on price. Keep account secrets and payment routing controls out of P08. See the [account approvals by phase](../05-operations/THIRD_PARTY_APPS.md#accounts-by-phase).
 - **Restricted platform work.** Operations verifies line, calendar and gateway connections. Finance reviews approved terms, supplier funds, grace and reconciliation. Hide actions without the matching grant. Never show credentials.
 - **[Business Admin](../../FEATURE_LIST.md#business-admin-by-phase).** Identify the selected business. Show the permitted range beside each local value. Keep owner billing and access reasons separate from manager spending thresholds and transfer reasons. Show source and purpose lists beside the active offer. Keep access reasons and transfer reasons under Team. Preview available demo and callback times separately for a chosen day. Use a blocked time to explain the relevant holiday, coverage gap or restriction.
 - **History.** Display retired labels on the original decisions. Do not offer them on new forms. Recheck open drafts after a change.
 
 ### Calling language controls
 
-- **Platform admin → Languages (F11A).** Show the code, name, native name, availability and speech evidence. Before disabling, show affected businesses, routes and pending promises to authorized operators without exposing callers.
-- **Business settings → Languages (F04M).** Show only platform-enabled choices for selection. Keep a disabled former choice visible with the reason. Choose one default. Flag unavailable defaults and unsupported voices.
+- **Platform admin → Languages (F18.7).** Show the code, name, native name, availability and speech evidence. Before disabling, show affected businesses, routes and pending promises to authorized operators without exposing callers.
+- **Business settings → Languages (F03.5).** Show only platform-enabled choices for selection. Keep a disabled former choice visible with the reason. Choose one default. Flag unavailable defaults and unsupported voices.
 - **Scripts and calls.** Build the review list from selected languages. Keep ready choices available when another fails review. Use the same catalog for lead forms, imports, call history and report filters. Label retired languages in history.
 
 ## 13.1 First visit and return
@@ -304,14 +335,14 @@ On return, show the last saved draft alongside the current approved version, the
 > **Hindi fee answer needs review.** The earlier test used version 3.  
 > **Review fee answer** · Compare versions · View test results
 
-## 13.2 Business details and knowledge · D12
+## 13.2 Business details and knowledge
 
 1. **Job.** Set the internal name, spoken business name, offer, objective, responsible manager, supported call directions and limits. Keep mandatory disclosure, privacy and stop rules visible and locked.
 2. **Business context.** Collect service area, hours, holidays, timetable, fee per course, taxes, exclusions, common questions and pronunciations. Leave missing values blank. Label answers **Public**, **Verification required** or **Staff only**. A staff-only item can guide routing but cannot be spoken to the caller.
 3. **Facts and rules.** Provide search and filters for type, topic, language and review state. Each item shows its source, owner, effective dates and last review. **Add fact** asks what is true. **Add rule** asks what the assistant must do or avoid. Flag overlapping answers on the same topic. Keep proposed changes in a draft.
 4. **Try an answer.** Select a language and caller context, then enter a staff question. Show the reply, supporting item and version, or why the assistant must defer. For “Can you waive the fee?” show “No approved discount. Offer staff help.” **Suggest a correction** starts an edit with no caller details. If the source changes, mark the old result **Needs retest**.
 
-## 13.3 Script, voice and outcomes · D13
+## 13.3 Script, voice and outcomes
 
 | Editor section | Controls and feedback |
 |---|---|
@@ -321,7 +352,7 @@ On return, show the last saved draft alongside the current approved version, the
 | Actions | For each supported action show the trigger, required proof, expected saved result and fallback. Example “Calendar unavailable. Offer staff help. Do not confirm a slot.” Keep unavailable actions disabled with a reason. A script edit cannot enable a provider. |
 | Outcomes and captured answers | Define each job outcome with an example and a counterexample. Set field label, purpose, type and allowed choices. Separate information supplied before the call from answers collected during it. Show **Not captured** for unknown answers. Keep **Offer declined**, **Stop requested**, **No answer** and **Call failed** distinct. |
 
-## 13.4 Rehearse, compare and recover · D13
+## 13.4 Rehearse, compare and recover
 
 Show the saved draft and **Check results** side by side. Select a revision, language and scenario. Display actual provider wording and source. A preview cannot trigger a customer action. Show evidence from approved staff calls separately, including observed read-back, result, receipt and measured time. Use **Not run** for missing checks. Mark mismatches **Needs review** and link to the affected step.
 
@@ -335,13 +366,13 @@ Show one row per selected language for the [four required scenarios](../01-produ
 | Ready for review | Show what changed, the test results and who can approve it. Publication affects future calls. Route approval remains separate. |
 | Rollback or withdrawal | Show the selected version, current validity and affected claims. Require a reason. Disable invalid versions. Withdrawn claims stop immediately. Existing bookings remain intact. |
 
-## 13.5 Calling readiness and feedback · D14, Calls and Reports
+## 13.5 Calling readiness and feedback in calls and reports
 
 Show blocked callback reasons before dispatch. On resume, refresh eligibility. Keep test calls visibly labelled and out of live totals. Match filters across summaries, detail and permitted exports. Show low-balance warnings and separate optional quiet-hour summaries from urgent safety alerts.
 
 Present separate rows for **Inbound** and **Requested callbacks**. Show the masked route, staffing and backup, IST hours, holiday exceptions, call window, relevant source, retry eligibility and status where applicable. Explain blockers in plain language. For example, “Requested callbacks paused. The outbound route needs approval from operations.” Never offer an unrestricted dial or number purchase. A missing route leaves rehearsal available.
 
-After a call, show connection result, verified action, open question, accountable staff owner and due time. Link **View enquiry** only where authorized. A missed inbound call enters staff review. An uncertain prior attempt offers **Check status** without a redial option. Keep the existing [number protection states](../06-planning/F05-UX.md) and [enquiry views](../06-planning/F05A-UX.md).
+After a call, show connection result, verified action, open question, accountable staff owner and due time. Link **View enquiry** only where authorized. A missed inbound call enters staff review. An uncertain prior attempt offers **Check status** without a redial option. Keep the existing [number protection states](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) and [enquiry views](../../FEATURE_LIST.md#f04--leads-and-enquiries).
 
 In Calls and Reports synchronize **Include test calls**, off by default. Keep a **Test call** badge and a separate subtotal when included. With tests only, say “No live calls in this period.” Keep live conversion denominators unchanged. Filter by time, direction, employee version and outcome. Opening a result preserves the selected filters on return.
 
@@ -351,4 +382,4 @@ At 780 px and below stack the editor, rendered preview and test results. Show on
 
 ## Managed phone setup within existing screens
 
-Use D14 for owner setup and manager readiness, P01 for operational alerts, P03 for assisted allocation and B01 for customer usage. Show **Phone setup pending** alongside **Subscription active** when appropriate. Give each blocked step a reason, responsible party and next action. Keep documents and billing secrets out of previews. Use role-restricted provider funding details only in the platform console. Rehearse status changes with fictional data under [BD19](../02-domain/BUSINESS_RULES.md#143-managed-cloud-telephony-and-commercial-release-gate).
+Use Phone setup for owner setup and manager readiness, Platform overview for operational alerts, Businesses for assisted allocation and Billing for customer usage. Show **Phone setup pending** alongside **Subscription active** when appropriate. Give each blocked step a reason, responsible party and next action. Keep documents and billing secrets out of previews. Use role-restricted provider funding details only in the platform console. Rehearse status changes with fictional data under [BD19](../02-domain/BUSINESS_RULES.md#143-managed-cloud-telephony-and-commercial-release-gate).

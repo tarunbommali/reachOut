@@ -1,6 +1,8 @@
 # reachOut · AI Voice Employee Platform
 
-[Documentation home](../README.md) · [Requirements](PRD.md#91-business-setup) · [V1 scope](V1_SCOPE.md#stage-matrix) · [Setup screens](../03-design/UX_DESIGN.md#13-ai-employee-setup) · [Roadmap](../../PROGRESS.md#phases)
+The planned [shared agent runtime](../04-engineering/REACHOUT_LLD.md#employee-and-chat-files) will handle the [first text conversation](../04-engineering/API_SPECIFICATIONS.md#first-chat-workflow). Reuse those approved facts, tool grants and receipts for speech. Phone activation requires its own verified release. Today the chat route uses keywords and the [provider gate](../../backend/providers/src/index.ts) keeps dispatch closed.
+
+[Documentation home](../README.md) · [Requirements](PRD.md#91-business-setup) · [V1 scope](V1_SCOPE.md#stage-matrix) · [Setup screens](../03-design/UX_DESIGN.md#13-ai-employee-setup) · [Roadmap](../../PROGRESS.md#work-packages-in-build-order)
 
 **Product requirements · Proposed V1 experience.** A manager sets up multiple multilingual AI employees to answer questions about one offer, arrange a demo or a requested callback, and involve a person when needed. The first example is a Hyderabad training centre offering Weekend Excel. The AI employee is a versioned configuration within a business. It has no employee login, staff permissions or billing authority.
 
@@ -8,7 +10,21 @@
 
 **Product goal.** Publish a reviewed assistant to an approved inbound line with a staffed fallback. Check [progress](../../PROGRESS.md) for what is built. Use repeatable tests to reduce cost before a supervised phone check. The [call design](../04-engineering/SYSTEM_DESIGN.md#how-a-call-works) defines which decisions stay on the server.
 
+**Platform approvals.** The [capability settings](../../FEATURE_LIST.md#f18--platform-administration-and-finance) cover text models (F18.23), knowledge limits (F18.24), tools (F18.25) and connectors (F18.26). Test them together in chat before selecting approved voices (F18.27). F18.10 checks the combination for the current language and environment.
+
 **Voice providers.** [Check tool access and pricing](../05-operations/THIRD_PARTY_APPS.md#phase-9) for the proposed deployment. Evaluate Sarvam first and compare Bolna under the same [provider tests](../05-operations/THIRD_PARTY_APPS.md#2-reproducible-account-tests). Platform Admin chooses the approved recognition, model, voice and action support for each language. The manager selects only compatible options. Retest a changed combination before using it. Require evidence for recording, transcripts, retention, deletion and staff transfers. Check [combined call capacity](../06-planning/COSTS.md#voice-plan-selection) and cost per completed task. Shorten repeated prompts only if native reviewers confirm that accuracy and comprehension hold. Measure connected AI time and staff handoff separately for the [minute proposal](../06-planning/COSTS.md#minute-rules). Compare [short calls](../06-planning/OUTPERO_COMPARISON.md#short-calls) at actual and rounded durations. Supplier rounding alone cannot determine customer charges. Use the same verified AI duration for Flex and Growth. Keep wallet deductions, pricing and payment decisions outside the voice assistant.
+
+## Proposed setup for an employee with a dedicated cloud number
+
+**Available in the app.** Hire and name the employee, edit Call script and Training, then assign a business-owned number in Settings. Under Voice, test a spoken enquiry, review or edit the transcript, request an answer from the saved employee configuration and play it with an available device voice. Recognition depends on browser support. Draft number assignment reserves the number within the business. Provider verification, live routing and provider-specific speech evaluation are later release steps.
+
+1. **Hire and name the employee.** The manager creates a draft under the business and gives it a name, greeting, job instructions, supported languages and a staffed handoff destination. For example, “Meera, Admissions” can explain courses and arrange callbacks.
+2. **Teach it the business context.** The manager attaches approved sources from the business library to this employee. At answer time, retrieve passages only from the employee’s allowed sources and retain their revision IDs. A course guide can explain the syllabus. Current seat availability comes from a permissioned tool. When a fact is missing, ask for clarification or offer a callback.
+3. **Choose how it hears and speaks.** For each supported language, save an approved speech-to-text (STT) model, text model, text-to-speech (TTS) model and voice ID on the employee revision. In a browser preview, let the manager speak a sample enquiry, inspect the transcript and sources, and hear the answer. Check names, prices, dates and interruptions in each language before approving the revision.
+4. **Assign the cloud SIM.** Treat it as a provider-hosted phone number. Verify control of the number, then bind its provider account and number ID to one active inbound employee release at a time. Authenticate incoming provider events and resolve the business and employee from that binding. Keep credentials server-side. Record the release on the call so a mid-call edit applies only to later calls.
+5. **Run the call.** Stream caller audio into STT. Use partial transcripts for interruption detection and a completed turn for answering. The text model receives the employee instructions, authorized context and permitted tools. Stream its reply through TTS. Stop queued playback when the caller interrupts, confirm critical values before acting, and offer staffed handoff after repeated recognition or provider failures.
+
+For release review, record time from the caller finishing to the first audible reply, interruption delay, errors on names and numbers, answer accuracy against approved sources, and handoff success. Review results by language and phone audio quality. Activate a dedicated number only after a staff phone trial passes for that employee revision.
 
 ## 1. End-to-End Workflow (7 Steps)
 
@@ -40,7 +56,11 @@ These seven steps cover the assistant within the [workspace flow](../../FEATURE_
 
 ## 2. AI employee setup
 
-**Available locally.** [Employee drafts](../../PROGRESS.md#phase-2-build) support multiple employees, a single mode per employee, a saved script, training references, voice settings, outcomes and selected actions. Rehearse displays the draft. Test chat finds matching training text and shows citations. Connector choices save without granting external access. Check [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) before enabling an action. The workflow below still requires real speech, call routing, provider evidence and approval.
+**Available locally.** [Employee drafts](../../PROGRESS.md#phase-2) support multiple employees, a single mode per employee, a saved script, training references, voice settings, outcomes and selected actions. Rehearse displays the draft. Test chat finds matching training text and shows source labels. Verify supporting passages in [Phase 4, Stage 3](../../FEATURE_LIST.md#72-business-knowledge) before reusing answers in speech. Connector choices save without granting external access. Check [employee permissions](../../FEATURE_LIST.md#ai-employee-permissions) before enabling an action. The workflow below still requires real speech, call routing, provider evidence and approval.
+
+**First milestone.** Prove the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee) in text with one saved version, one approved model, an FAQ and a dedicated calendar. Verify the booking and the lead outcome independently. Repeat the same conversation in browser speech before testing an approved staff line.
+
+**Phase 4.** The [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge) lets several employees use one approved guide. Assign access separately for each revision and audience. In chat, staff can check the source. In speech, give a short approved answer without reading private notes or links aloud.
 
 Choose one hiring mode per employee. In V1 assign **Inbound** to a number route, **Instant** to an approved lead source or **Bulk** to a reviewed campaign. A business can hire several employees in any mode. Approve requested callbacks separately. Keep the employee’s mode fixed across script edits. See the [employee relationships](../02-domain/CONCEPTUAL_ENTITY_ARCHITECTURE.md#516-ai-employee-hiring).
 
@@ -85,14 +105,14 @@ Write a precise opening per direction and language, then editable numbered steps
 
 **Decisions during the call**
 
-- **Time or intent unclear.** Clarify once where appropriate. “Not now”, refusal of this offer, wrong number and a sales stop have distinct effects. A clear stop interrupts the script immediately, even before verification. Preserve [F05 protection states](../06-planning/F05-UX.md) across everyone using this phone in this business.
+- **Time or intent unclear.** Clarify once where appropriate. “Not now”, refusal of this offer, wrong number and a sales stop have distinct effects. A clear stop interrupts the script immediately, even before verification. Preserve [sales stops](../../FEATURE_LIST.md#f10--calling-permission-and-customer-protection) across everyone using this phone in this business.
 - **Demo requested.** Read back the date and time, obtain agreement and check the single shared calendar and coverage. A hold stays pending. A confirmed booking closes only the matching unsent demo purpose. Preserve an independently agreed fee discussion. Never repeat an uncertain attempt.
 - **Person needed.** Stop qualification, offer a staffed transfer and record success only if someone answers. On failure route one task with reason, language, owner, backup and deadline. A saved task does not imply a promised call.
 - **After completion.** Store only permitted results. Optional WhatsApp stays off unless separately approved and requested for a particular verified booking. No campaign messaging, custom API actions or automatic reminders.
 
 ## 5. Actions, captured fields and outcomes
 
-Use the business’s [enquiry purposes](../../FEATURE_LIST.md#48-enquiry-purposes) for manual leads, imports and assistant setup. Demo and Fees are pilot examples. A manager can choose an approved action or staff review for each purpose. Changing the name cannot change an accepted promise or permit an extra action. If a mapping is withdrawn, send affected work to staff.
+Use the business’s [enquiry purposes](../../FEATURE_LIST.md#f04--leads-and-enquiries) for manual leads, imports and assistant setup. Demo and Fees are pilot examples. A manager can choose an approved action or staff review for each purpose. Changing the name cannot change an accepted promise or permit an extra action. If a mapping is withdrawn, send affected work to staff.
 
 Separate the connection result, customer intent, saved action and business outcome. A call can connect, yield a fee question and leave a booking pending. Each fact should remain visible.
 
@@ -127,4 +147,4 @@ From a masked result show the employee and revision, direction, language, outcom
 
 ## Delivery boundaries
 
-Follow the [roadmap and progress](../../PROGRESS.md#phases). Prepare assistant setup and staff coverage first. Enable inbound service before requested callbacks. Measure real outcomes before charging. Telugu and Hindi are the first pilot configuration. Each additional language must pass its own content, speech and staff-line checks. Test Instant and Bulk separately in Phase 10. Phase 6 tests reviewed adapters. Arbitrary customer-defined integrations stay outside V1.
+Follow the [roadmap and progress](../../PROGRESS.md#work-packages-in-build-order). Prepare assistant setup and staff coverage first. Enable inbound service before requested callbacks. Measure real outcomes before charging. Telugu and Hindi are the first pilot configuration. Each additional language must pass its own content, speech and staff-line checks. Test Instant and Bulk separately in Phase 10. Phase 6 tests reviewed adapters. Arbitrary customer-defined integrations stay outside V1.

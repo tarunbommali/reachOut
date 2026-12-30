@@ -1,5 +1,7 @@
 # reachOut
 
+Use the [wallet and billing contracts](../04-engineering/API_SPECIFICATIONS.md#package-contracts) to separate held funds, posted usage, verified payments and supplier spend. Test chat and indexing costs stay separate from billable calls.
+
 ## Cost Estimate
 
 **Estimates in INR · Original pilot figures from 22 December 2026**
@@ -8,7 +10,7 @@
 
 ---
 
-**Current spend evidence.** The [local employee editor](../../PROGRESS.md#phase-2-build) stores sample voice selections. It does not buy a number, debit credits, consume minutes or verify provider rates. The Phase 11 prices below remain proposals.
+**Current spend evidence.** The [local employee editor](../../PROGRESS.md#phase-2) stores sample voice selections. It does not buy a number, debit credits, consume minutes or verify provider rates. The Phase 11 prices below remain proposals. The PostgreSQL signup path initializes a zero balance and trial subscription only. Resolve [ledger ownership](../04-engineering/DATABASE_DESIGN.md#saved-employee-configurations), record model costs from Phase 3 and keep internal test spend outside customer charges.
 
 ## Scope of this estimate
 
@@ -28,6 +30,8 @@ The historical build estimates cover the original calling pilot. The [subscripti
 
 ## Subscription proposal
 
+For [Phase 11](../../PROGRESS.md#phase-11), Finance maintains approved plan versions (F18.16) and grace rules (F18.18). Use F18.28 for accepted subscriptions, F18.29 for wallet reservations and ledger entries, and F18.30 for itemized invoices. Payment and refund reconciliation remain F18.4–F18.5. Keep test activity out of live revenue. This feature split changes no price or margin assumption.
+
 **Growth target for buyer testing — ₹4,999 per business per month plus applicable GST.** Keep 500 AI minutes, five seats including the owner and one dedicated verified line. At 25 paying businesses and ₹4.25 per billed minute, estimated monthly contribution is ₹2,543 (50.9%) at 70% use and ₹1,905 (38.1%) at full use. These estimates exclude unbudgeted expenses and company overhead. Net profit is unknown.
 
 **Scope and status.** Plan [Flex pay as you go and Growth subscription](#flex-and-growth) as two choices, one active model per business. Preserve the [Growth v2 sandbox example](../01-product/PRD.md) at ₹2,499 for 1,000 minutes. Keep ₹6,499 for 500 minutes as the ten-business reference. The [paid release](../01-product/V1_SCOPE.md#stage-matrix) requires separate verification for each model. No live pricing, wallet, automatic recharge, plan switch or payment is approved.
@@ -37,6 +41,10 @@ The historical build estimates cover the original calling pilot. The [subscripti
 ### Pricing by phase
 
 Use the [competitor checks](OUTPERO_COMPARISON.md#comparison-by-phase) and existing delivery order. Keep features and controls intact when testing a cheaper offer.
+
+**Initial chat budget.** For the [chat tasks](../../FEATURE_LIST.md#chat-ready-employee), measure one model, existing PostgreSQL search and one isolated calendar. Count input and output tokens, any indexing or embedding usage, tool requests and retries. Record cost per tested conversation and per verified booking. Add other connectors only as tested. No customer wallet deduction or phone minute applies.
+
+**Phase 4 cost check.** Track spend from Stage 1 across the [seven stages](../../FEATURE_LIST.md#72-business-knowledge). Compare the Stage 3 text baseline with Stages 5 and 6 at final review. Include private storage and requests, crawl and extraction work, OCR pages, database and index capacity, optional embedding input and query volume. Record source version, provider rates and retries. Count shared content once within a business. Budget separately for a model change that requires a rebuild. Compare cost per supported answer across the same test questions before adding infrastructure. Keep test spend outside customer charges.
 
 | Phase | Decision and evidence |
 |---|---|

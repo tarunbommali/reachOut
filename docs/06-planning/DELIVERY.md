@@ -1,6 +1,6 @@
-# Project progress and team assignments
+# Archived team handoffs
 
-[Roadmap](FEATURE_ROADMAP.md) · [Acceptance tests](LLD_CHANGES.md) · [Decision record](TEAM_ASSIGNMENTS.md) · [Manual results](../../PROGRESS.md#manual-test-results)
+Historical snapshot only. See [current scope and status](../../FEATURE_LIST.md), [build order](../../PROGRESS.md) and the [ID crosswalk](../99-archive/PROGRESS_0-15.md#delivery-id-crosswalk).
 
 **24 Dec 2026 · F04 · Independent QA**
 
@@ -8,7 +8,7 @@ Verify private fields and access loss on the corrected build before technical re
 
 Earlier technical checks passed for F01, F02, F03, F04, F05. Manual approvals recorded for the current builds — none.
 
-Only the current feature has an active assignment. All other responsibilities describe future work or approved history. A delivered handoff records one role’s output. QA, technical review and user approval are separate decisions.
+Assignments below describe the archived build. All other responsibilities describe future work or approved history. A delivered handoff records one role’s output. QA, technical review and user approval are separate decisions.
 
 ## F04 · Staff privacy · Active
 
@@ -71,9 +71,9 @@ Before multiple offers, give each enquiry its own lifecycle and keep one contact
 | UI/UX Designer | Planned | Design an offer picker and separate histories. |
 | Legal Compliance | Planned | Define purpose, closure and reopening boundaries. |
 | SWE | Planned | Separate enquiry IDs from contacts in APIs and storage. Preserve callbacks and provenance. |
-| DevOps Engineer | Planned | Rehearse the migration, rollback and record reconciliation. |
+| DevOps Engineer | Planned | Check schema setup, rollback and record reconciliation. |
 | QA testing | Planned | Check two offers on one contact, shared stops and isolated histories. |
-| REVIEWER | Planned | Verify migration evidence and approve the lifecycle rules. |
+| REVIEWER | Planned | Verify schema evidence and approve the lifecycle rules. |
 
 ## F03 · Import membership · Planned
 
@@ -116,7 +116,7 @@ Preview time, purpose, permission, stop status and funding. A reschedule invalid
 
 ## F07 · Bilingual inbound and booking · Queued
 
-A verified simulated caller switches language and books a demo. A separate fee callback survives. A calendar timeout keeps the hold until reconciled.
+Staff verify a caller and record a demo booking in the selected language. A separate fee callback survives. A calendar timeout keeps the hold until reconciled.
 
 | Team chat | Status | Responsibility |
 |---|---|---|
@@ -129,7 +129,7 @@ A verified simulated caller switches language and books a demo. A separate fee c
 
 ## F08 · Human handoff · Queued
 
-A failed mock transfer creates one owned task. Its backup and original deadline survive reassignment.
+A failed transfer creates one owned task. Its backup and original deadline survive reassignment.
 
 | Team chat | Status | Responsibility |
 |---|---|---|
@@ -153,15 +153,15 @@ Search synthetic call records by language, owner and outcome. A masked summary l
 | QA testing | Queued | Role filters and stale links |
 | REVIEWER | Queued | Trace outcome to work |
 
-## F08B · Campaign simulator · Queued
+## F08B · Campaign review · Queued
 
-Preview audience exclusions, hours, pacing and estimated cost. Pause, resume and cancel the simulation. No live queue, permission grant or supplier spend is possible.
+Preview audience exclusions, hours, pacing and estimated cost. Review a campaign before scheduling. A preview never queues a call, grants permission or spends funds.
 
 | Team chat | Status | Responsibility |
 |---|---|---|
 | UI/UX Designer | Queued | Preview and run controls |
 | Legal Compliance | Queued | Source restrictions and exclusions |
-| SWE | Queued | Model run states and per-actor limits in the simulator. |
+| SWE | Queued | Model run states and per-actor limits for campaign review. |
 | DevOps Engineer | Queued | Prove isolation and budget limits |
 | QA testing | Queued | Pause, cancel and prohibited dispatch |
 | REVIEWER | Queued | Confirm zero live effects |
@@ -181,7 +181,7 @@ Filter by date, language, source and owner. Explain how 12 attended appointments
 
 ## F09A · Internal delivery history · Queued
 
-Locate a failed synthetic event, see attempts and retry a mock delivery once. Duplicate or late delivery never repeats a booking. No customer-specified destinations or keys.
+Locate a failed event, see attempts and retry an authorized delivery once. Duplicate or late delivery never repeats a booking. No customer-specified destinations or keys.
 
 | Team chat | Status | Responsibility |
 |---|---|---|
@@ -205,4 +205,4 @@ Replay checkout and renewal events, reconcile protected callback minutes and sho
 | QA testing | Queued | Replay, suspension and renewal |
 | REVIEWER | Queued | Reconcile usage with charges |
 
-Generated from [the project snapshot](../../apps/web/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).
+Generated from [the project snapshot](../../frontend/src/features/project/delivery.json) with `node scripts/delivery.mjs`. See the [review process](../04-engineering/REVIEWER.md).

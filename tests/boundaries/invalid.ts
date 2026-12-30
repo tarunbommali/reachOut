@@ -1,4 +1,4 @@
-import { openStore } from "@reachout/db";
+import { openApplicationStore } from "@reachout/db";
 import { sql } from "kysely";
-import { writeLeads } from "../../packages/db/src/repositories/leads.js";
-export const forbidden = [openStore, sql, writeLeads];
+import { postgresAuth } from "../../backend/db/src/repositories/auth.js";
+export const forbidden = [openApplicationStore, sql, postgresAuth];

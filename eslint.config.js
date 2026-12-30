@@ -3,8 +3,41 @@ export default ts.config(
   { ignores: ["**/dist/**", "**/node_modules/**"] },
   ...ts.configs.recommended,
   {
+    files: ["backend/{application,domain}/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            "pg",
+            "kysely",
+            "fastify",
+            "express",
+            "node:http",
+            "node:sqlite",
+            "@reachout/api",
+            "@reachout/worker",
+            "@reachout/db",
+            "@reachout/config",
+            "@reachout/providers",
+            "@reachout/rag",
+          ],
+          patterns: [
+            "@fastify/*",
+            "@aws-sdk/*",
+            "fastify/*",
+            "pg/*",
+            "kysely/*",
+            "@reachout/*/*",
+            "**/db/src/*",
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
-      "packages/db/src/repositories/**/*.ts",
+      "backend/db/src/repositories/**/*.ts",
       "tests/boundaries/invalid.ts",
     ],
     rules: {
@@ -33,7 +66,12 @@ export default ts.config(
     },
   },
   {
-    files: ["apps/**/*.ts", "apps/**/*.tsx", "packages/domain/**/*.ts"],
+    files: [
+      "backend/{api,worker}/**/*.ts",
+      "backend/{api,worker}/**/*.tsx",
+      "frontend/**/*.ts",
+      "frontend/**/*.tsx",
+    ],
     rules: {
       "no-restricted-imports": [
         "error",

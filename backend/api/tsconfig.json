@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../application"
+    },
+    {
+      "path": "../../shared/contracts"
+    },
+    {
+      "path": "../config"
+    },
+    {
+      "path": "../domain"
+    },
+    {
+      "path": "../providers"
+    },
+    {
+      "path": "../db"
+    }
+  ]
+}

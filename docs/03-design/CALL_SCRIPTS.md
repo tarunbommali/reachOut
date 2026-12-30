@@ -4,6 +4,8 @@
 
 **V1.0 · Proposed design · India**
 
+For [voice and booking checks](../04-engineering/API_SPECIFICATIONS.md#package-contracts), match the spoken wording to the recorded outcome. A pending request needs follow-up. Confirm a booking only after a verified receipt. Honor a stop immediately, even before caller verification. The local keyword reply may promise that calls have stopped. Do not reuse that wording in customer conversations without durable stop evidence.
+
 [Documentation home](../README.md) · [Product requirements](../01-product/PRD.md) · [Project status](../06-planning/PROJECT_STATUS.md)
 
 Staff sign-in and caller verification serve different purposes. Never ask a caller for staff passwords, email codes or authenticator codes. Follow the [staff and caller boundaries](../../FEATURE_LIST.md#sign-in-by-role).
@@ -12,11 +14,11 @@ Staff sign-in and caller verification serve different purposes. Never ask a call
 
 ---
 
-**Phase 2 editor.** [Saved scripts](../../PROGRESS.md#phase-2-build) include the opening, instructions, questions, objections and closing. Use Rehearse for a text review. The examples below still need native-language review and separate tests with a configured voice. Follow [Phases 3–8](../../PROGRESS.md#phase-3) for real text tests, retrieval, tool use and correction handling. Repeat approved examples with speech in Phase 9 and on staff lines in Phase 10.
+**Phase 2 editor.** [Saved scripts](../../PROGRESS.md#phase-2) include the opening, instructions, questions, objections and closing. Use Rehearse for a text review. The examples below still need native-language review and separate tests with a configured voice. Follow [Phases 3–8](../../PROGRESS.md#phase-3) for real text tests, retrieval, tool use and correction handling. Repeat approved examples with speech in Phase 9 and on staff lines in Phase 10.
 
 # 1. What the customer hears
 
-These examples use the fictional reachOut training centre. Telugu and Hindi illustrate one [language configuration](../01-product/PRD.md#calling-language-settings). Use only approved wording and menu digits on the selected line. Keep 0 for staff. Use [incoming call examples](../../FEATURE_LIST.md#9-incoming-calls-and-human-help) to check answering (F07), language changes (F07G), verification (F07H) and customer questions (F07I). Check booking examples in F07C and mixed promises in F06F. F06 records a requested callback. Test dialing in F06D only after eligibility and pause checks. Test handoff and opt-out in every enabled language. Have native speakers check pronunciation on a phone before launch.
+These examples use the fictional reachOut training centre. Telugu and Hindi illustrate one [language configuration](../01-product/PRD.md#calling-language-settings). Use only approved wording and menu digits on the selected line. Keep 0 for staff. Use [incoming call examples](../../FEATURE_LIST.md#f09--incoming-calls-and-human-help) to check answering (F09.1, F09.4), language changes (F09.2), verification (F09.3) and customer questions (F09.4, F07.6). Check booking examples in F12.2 and mixed promises in F11.8. F11.1, F11.2 records a requested callback. Test dialing in F11.5, F11.6 only after eligibility and pause checks. Test handoff and opt-out in every enabled language. Have native speakers check pronunciation on a phone before launch.
 
 ## 1.1 Inbound enquiry in Telugu
 
@@ -111,6 +113,10 @@ For the 23 December 2026, 5 pm IST fixture, wait for a clear yes. Read back any 
 # 4. V1 additions · native review required
 
 **Script rehearsal.** Check actual output for the saved revision in each selected language. Use staff lines to verify booking, corrected time, an interrupted stop and a transfer timeout. Link observed results to provider evidence in the isolated test business. Remove repeated questions only when the same speaker is still verified and the answer is current. Check short calls at billing boundaries without rushing consent or shortening the full confirmation. Subscription fees, Flex wallet balances and remaining AI minutes are private to the business. Keep them out of the customer call. Missing evidence stays pending. A draft preview cannot change customer records.
+
+**Text rehearsal first.** Use the [Weekend Excel example](../../FEATURE_LIST.md#chat-ready-employee). Repeat the corrected time and wait for agreement. If the calendar result is unclear, say “I’m still checking whether that time was booked.” Only announce a booking after a matching result. Repeat with a spoken interruption in Phase 9.
+
+**Source rehearsal.** In [Phase 4](../../FEATURE_LIST.md#72-business-knowledge), try the exact course name in Stage 3. Repeat with natural wording and supported languages in Stages 5 and 6. Check the cited passage in the tester view. Withdraw it and repeat. If no approved answer remains, offer staff help. Never speak private staff notes, storage links or unverified prices. See the [knowledge checks](../06-planning/MANUAL_TESTING.md#phase-4-knowledge-checks).
 
 **Optional booking confirmation.** Complete the booking and read-back first. Only if the business has enabled the approved language template and the caller is verified, ask once.
 

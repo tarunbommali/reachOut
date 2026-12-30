@@ -1,7 +1,9 @@
-name: reachout-local
+name: reachout-db
 services:
   db:
-    image: postgres:17-alpine
+    container_name: reachout-db
+    image: reachout-db:latest
+    build: ./backend/db
     environment:
       POSTGRES_DB: reachout_local
       POSTGRES_USER: reachout
@@ -15,5 +17,21 @@ services:
       interval: 3s
       timeout: 3s
       retries: 15
+  test-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: reachout_test
+      POSTGRES_USER: reachout
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:5441:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reachout -d reachout_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 volumes:
   pgdata:
+    name: reachout-db_data

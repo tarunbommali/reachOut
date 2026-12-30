@@ -1,16 +1,23 @@
-import type { SchedulingTx } from "../../packages/db/dist/schema.js";
-declare const tx: SchedulingTx;
-tx.updateTable("callbacks")
-  .set({ status: "stopped" })
+import type { Transaction } from "kysely";
+import type { Schema } from "../../backend/db/dist/schema.js";
+
+type ScopedTx = Pick<
+  Transaction<Pick<Schema, "businesses" | "memberships">>,
+  "selectFrom" | "updateTable"
+>;
+declare const tx: ScopedTx;
+
+tx.updateTable("memberships")
+  .set({ role: "MANAGER" })
   .where("business_id", "=", "tenant");
-tx.updateTable("callbacks").innerJoin(
-  // @ts-expect-error Billing is outside the scheduling view.
-  "billing",
-  "billing.business_id",
-  "callbacks.business_id",
+tx.selectFrom("memberships").innerJoin(
+  // @ts-expect-error Billing is outside the scoped view.
+  "wallets",
+  "wallets.business_id",
+  "memberships.business_id",
 );
-// @ts-expect-error Scheduling cannot write the leads module.
-tx.updateTable("contacts").set({ position: 0 });
+// @ts-expect-error Scoped view cannot write the users table.
+tx.updateTable("users").set({ name: "x" });
 // @ts-expect-error No transaction control on repository handles.
 tx.transaction();
 // @ts-expect-error No raw SQL escape on the restricted handle.

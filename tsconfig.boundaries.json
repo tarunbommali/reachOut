@@ -2,7 +2,8 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@reachout/*": ["./packages/*/src/index.ts"]
+      "@reachout/contracts": ["./shared/contracts/src/index.ts"],
+      "@reachout/*": ["./backend/*/src/index.ts"]
     }
   }
 }

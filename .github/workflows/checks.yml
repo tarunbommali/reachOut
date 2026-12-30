@@ -14,16 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
-      postgres:
-        image: postgres:17-alpine
+      test-db:
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: reachout
           POSTGRES_PASSWORD: local-only
-          POSTGRES_DB: reachout_local
+          POSTGRES_DB: reachout_test
         ports:
-          - 5440:5432
+          - 5441:5432
         options: >-
-          --health-cmd "pg_isready -U reachout -d reachout_local"
+          --health-cmd "pg_isready -U reachout -d reachout_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
@@ -33,18 +33,24 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Lint, type-check, test and build
-        run: npm run check
-      - name: Verify migration and concurrent replay
         env:
+          NODE_ENV: test
+          TEST_DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5441/reachout_test
+        run: npm run check
+      - run: npm run db:up
+      - name: Verify schema installation and concurrent replay
+        env:
+          NODE_ENV: test
           DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
           REACHOUT_DISPOSABLE_DB: "true"
         run: |
-          npm run db:migrate
-          npm run db:migrate
-          node tests/postgres.integration.mjs
-      - name: Rehearse durable stops with the cached PostgreSQL 17 image
-        env:
-          REACHOUT_DISPOSABLE_DB: "true"
-        run: node tests/records.postgres.mjs
+          npm run db:init
+          npm run db:init
+          node tests/integration/db/business.postgres.mjs
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test
+        env:
+          MEASURE_PIPELINE_IDLE: "true"
+          NODE_ENV: test
+          DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
+          REACHOUT_DISPOSABLE_DB: "true"

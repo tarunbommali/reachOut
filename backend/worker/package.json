@@ -1,0 +1,16 @@
+{
+  "name": "@reachout/worker",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node --watch dist/main.js",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@reachout/application": "*",
+    "@reachout/config": "*",
+    "@reachout/db": "*"
+  },
+  "devDependencies": {}
+}

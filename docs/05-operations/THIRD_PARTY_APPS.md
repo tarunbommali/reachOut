@@ -1,14 +1,16 @@
 # ReachOut · Third-party apps and provider evidence
 
+Use the [provider boundaries](../04-engineering/REACHOUT_LLD.md#tools-storage-and-providers) and [platform routes](../04-engineering/API_SPECIFICATIONS.md#package-contracts) when assessing account readiness. Folder examples represent adapter options. Only verified accounts with the required approvals may serve a business. Compare [outbound adapters](../04-engineering/API_SPECIFICATIONS.md#package-contracts) with [incoming hooks](../04-engineering/API_SPECIFICATIONS.md#contract-review). A platform catalog entry does not establish account authorization. The [current provider package](../../backend/providers/src/index.ts) supplies a calendar fixture and keeps dispatch disabled. Begin real integration with a text model, then verify calendar authorization and revocation before CRM or MCP.
+
 [Accounts, credentials and approvals by phase](#accounts-by-phase) · [Cost checks](#cost-checks) · [Budget options](../06-planning/COSTS.md#cost-options) · [Provider evaluation](#provider-evaluation) · [Account tests](#2-reproducible-account-tests)
 
 **Phase 1 access.** The [current password flow](../../FEATURE_LIST.md#phase-1-access-today) needs no email or authenticator provider. For the production upgrade, verify Resend delivery for login, invitations and notices. ReachOut verifies the codes and enforces roles. Keep test accounts separate from provider approval evidence.
 
-**Phase 2 local build.** [Employee creation and saving](../../PROGRESS.md#phase-2-build) use local storage on the API server. Local Test chat and saving connector choices require no provider keys. Activating a connector requires an approved business account, scoped consent and a revocation test. These local checks require no voice, telephony or payment account. An approved account, working credentials and provider evidence are still required for live features.
+**Local storage.** [Employee drafts](../04-engineering/DATABASE_DESIGN.md#saved-employee-configurations), accounts and callbacks share the configured PostgreSQL server. No hosted database or paid provider account is required for the local walkthrough.
 
 ## Provider choices by phase
 
-[Feature list](../../FEATURE_LIST.md#providers-by-phase) · [Delivery IDs and status](../../PROGRESS.md#providers-by-phase) · [Settings and roles](CONFIGURATION.md#provider-settings) · [Manual checks](../06-planning/MANUAL_TESTING.md#f11m--provider-settings)
+[Feature list](../../FEATURE_LIST.md#providers-by-phase) · [Delivery IDs and status](../../FEATURE_LIST.md#providers-by-phase) · [Settings and roles](CONFIGURATION.md#provider-settings) · [Manual checks](../06-planning/MANUAL_TESTING.md#f1819--provider-settings)
 
 **How to read this guide.** Resend is the selected starting email service. The remaining choices are design recommendations or internal components. Alternatives require their own implementation, security checks and approvals before they appear as usable choices. No production connection is approved by this list.
 
@@ -18,7 +20,7 @@
 | [1 · Hosting and recovery](#phase-1) | [AWS Lightsail](https://aws.amazon.com/lightsail/pricing/) Mumbai, encrypted managed PostgreSQL, Secrets Manager, CloudWatch, GitHub Actions and encrypted Amazon SQS with a dead-letter queue. Use Docker Compose and Caddy. | Consider EC2 and RDS when capacity or availability justifies moving. Keep independent stop evidence. [SQS delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) may repeat. |
 | [2 · AI employee management](#phase-2) | ReachOut and PostgreSQL | Save business drafts without a phone line, AI key or paid plan. |
 | [3 · LLM and text chat](#phase-3) | Approved text LLM via a provider adapter | Test streaming, language support, privacy, timeouts, tokens and cost before adding speech. |
-| [4 · Knowledge base and RAG](#phase-4) | Private document storage and PostgreSQL search | Measure search quality first. Evaluate embeddings and pgvector when needed. Require citations, expiry and tenant filters. |
+| [4 · Knowledge base and RAG](#phase-4) | Private S3-compatible storage and PostgreSQL search | Measure search quality first. Evaluate embeddings and pgvector when needed. Require citations, expiry and tenant filters. |
 | [5 · Tool calling and actions](#phase-5) | ReachOut backend tools | Allow named operations only. Check permissions, confirmation, retries and receipts. |
 | [6 · Connectors, plugins and MCP](#phase-6) | Google Calendar, one pilot CRM and reviewed MCP tools | Use isolated credentials, limited grants, field mappings, revocation and failure checks. No public marketplace. |
 | [7 · Agentic RAG and memory](#phase-7) | Existing model, approved retrieval and live tools | Bound context, calls, time and cost. Clear personal data on speaker change. |
@@ -35,7 +37,7 @@
 
 ## Accounts by phase
 
-**When to start.** The [F04 privacy retest](../../PROGRESS.md) needs no purchase. These are preparation steps and budget estimates. No account activation, contract, successful test or spend is established here.
+**When to start.** The [callback privacy review](../../PROGRESS.md) needs no purchase. These are preparation steps and budget estimates. No account activation, contract, successful test or spend is established here.
 
 **Account order.** Reuse company accounts where possible. Start with domain access, a company inbox, GitHub and Resend Free. Prepare AWS before hosted tests. Ask Plivo about partner eligibility early, before promising numbers to businesses. Defer other registrations and paid upgrades until their feature needs them. An authorized operator configures service credentials. A business connection requires its own restricted grant. Owners and managers select approved capabilities within their scope. Never expose keys in prompts, chat, logs or employee settings.
 
@@ -73,11 +75,13 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 ### Phase 3
 
-**Text model.** Platform Admin selects an approved provider and model. Operations verifies a restricted project key or managed identity, region, retention terms, rate and spend limits. Test multilingual streaming, structured tools, error handling and data isolation. Compare input and output token charges using the same cases. No model contract or unit price is assumed.
+**Text model.** Platform Admin selects an approved provider and model. Operations verifies a restricted project key or managed identity, region, retention terms, rate and spend limits. Test multilingual streaming, structured tools, error handling and data isolation. Compare input and output token charges using the same cases. No model contract or unit price is assumed. Start with one model for the [first text conversation](../../FEATURE_LIST.md#chat-ready-employee). A customer number, speech provider and funded customer wallet are unnecessary for this test.
 
 ### Phase 4
 
-**Knowledge.** Start with private files and PostgreSQL search. Restrict storage access to the indexing service. Approve the source, audience and retention before sending text to an embedding service. Budget for storage, parsing, indexing and changed documents. Only add a vector service after retrieval tests justify it.
+**Knowledge.** Use private local files for development and a private S3-compatible store for originals and snapshots in production. Give the worker only the required storage rights. Store extracted text, indexes and source permissions in PostgreSQL. Check authenticated access and retention before any external processing.
+
+**Optional processing.** The Stage 3 text baseline requires no embedding provider. Use approved OCR for scans in Stage 4. In Stage 5, compare one managed multilingual embedding model against the [text baseline](../04-engineering/SYSTEM_DESIGN.md#phase-4-retrieval-experiment). Operations verifies a restricted service credential, supported region, retention and billing. Platform Admin approves the model revision. Verify pgvector support with the database host before enabling vectors. Keep Qdrant optional. Track storage, pages, input volume and retrieval costs under [F07.2](../../FEATURE_LIST.md#72-business-knowledge).
 
 ### Phase 5
 
@@ -85,7 +89,7 @@ Before paying for more email, evaluate [Amazon SES](https://aws.amazon.com/ses/p
 
 ### Phase 6
 
-**Connections.** Prepare one isolated Google Calendar, one pilot CRM sandbox and a reviewed read-only MCP endpoint. Use scoped authorization, a secure token store, mapped fields, sandbox records and a revocation test. Verify vendor edition, seat, request and hosting costs. Platform approval of a tool does not grant employee access. A business delegate must explicitly grant that scope.
+**Connections.** First verify one isolated Google Calendar booking. Then test one pilot CRM sandbox and a reviewed read-only MCP endpoint separately. Use scoped authorization, a secure token store, mapped fields, sandbox records and a revocation test. Verify vendor edition, seat, request and hosting costs. Platform approval of a tool does not grant employee access. A business delegate must explicitly grant that scope.
 
 ### Phase 7
 
@@ -197,9 +201,9 @@ Infrastructure, libraries and ReachOut rules remain outside the provider selecto
 
 **23 December 2026 · public-document review only.** No production or sandbox account, negotiated rate, route approval, signed retention terms, carrier test, booking or charge was demonstrated. The entries below are test plans. [D04–D07 and D09](../06-planning/BUILD_READINESS.md) remain open. Account capabilities vary by plan, deployment and environment.
 
-Record [speech capability](../04-engineering/DATABASE_DESIGN.md#46-language-schema) for each deployment, locale, recognizer and voice. Include the environment, verification date, validity and test outcome. Catalog visibility alone cannot establish support.
+Record [speech capability](../04-engineering/DATABASE_DESIGN.md#101-core-er-diagram) for each deployment, locale, recognizer and voice. Include the environment, verification date, validity and test outcome. Catalog visibility alone cannot establish support.
 
-Under the [admin role split](../../PROGRESS.md#admin-responsibilities-by-phase), F11D and F11F expose only approved capabilities. F07A and F11K require operations evidence. F07M supplier finance evidence does not authorize business billing changes. Use provider evidence in [phase order](../../PROGRESS.md#phases). Collect separate evidence for managed allocation (F07F), supplier funds and rental continuity (F07M), route readiness (F07A) and any authorized WhatsApp send (F07L). A staff-line test proves only the tested capability. Inbound approval, permission to return requested calls and approval to charge customers are separate decisions.
+Under the [admin role split](../../FEATURE_LIST.md#platform-admin-by-phase), F18.19 and F18.20 govern provider selection and changes. F18.23–F18.27 govern models, knowledge settings, tools, connectors and voices. F18.10 checks allowed combinations and F18.12 controls messaging. Operations monitors health and incidents through F18.31–F18.32. F03.4 and F18.17 require operations evidence. F18.3 supplier finance evidence does not authorize business billing changes. Use provider evidence in [package order](../../PROGRESS.md#work-packages-in-build-order). Collect separate evidence for managed allocation (F03.3), supplier funds and rental continuity (F18.3), route readiness (F03.4) and any authorized WhatsApp send (F12.5). A staff-line test proves only the tested capability. Inbound approval, permission to return requested calls and approval to charge customers are separate decisions.
 
 ## 1. What the public sources actually establish
 

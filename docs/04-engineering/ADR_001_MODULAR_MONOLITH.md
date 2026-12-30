@@ -3,19 +3,54 @@
 **Decision D03 · Adopted for V1 planning · 23 December 2026**  
 The [local build](../../README.md) implements part of this decision. Follow [Progress](../../PROGRESS.md#phases) for delivery and verification. Related [features](../../FEATURE_LIST.md) can share a module. Preserve one owner for permission rules, active promises and financial decisions. Production readiness remains unverified.
 
-Keep identity verification and permissions in the same application. The verification step can change from password to email OTP and required MFA without changing business identifiers, owners or downstream permission checks. See the [Phase 1 access review](../../PROGRESS.md#authentication-and-rbac).
+Keep identity verification and permissions in the same application. The verification step can change from password to email OTP and required MFA without changing business identifiers, owners or downstream permission checks. See the [Phase 1 access review](../../FEATURE_LIST.md#phase-1-access-today).
 
 
 **[Twelve-phase delivery](../../PROGRESS.md#phases).** Keep text chat, knowledge retrieval and tool execution behind the existing API. Use the worker for indexing. Speech reuses the tested text workflow. Split services only after measuring load and failure isolation.
-**Implementation evidence.** The [employee module](../../PROGRESS.md#phase-2-build) uses the same API and shared contracts. Saving a configuration needs a database transaction and no worker or provider job.
+**Implementation evidence.** The [employee module](../../PROGRESS.md#phase-2) uses the same API and shared contracts. Saving a configuration needs a database transaction and no worker or provider job.
+
+**Chat before voice.** Keep the turn processing, retrieval, permissions and tool results in the same application. Use one model adapter and one calendar connection for the [first employee conversation](../../FEATURE_LIST.md#chat-ready-employee). Speech later supplies recognized text and reads the same verified response.
+
+**F07.2 storage decision.** Keep private originals in object storage and use the existing PostgreSQL database and worker for indexing and queries. Use [Stage 3](../../FEATURE_LIST.md#72-business-knowledge) full-text search as the baseline. In Stage 5 compare pgvector within the same permission boundary before adopting a dedicated service. See the [storage design](DATABASE_DESIGN.md#phase-4-knowledge-storage).
 
 ## Decision
 
-Ship one versioned backend from one repository. Run it as two process types, `apps/api` and `apps/worker`, against one PostgreSQL primary per environment. Both load the same domain modules, policies, provider adapters and schema. Build `apps/web` as the staff and platform console. Keep audio on the managed voice path.
+**Module layout.** Use three logical tiers in one npm workspace repository. The browser is the presentation tier. The API and worker form the application tier. PostgreSQL with pgvector is the primary data tier. The [application package](../../backend/application/src/index.ts) is an internal backend library for workflow coordination. It adds no process, port or service. See the [folder hierarchy](REACHOUT_LLD.md#backend-folder-hierarchy) and [registered routes](API_SPECIFICATIONS.md#registered-routes).
 
-The API handles authenticated requests and time-sensitive voice tools. The worker claims durable jobs, dispatches eligible callbacks, reconciles provider results, processes the outbox and prepares reports. Business modules call each other in process. The worker never needs to call an internal API over HTTP to run a business rule.
+Ship one versioned backend from one repository. Run it as two process types, `backend/api` and `backend/worker`, against one PostgreSQL primary per environment. Both load the same domain modules, policies, provider adapters and schema. Build `frontend` as the staff and platform console. Keep audio on the managed voice path.
+
+The API handles authenticated requests and time-sensitive voice tools. The current worker removes expired import reviews and supports [local stop recovery](../LOCAL_TESTING.md). The planned worker claims durable jobs, dispatches eligible callbacks, reconciles provider results, processes the outbox and prepares reports. Business modules call each other in process. The worker never needs to call an internal API over HTTP to run a business rule.
 
 This keeps related customer actions in one local transaction and lets the team adjust worker concurrency without increasing HTTP concurrency. A synchronous single process would expose voice requests to slow background work. Independently deployed domain services would add cross-service recovery and operational overhead before the pilot has measured a need. The trade-offs are a shared database failure domain, coordinated schema changes and the need to enforce module boundaries in code.
+
+## Choosing a use case
+
+Decide per operation. Keep WP01 and WP02 on their tested paths. Adopt this pattern for new workflows starting with WP03. Move existing code when a change needs the same workflow in another entry point or exposes a consistency problem.
+
+| Operation | Where it belongs | Example |
+|---|---|---|
+| Scoped read or single-record edit with no coordinated side effects | The API can call a narrow repository method directly. Keep authentication, business scope, permission checks, validation and response filtering. | Fetch a business profile or update a display preference. |
+| Decision based on business state | A domain function owns the rule. Pass plain values and return a decision or domain error. | Decide whether a team member can receive work. |
+| Coordinated writes, required audit, external effects, retry or replay handling, or behavior shared by API and worker | A feature use case in `backend/application/src/<feature>/` coordinates domain rules and injected interfaces. | Remove a member while handing off callbacks, or request knowledge indexing. |
+
+Group by feature inside each layer. Add a folder with its first implementation. Start with a function and the smallest interfaces it needs. Avoid a generic service, base repository or class per endpoint.
+
+### Dependency direction
+
+| Caller | Dependencies and responsibilities |
+|---|---|
+| Frontend | Use `@reachout/contracts` for shared request and response schemas, DTOs and enums. Keep new permission decisions and operational defaults on the server. |
+| API | Own HTTP, session, CSRF and input validation. Map results to responses. Bind adapters at startup. Use the direct path above only for simple operations. |
+| Worker | Claim jobs, recheck current authority and call the same exported use cases in process. Keep HTTP handlers and worker code independent of each other. |
+| Application | Import the domain and shared contracts through their public exports. Define narrow store, transaction or provider interfaces next to the consuming feature. Receive implementations from the caller. Keep SQL, HTTP objects, configuration loading and provider SDKs outside. |
+| Domain | Own business rules and invariants. Use plain values and pure functions. Keep dependencies on shared value types minimal. Exercise rules without Docker. |
+| DB, providers and RAG | Implement the required interfaces. Keep queries, locks, SDK calls and model infrastructure in adapters. Keep tenant checks and concurrency constraints in force. |
+
+For a coordinated write, the use case defines what succeeds together. A database adapter supplies the transaction and locks. Recheck permissions and versions under lock. Commit state changes, required audit and any durable job together. Perform remote calls after commit and reconcile uncertain outcomes before retry. Durable job infrastructure remains planned.
+
+### Review checks
+
+Run `npm run lint` for [import rules](../../eslint.config.js) and [workspace boundaries](../../.dependency-cruiser.cjs). After compilation, run `node tests/boundaries/check.mjs` to verify resolution and representative forbidden imports. These checks also run in `npm run check`. Reviewers still check business ownership, transaction scope and role isolation. For each new workflow test the domain decision, orchestration with fake adapters, then persistence and replay against disposable PostgreSQL.
 
 ## Module ownership
 
@@ -23,7 +58,10 @@ This keeps related customer actions in one local transaction and lets the team a
 |---|---|
 | identity | Users, memberships, platform grants and trusted actor context |
 | leads | Contacts, phone associations, enquiries, acquisition, source evidence, consent, suppression and eligibility decisions |
-| knowledge | Published offers, script versions and isolated rehearsal results |
+| employees | Identity, drafts, mode, localized scripts, revisions and publication decisions |
+| knowledge | Published offers, shared documents, versions, retrieval and source grants |
+| conversations | Shared agent turns, history, citations and isolated rehearsal evidence |
+| tools and connectors | Allowed capabilities, account bindings, confirmations and execution receipts. Business modules still decide and commit actions. |
 | telephony | Routes, provider sessions, attempts, exclusive phone occupancy, inbound holds, handoffs and carrier receipts |
 | scheduling | Commitments, objectives, revisions, retry policy evaluation, dispatch jobs, deadlines and review tasks |
 | calendar | Slot holds, pending bookings, provider event identity, appointment confirmation and attendance |
@@ -33,7 +71,7 @@ This keeps related customer actions in one local transaction and lets the team a
 
 The [13 conceptual contexts](../02-domain/BUSINESS_RULES.md#172-conceptual-entity-architecture) describe responsibility within this deployment. Identity validates scope and staff proof, leads owns subject links and evidence-backed sales facts, knowledge owns offer revisions, scheduling owns matching objectives, and calendar owns attendance. Product operations approve cohort policy and assignments. Authorized staff record verified purchase evidence through leads. Reporting derives metrics without granting eligibility or changing assignments. Optional confirmation remains an appointment-related operation with a separate consent gate.
 
-Place modules under `packages/domain`. Each exposes a narrow public interface and owns writes to its tables. The application use case opens a transaction and passes module-specific views of that transaction and the same trusted business context to each participating module. Modules never commit independently inside a use case. Keep database infrastructure in `packages/db` and provider-specific I/O in `packages/providers`. API routes and worker handlers validate inputs and invoke shared use cases. Enforce import boundaries and reject circular dependencies in CI.
+Place modules under `backend/domain`. Each exposes a narrow public interface and owns writes to its tables. The application use case opens a transaction and passes module-specific views of that transaction and the same trusted business context to each participating module. Modules never commit independently inside a use case. Keep database infrastructure in `backend/db` and provider-specific I/O in `backend/providers`. API routes and worker handlers validate inputs and invoke shared use cases. Enforce import boundaries and reject circular dependencies in CI.
 
 Use tenant-scoped foreign keys and authorization at every entry point. A job resolves current business, subject, purpose and permissions from durable records. A queued payload or platform role alone cannot authorize access to customer data.
 
@@ -51,12 +89,12 @@ Check the actor and operation at each interface. Use an application-owned transa
 
 ## Module-scoped transaction access
 
-The application use case owns one physical transaction. Only the infrastructure runner in `packages/db` holds the full Kysely database type. It passes each repository a narrowed view of that same transaction plus trusted business context. Domain-facing APIs accept commands and return typed results. Cross-module operations compose public interfaces. No nested connection or independent commit is permitted.
+The application use case owns one physical transaction. Only the infrastructure runner in `backend/db` holds the full Kysely database type. It passes each repository a narrowed view of that same transaction plus trusted business context. Domain-facing APIs accept commands and return typed results. Cross-module operations compose public interfaces. No nested connection or independent commit is permitted.
 
 Example design for the scheduling repository, using the selected Kysely version’s [transaction table projection](https://kysely-org.github.io/kysely-apidoc/classes/Transaction.html).
 
 ```ts
-// Inside packages/db only. Export the narrow interface to scheduling.
+// Inside backend/db only. Export the narrow interface to scheduling.
 type SchedulingTables = Pick<Database, 'callbacks' | 'jobs' | 'review_tasks'>
 type SchedulingTx = Pick<Transaction<SchedulingTables>,
   'selectFrom' | 'insertInto' | 'updateTable'>

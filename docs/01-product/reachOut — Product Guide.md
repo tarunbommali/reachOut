@@ -2,11 +2,15 @@
 
 **Planning · Example pilot in Telugu and Hindi**
 
+The [current build](../04-engineering/API_SPECIFICATIONS.md#registered-routes) saves employee drafts and matches text in Test chat. The [planned chat journey](../04-engineering/API_SPECIFICATIONS.md#first-chat-workflow) adds approved sources and confirmed actions. A saved setting alone cannot place a call or confirm a booking. To check progress, follow the [employee journey](../../FEATURE_LIST.md#chat-ready-employee) from saved settings to verified results.
+
 ---
 
 **Multiple AI employees for one business.** The platform administrator enables available languages. The manager chooses a default and checks readiness for each line. The [example pilot](PRD.md#calling-language-settings) starts with Telugu and Hindi. It answers inbound questions and follows up on verified requests. Staff verify private details. The pilot calendar fits one demo at a time. A staffed team with a named backup covers the booking even if the host is assigned later. The sales team sees what happened and what to do next.
 
 ## Who chooses the settings?
+
+The [platform console](../../FEATURE_LIST.md#platform-admin-by-phase) sets the available models, knowledge limits, tools, connectors and voices. A Manager selects permitted options for the business. Operations handles service problems. Finance reviews subscriptions, wallet entries and invoices. A platform account does not grant access to customer conversations.
 
 Use [Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase) for approved options and service limits. Use [Business Admin](../../FEATURE_LIST.md#business-admin-by-phase) to choose how one business operates. Business owners manage access and billing. Managers choose working hours, transfer coverage, lead sources, purposes, demo availability and callback rules within the permitted limits. A staff member sees why a choice is unavailable. See [settings by phase](../05-operations/CONFIGURATION.md#who-controls-each-setting).
 
@@ -16,17 +20,21 @@ Use [Platform Admin](../../FEATURE_LIST.md#platform-admin-by-phase) for approved
 
 Meera opens her invitation, enters the six-digit code sent by Resend to her invited email and accepts once. The code lasts five minutes. A new code replaces the previous one. As a manager she can reassign a task. The assigned representative sees the deadline while private transfer reasons and backup names stay with supervisors.
 
-Business Owners, Platform Admins, Platform Operations and Platform Finance also enter a code from an authenticator app. If Meera owns a second business, she needs that extra check before entering it. A lost device requires [verified recovery](../../FEATURE_LIST.md#16-mfa-recovery). Access changes take effect even if a notice arrives late.
+Business Owners, Platform Admins, Platform Operations and Platform Finance also enter a code from an authenticator app. If Meera owns a second business, she needs that extra check before entering it. A lost device requires [verified recovery](../../FEATURE_LIST.md#f16--plans-usage-and-spending). Access changes take effect even if a notice arrives late.
 
 A Reviewer can flag a masked answer. Someone with correction permission checks the evidence. A caller can ask for a person or stop sales calls without signing in. Platform Operations checks the line and Platform Finance checks supplier funds. See the [user roles](../../FEATURE_LIST.md#user-roles) for what each person can do.
 
 ## How Meera sets up the AI employee
 
-**Planned test path.** Meera asks about Weekend Excel in Test chat. She checks the answer against the approved course document, the fee against the current offer and a time against the calendar. She corrects the time before confirming. A receipt should exist for exactly one isolated booking. She repeats the case by browser voice and staff phone only after the previous checks pass. [See the twelve phases](../../FEATURE_LIST.md#employee-journey-by-phase).
+**Planned test path.** Meera asks about Weekend Excel in Test chat. She checks the answer against the approved course document, the fee against the current offer and a time against the calendar. She corrects the time before confirming. A receipt should exist for exactly one isolated booking. She repeats the case by browser voice and staff phone only after the previous checks pass. [See the twelve phases](../../FEATURE_LIST.md#chat-ready-employee).
 
-**Local sign-in.** Use a test email and password. An Owner can add a Manager under Team & Roles. Managers can view the team. Staff cannot edit AI employees. The [planned login](../../FEATURE_LIST.md#sign-in-by-role) will use the same accounts with email codes and additional verification for privileged roles.
+**Local sign-in.** Use a test email and password. An Owner can invite a Manager under **Team & Roles**. The recipient uses [Review invitations](../06-planning/MANUAL_TESTING.md#prepare-business-accounts) with their existing account, accepts the offer and signs in again. No email is sent locally. Managers can view the team. Staff cannot edit AI employees. The [planned login](../../FEATURE_LIST.md#sign-in-by-role) will use the same accounts with email codes and additional verification for privileged roles.
 
-**Try the local build.** Open **AI employees → Hire an employee**. Choose Instant, Bulk or Inbound, enter a brief or select a template, then continue and review the name and role. Select **Create employee**. The new employee opens paused. Edit the script and check for **Saved to this business**. Sign in again and reopen it from **All employees**. [See what is available](../../FEATURE_LIST.md#phase-2--ai-employees).
+**Try the local build.** Open **AI employees → Hire an employee**. Choose Instant, Bulk or Inbound, enter a brief or select a template, then continue and review the name and role. Select **Create employee**. The new employee opens paused. Edit the script and check for **Saved to this business**. Sign in again and reopen it from **All employees**. [See what is available](../../FEATURE_LIST.md#f07--ai-assistant-setup).
+
+**Planned chat check.** Meera asks about Weekend Excel, follows up with “How much is it?” and changes her preferred demo time. She checks the cited course document, current fee and the single event on the test calendar. She should see a pending result if the calendar cannot confirm it. Follow the [chat acceptance cases](../06-planning/MANUAL_TESTING.md#chat-acceptance) before using a microphone.
+
+**Planned library example.** Meera first checks a shared FAQ in Test chat. Once [Stage 4 document imports](../../FEATURE_LIST.md#72-business-knowledge) are available, she adds a guide to the [business knowledge library](../../FEATURE_LIST.md#72-business-knowledge), reviews its extracted text and requests approval for Sales and Support. She asks both employees the same question, then removes Sales access. Only Support should still cite the guide. A price question always checks the current fee record.
 
 **Target workflow.** Live tests, connected numbers and publication below still need verification.
 
