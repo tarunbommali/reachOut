@@ -34,11 +34,13 @@ jobs:
       - run: npm ci
       - name: Lint, type-check, test and build
         env:
+          NODE_ENV: test
           TEST_DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5441/reachout_test
         run: npm run check
       - run: npm run db:up
       - name: Verify schema installation and concurrent replay
         env:
+          NODE_ENV: test
           DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
           REACHOUT_DISPOSABLE_DB: "true"
         run: |
@@ -46,8 +48,9 @@ jobs:
           npm run db:init
           node tests/integration/db/business.postgres.mjs
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test
         env:
           MEASURE_PIPELINE_IDLE: "true"
+          NODE_ENV: test
           DATABASE_URL: postgresql://reachout:local-only@127.0.0.1:5440/reachout_local
           REACHOUT_DISPOSABLE_DB: "true"
