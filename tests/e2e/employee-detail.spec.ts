@@ -89,9 +89,11 @@ for (const width of [1440, 360]) {
     await page.getByRole("switch", { name: "Taking calls" }).click();
     await expect(page.getByText("Setup required")).toBeVisible();
     await page.getByRole("button", { name: "Test call" }).first().click();
-    await expect(page.getByRole("dialog")).toContainText(
-      "Calling is unavailable",
-    );
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Assign a cloud SIM in Settings.");
+    await expect(
+      dialog.getByRole("button", { name: "Verify cloud SIM" }),
+    ).toBeDisabled();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "More employee options" }).click();
     await page.getByRole("button", { name: "Archive employee" }).click();

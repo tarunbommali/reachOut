@@ -91,7 +91,9 @@ if (process.env.MEASURE_PIPELINE_IDLE === "true")
       if (url.pathname.startsWith("/v1/"))
         reads[url.pathname] = (reads[url.pathname] ?? 0) + 1;
     });
+    const leads = page.waitForResponse("**/v1/leads");
     await link.click();
+    expect((await leads).status()).toBe(200);
     await expect(page.getByText("Kavya Reddy")).toBeVisible();
     expect(reads["/v1/leads"]).toBeGreaterThan(0);
     console.log("Navigation", reads);
